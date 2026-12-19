@@ -1,9 +1,12 @@
 // Repeatable IU Arena checks for Najm Al Sahra. Not part of the game build.
 // Run from the project folder:  node tests/arena-check.js
+// It first rebuilds arena/ (the IU Arena version, without online play) and tests that build.
 // Needs Playwright with Chromium (npm i -D playwright && npx playwright install chromium).
 const fs = require('fs'), path = require('path')
 const { chromium } = require('playwright')
-const ROOT = path.join(__dirname, '..')
+require('../tools/build-arena.js')
+const SITE = path.join(__dirname, '..')          // website version (GitHub Pages)
+const ROOT = path.join(SITE, 'arena')             // IU Arena build
 const OUT = path.join(__dirname, 'out')
 const results = []
 const ok = (name, pass, info = '') => { results.push({ name, pass, info }); console.log((pass ? 'PASS ' : 'FAIL ') + name + (info ? '  (' + info + ')' : '')) }
@@ -26,6 +29,7 @@ function fileChecks() {
   ok('asset formats allowed', exts.every(e => ['.css', '.js', '.woff2', '.woff', '.png', '.jpg', '.jpeg', '.webp', '.gif', '.avif', '.mp3', '.wav', '.ogg'].includes(e)), exts.join(' '))
   const all = [html, css, js].join('\n')
   ok('no remote URLs in page, CSS or JS', !/https?:\/\//i.test(all))
+  ok('Arena build leaves out online play', !html.includes('online.js') && !/RTCPeerConnection|getUserMedia/.test(js))
   ok('no fetch/WebSocket/Worker/eval/Function/import', !/\bfetch\(|WebSocket|new Worker|\beval\(|new Function|^\s*import\s|\bimport\(/m.test(js))
   ok('no async/module script tags, iframes or forms in page', !/<script[^>]*(async|type="module")|<iframe|<form/i.test(html))
   ok('no icons, manifest or preconnect links', !/rel="(icon|manifest|preconnect|apple-touch-icon)"/i.test(html))
@@ -205,11 +209,13 @@ async function pagesCheck(browser) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } }), page = await ctx.newPage(), errors = []
   page.on('pageerror', e => errors.push(e.message))
   try {
-    await page.goto('file://' + path.join(ROOT, 'index.html')); await page.click('[data-lang=en]'); await page.selectOption('#dA', '12'); await page.click('#bAge')
+    await page.goto('file://' + path.join(SITE, 'index.html')); await page.click('[data-lang=en]'); await page.selectOption('#dA', '12'); await page.click('#bAge')
     await page.click('#bSet'); await page.click('[data-diff=pro]')
     const a = await page.evaluate(() => IUArenaTest.progress()); await page.reload(); const b = await page.evaluate(() => IUArenaTest.progress())
     ok('GitHub Pages copy: progress kept after reload (localStorage)', a === b && JSON.parse(b).diff === 'pro', b)
     ok('GitHub Pages copy: fonts load locally', await page.evaluate(async () => { await document.fonts.ready; return document.fonts.check("700 20px 'Baloo Bhaijaan 2'") }))
+    await page.click('#bOnline')
+    ok('GitHub Pages copy without a server: Online explains that a server is needed', /server/i.test(await page.textContent('#oInfo')) && await page.isDisabled('#oCreate'))
     ok('GitHub Pages copy: no errors', errors.length === 0, errors.join(' | '))
   } finally { await ctx.close() }
 }

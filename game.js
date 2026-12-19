@@ -207,6 +207,8 @@ function makeCamel(o){const c=Object.assign({x:0,y:0,a:0,v:0,prog:0,lastS:0,boos
 const cname=c=>c.isP?t('you'):NAMES[L_()][c.nameI];
 
 let mode='attract',camels=[],player=null,race={},cars=[],farm=[],cam={x:0,y:0},paused=false,cur='';
+/* Hooks for the optional online module of the website version. Unused when it is not loaded. */
+const net={others:[],onFrame:null,onMenu:null,onLang:null};
 const COST=40;
 
 function setupRace(attract){
@@ -555,7 +557,7 @@ function render(){
   g.save();g.translate(VW/2,VH/2);g.scale(z,z);g.translate(-cam.x,-cam.y);
   if(mode==='explore'){drawExplore(vb);for(const f of farm)drawCamel(f)}else{drawTrack(vb);drawDates()}
   drawDust();
-  [...camels].sort((a,b)=>a.y-b.y).forEach(drawCamel);
+  [...camels,...net.others].sort((a,b)=>a.y-b.y).forEach(drawCamel);
   g.restore();
   if(mode==='race'&&S.sunset){g.fillStyle='rgba(255,100,40,.2)';g.fillRect(0,0,VW,VH);const vg=g.createRadialGradient(VW/2,VH/2,Math.min(VW,VH)*.35,VW/2,VH/2,Math.max(VW,VH)*.75);vg.addColorStop(0,'rgba(80,10,40,0)');vg.addColorStop(1,'rgba(80,10,40,.38)');g.fillStyle=vg;g.fillRect(0,0,VW,VH)}
   const scr=(x,y)=>[(x-cam.x)*z+VW/2,(y-cam.y)*z+VH/2];
@@ -565,6 +567,7 @@ function render(){
     if(mode==='race'&&!used.some(([ux,uy])=>Math.abs(ux-sx)<70&&Math.abs(uy-sy)<26)){used.push([sx,sy]);pill(sx,sy-40*z,cname(c),c.isP?'#d4202c':'rgba(58,20,16,.75)','#fff',c.isP?15:13)}
     if(c.isP&&mode==='race'){g.fillStyle='#d4202c';g.beginPath();g.moveTo(sx-7,sy-40*z+13);g.lineTo(sx+7,sy-40*z+13);g.lineTo(sx,sy-40*z+21);g.fill()}
     if(c.bub){const by=sy-70*z;pill(sx,by,c.bub.txt,'#fff','#d4202c',18)}}
+  if(mode==='explore')for(const c of net.others){const[sx,sy]=scr(c.x,c.y);pill(sx,sy-40*z,(c.talk?'\u{1F50A} ':'')+c.name,c.color,'#fff',14);if(c.bub)pill(sx,sy-70*z,c.bub.txt,'#fff','#d4202c',18)}
   drawMini();
 }
 function drawMini(){
@@ -573,6 +576,7 @@ function drawMini(){
     for(const c of camels){mg.fillStyle=c.isP?'#d4202c':'#fff';mg.beginPath();mg.arc(c.x,c.y,c.isP?95:65,0,TAU);mg.fill();if(c.isP){mg.strokeStyle='#fff';mg.lineWidth=30;mg.stroke()}}}
   else{const s=Math.min((w-16)/EW,(h-16)/EH);mg.setTransform(s,0,0,s,(w-EW*s)/2,(h-EH*s)/2);mg.fillStyle='#efc172';mg.fillRect(0,0,EW,EH);mg.fillStyle='#a5876a';mg.fillRect(0,0,EW,260);mg.fillStyle='#2f9cc4';mg.fillRect(SEA,0,EW-SEA,EH);
     for(const p of PLACES){mg.fillStyle=S.cards.includes(p.id)?'#0e7f86':'#3a1410';mg.beginPath();mg.arc(p.x,p.y,70,0,TAU);mg.fill()}
+    for(const c of net.others){mg.fillStyle=c.color;mg.beginPath();mg.arc(c.x,c.y,75,0,TAU);mg.fill()}
     mg.fillStyle='#d4202c';mg.beginPath();mg.arc(player.x,player.y,90,0,TAU);mg.fill();mg.strokeStyle='#fff';mg.lineWidth=30;mg.stroke()}
 }
 function updHud(){
@@ -595,6 +599,7 @@ function loop(now){
     else{tx=player.x+Math.cos(player.a)*player.v*.35;ty=player.y+Math.sin(player.a)*player.v*.35}
     const k=Math.min(1,dt*4);cam.x+=(tx-cam.x)*k;cam.y+=(ty-cam.y)*k;
     updHud()}
+  if(net.onFrame)net.onFrame(dt);
   render();requestAnimationFrame(loop)}
 
 /* ---------- UI ---------- */
@@ -614,7 +619,7 @@ function show(name){cur=name||'';screens.forEach(s=>$('s-'+s).classList.toggle('
 function applyLang(){const l=L_();document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr';
   document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));$('freeIn').placeholder=t('freePh');buildAge();
   if(cur==='menu')renderMenu();if(cur==='shop')renderShop();if(cur==='set')renderSet();
-  if(nearPlace)$('bPrompt').textContent=t('promptFmt',{p:PT[l][nearPlace.id][0]})}
+  if(nearPlace)$('bPrompt').textContent=t('promptFmt',{p:PT[l][nearPlace.id][0]});if(net.onLang)net.onLang()}
 function buildAge(){const v=$('dA').value;$('dA').innerHTML='<option value="">\u2014</option>'+Array.from({length:99},(_,i)=>`<option value="${i+1}"${v===String(i+1)?' selected':''}>${num(i+1)}</option>`).join('')}
 function renderMenu(){$('cPts').innerHTML='';const b=document.createElement('b');b.textContent=t('ptsFmt',{n:num(S.points)});$('cPts').append(b);$('cCards').textContent=t('cardsFmt',{a:num(S.cards.length),b:num(PLACES.length)})}
 function renderShop(){$('shopPts').textContent=t('ptsFmt',{n:num(S.points)});
@@ -627,11 +632,11 @@ function drawPreview(id){const cv2=$('trkPrev'),c2=cv2.getContext('2d'),t2=build
   c2.strokeStyle='#c98f4a';c2.lineWidth=W+60;c2.stroke(t2.paths.c);c2.strokeStyle='#fff6e3';c2.lineWidth=W;c2.stroke(t2.paths.c);
   const p=ptAt(t2.S0,0,t2);c2.fillStyle='#d4202c';c2.beginPath();c2.arc(p.x,p.y,90,0,TAU);c2.fill()}
 function renderSetup(){$('trkSeg').innerHTML=TRACK_IDS.map(id=>`<button class="btn" data-track="${id}" aria-pressed="${id===S.track}">${t('tr_'+id)}</button>`).join('');$('trkDesc').textContent=t('td_'+S.track);drawPreview(S.track);$('lapPts').textContent=t('lapPtsFmt',{n:num(S.laps===3?POINTS3[0]:POINTS[0])})+(S.laps===3?(L_()==='ar'?' – ':' · ')+t('lapBonus'):'');document.querySelectorAll('[data-laps]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.laps===S.laps));document.querySelectorAll('[data-sun]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.sun==='1')===!!S.sunset))}
-function backBtn(){if(cur==='setup')show('menu');else if(cur==='shop'||cur==='set')show(prevScreen==='res'?'res':'menu');else if(cur==='confirm')show('set');else if(cur==='card')closeCard()}
+function backBtn(){if(cur==='setup')show('menu');else if(cur==='shop'||cur==='set')show(prevScreen==='res'?'res':'menu');else if(cur==='confirm')show('set');else if(cur==='card')closeCard();else if(cur==='online')show('menu')}
 
 function startRace(){LAPS=clamp(S.laps|0,1,3);$('com').classList.remove('on');mode='race';setupRace(false);paused=false;$('cd').textContent='';earlyPress=false;show('');cam.x=player.x;cam.y=player.y;beep(1,.01)}
 function startExplore(){mode='explore';setupExplore();paused=false;nearPlace=null;show('');cam.x=player.x;cam.y=player.y}
-function toMenu(){$('com').classList.remove('on');mode='attract';setupRace(true);paused=false;$('cd').textContent='';nearPlace=null;$('prompt').hidden=true;show('menu')}
+function toMenu(){if(net.onMenu)net.onMenu();$('com').classList.remove('on');mode='attract';setupRace(true);paused=false;$('cd').textContent='';nearPlace=null;$('prompt').hidden=true;show('menu')}
 function pauseGame(){paused=true;show('pause')}
 function resumeGame(){paused=false;show('')}
 function showResults(){
@@ -680,6 +685,7 @@ function route(){applyLang();if(!S.lang)return show('lang');if(!S.dob&&!S.ageSet
 
 let bootDone;const bootP=new Promise(r=>bootDone=r);
 async function boot(d){await load(d);window.claude?.hot?.snapshot?.(()=>({save:S}));resize();setupRace(true);const l=camels[0];cam.x=l.x;cam.y=l.y;route();bootDone();requestAnimationFrame(t=>{last=t;loop(t)})}
+globalThis.NajmGame={net,t,L_,num,age,toast,show,screens,startExplore,toMenu,makeCamel,COLORS,beep,isTouch,bootP,get player(){return player},get mode(){return mode},get cur(){return cur}};
 /* Test hooks used by IU Arena's automatic checks. They only observe the real game. */
 globalThis.IUArenaTest={
   async state(){await bootP;let s='screen:'+(cur||'play')+';mode:'+mode;if(mode==='race')s+=';race:'+race.state+';track:'+T.id;if(cur==='age'&&$('ageErr').textContent)s+=';ageError';return s},

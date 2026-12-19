@@ -1,0 +1,10 @@
+{
+  "name": "najm-al-sahra-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Room and voice-connection server for Najm Al Sahra online explore",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" },
+  "dependencies": { "ws": "^8.18.0" }
+}
