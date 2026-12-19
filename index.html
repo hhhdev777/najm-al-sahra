@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Najm Al Sahra</title>
+<meta name="claude:search" content="Najm Al Sahra (Star of the Desert) is a playable prototype of a top-down camel racing game. Players pick English or Arabic, enter their age, race eight camels against the computer on four desert tracks, from an easy oval to twisting hairpins, earn points for upgrades, and ride through a desert and coast world to collect 17 fact cards about Omani and Gulf culture. Bright sand-and-red cartoon look, keyboard, controller and touch controls.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+<canvas id="cv"></canvas>
+<div id="shade"></div>
+
+<div id="hud" hidden>
+  <div class="hl"><div id="hPos"></div><div id="hLap"></div></div>
+  <canvas id="mm" width="320" height="200"></canvas>
+  <div id="meter"><span data-t="yalla"></span><b id="spd"></b><div class="bar"><i id="mFill"></i></div></div>
+  <button id="bPause" aria-label="Pause">II</button>
+</div>
+<div id="cd"></div>
+<div id="prompt" hidden><button class="btn alt" id="bPrompt"></button></div>
+<div id="touch" hidden><div id="pad"><i id="knob"></i></div><button id="tAct">E</button><button id="tBoost" data-t="yalla"></button></div>
+<div id="com"></div>
+<div id="toast"></div>
+
+<section class="screen" id="s-lang">
+  <div class="col">
+    <svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><g fill="#ffd25a" stroke="#3a1410" stroke-width="4" stroke-linejoin="round"><rect x="22" y="22" width="56" height="56"/><rect x="22" y="22" width="56" height="56" transform="rotate(45 50 50)"/></g><circle cx="50" cy="50" r="13" fill="#d4202c" stroke="#3a1410" stroke-width="4"/></svg>
+    <h1 class="ttl"><span class="ar">نجم الصحراء</span><span class="en">Najm Al Sahra</span></h1>
+    <div class="panel" style="text-align:center">
+      <h2>Choose your language · اختر لغتك</h2>
+      <div class="row" style="margin-top:16px">
+        <button class="btn" data-lang="en">English</button>
+        <button class="btn alt" data-lang="ar">العربية</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="screen" id="s-age">
+  <div class="panel">
+    <h2 data-t="ageTitle"></h2>
+    <p data-t="ageNote" style="margin:6px 0 16px"></p>
+    <label for="dA" data-t="ageLbl"></label><select id="dA"></select>
+    <p class="err" id="ageErr" style="margin:10px 0"></p>
+    <button class="btn" id="bAge" style="width:100%" data-t="continue"></button>
+  </div>
+</section>
+
+<section class="screen" id="s-blocked">
+  <div class="panel" style="text-align:center">
+    <svg class="falcon" viewBox="0 0 100 100" aria-hidden="true"><use href="#falc"/></svg>
+    <h2 data-t="blkTitle"></h2>
+    <p data-t="blkBody" style="margin-top:8px;font-size:18px"></p>
+  </div>
+</section>
+
+<section class="screen" id="s-menu">
+  <div class="col">
+    <svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><g fill="#ffd25a" stroke="#3a1410" stroke-width="4" stroke-linejoin="round"><rect x="22" y="22" width="56" height="56"/><rect x="22" y="22" width="56" height="56" transform="rotate(45 50 50)"/></g><circle cx="50" cy="50" r="13" fill="#d4202c" stroke="#3a1410" stroke-width="4"/></svg>
+    <h1 class="ttl"><span class="ar">نجم الصحراء</span><span class="en">Najm Al Sahra</span><span class="sub" data-t="subtitle"></span></h1>
+    <div class="chips"><span class="chip" id="cPts"></span><span class="chip" id="cCards"></span></div>
+    <div class="grid2">
+      <button class="btn wide" id="bRace"><span data-t="race"></span><small data-t="raceSub"></small></button>
+      <button class="btn alt" id="bExplore"><span data-t="explore"></span><small data-t="exploreSub"></small></button>
+      <button class="btn alt" id="bShop"><span data-t="shop"></span><small data-t="shopSub"></small></button>
+      <button class="btn" disabled><span data-t="online"></span><small data-t="soon"></small></button>
+      <button class="btn" disabled><span data-t="team"></span><small data-t="soon"></small></button>
+      <button class="btn ghost wide" id="bSet" style="min-height:56px;font-size:21px" data-t="settings"></button>
+    </div>
+    <p class="note" data-t="proto"></p>
+  </div>
+</section>
+
+<section class="screen" id="s-setup">
+  <div class="panel">
+    <div class="hdr"><h2 data-t="setupTitle"></h2><button class="btn ghost" data-back data-t="back"></button></div>
+    <div class="set-sec"><h3 data-t="trackLbl"></h3><div class="seg" id="trkSeg"></div>
+      <canvas id="trkPrev" width="560" height="220" aria-hidden="true"></canvas><p id="trkDesc"></p></div>
+    <div class="set-sec"><h3 data-t="lapsLbl"></h3>
+      <div class="seg"><button class="btn" data-laps="1" data-t="l1"></button><button class="btn" data-laps="2" data-t="l2"></button><button class="btn" data-laps="3" data-t="l3"></button></div><p id="lapPts" style="margin-top:8px;font-weight:700"></p></div>
+    <div class="set-sec"><h3 data-t="timeLbl"></h3>
+      <div class="seg"><button class="btn" data-sun="0" data-t="dayTime"></button><button class="btn" data-sun="1" data-t="sunset"></button></div></div>
+    <button class="btn" id="bGo" style="width:100%;margin-top:22px;min-height:64px;font-size:24px" data-t="startRace"></button>
+  </div>
+</section>
+
+<section class="screen" id="s-shop">
+  <div class="panel wide-panel">
+    <div class="hdr"><h2 data-t="shop"></h2><span class="pts" id="shopPts"></span><button class="btn ghost" data-back data-t="back"></button></div>
+    <div id="shopGrid"></div>
+  </div>
+</section>
+
+<section class="screen" id="s-set">
+  <div class="panel">
+    <div class="hdr"><h2 data-t="settings"></h2><button class="btn ghost" data-back data-t="back"></button></div>
+    <div class="set-sec"><h3 data-t="language"></h3>
+      <div class="seg"><button class="btn" data-setlang="en">English</button><button class="btn" data-setlang="ar">العربية</button></div></div>
+    <div class="set-sec"><h3 data-t="difficulty"></h3>
+      <div class="seg"><button class="btn" data-diff="easy" data-t="easy"></button><button class="btn" data-diff="normal" data-t="normal"></button><button class="btn" data-diff="pro" data-t="pro"></button></div></div>
+    <div class="set-sec"><h3 data-t="chat"></h3><p id="chatInfo"></p></div>
+    <div class="set-sec"><h3 data-t="controls"></h3>
+      <p class="ctl"><b data-t="kb"></b> · <span data-t="kbKeys"></span></p>
+      <p class="ctl"><b data-t="pad"></b> · <span data-t="padKeys"></span></p>
+      <p class="ctl"><b data-t="touchName"></b> · <span data-t="touchKeys"></span></p></div>
+    <div class="set-sec"><button class="btn ghost" id="bReset" data-t="reset"></button></div>
+  </div>
+</section>
+
+<section class="screen" id="s-confirm">
+  <div class="panel" style="text-align:center">
+    <h2 data-t="resetQ"></h2>
+    <div class="row" style="margin-top:16px"><button class="btn" id="bResetYes" data-t="resetYes"></button><button class="btn ghost" id="bResetNo" data-t="cancel"></button></div>
+  </div>
+</section>
+
+<section class="screen" id="s-res">
+  <div class="panel">
+    <h2 id="resTitle" class="big-place"></h2>
+    <p class="earn" id="resEarn"></p>
+    <table><thead><tr><th data-t="thPlace"></th><th data-t="thCamel"></th><th data-t="thPts"></th></tr></thead><tbody id="resBody"></tbody></table>
+    <div class="fact"><svg class="falcon" viewBox="0 0 100 100" aria-hidden="true"><use href="#falc"/></svg><p id="resFact"></p></div>
+    <h3 data-t="sayTitle" style="color:var(--deep);font-size:18px;margin-top:6px"></h3>
+    <div id="chatLog"></div>
+    <div class="phr" id="phr"></div>
+    <div id="freeRow"><input type="text" id="freeIn" maxlength="80" autocomplete="off"><button class="btn alt" id="bSend" data-t="send"></button></div>
+    <div class="row" style="margin-top:14px"><button class="btn" id="bAgain" data-t="again"></button><button class="btn alt" id="bShop2" data-t="shop"></button><button class="btn ghost" id="bMenu2" data-t="menu"></button></div>
+  </div>
+</section>
+
+<section class="screen" id="s-pause">
+  <div class="panel" style="text-align:center">
+    <h2 data-t="paused"></h2>
+    <div class="row" style="margin-top:16px"><button class="btn" id="bResume" data-t="resume"></button><button class="btn ghost" id="bQuit" data-t="quit"></button></div>
+  </div>
+</section>
+
+<section class="screen" id="s-card">
+  <div class="panel">
+    <div class="fact" style="border:0;padding:0;background:none"><svg class="falcon" viewBox="0 0 100 100" aria-hidden="true"><use href="#falc"/></svg><div><p data-t="factCard" style="font-weight:700;color:var(--teal)"></p><h2 id="cardName"></h2></div></div>
+    <p id="cardFact" style="font-size:19px;margin:8px 0 16px"></p>
+    <div class="row"><button class="btn" id="bCollect"></button><button class="btn alt" id="bRaceNow" data-t="raceNow"></button><button class="btn ghost" id="bCardClose" data-t="close"></button></div>
+  </div>
+</section>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><g id="falc">
+<ellipse cx="50" cy="66" rx="27" ry="30" fill="#7b5230"/>
+<path d="M50 44C64 44 70 70 61 94H39C30 70 36 44 50 44Z" fill="#f3e3c3"/>
+<g fill="#9b6a3f"><ellipse cx="44" cy="62" rx="2.5" ry="1.6"/><ellipse cx="56" cy="62" rx="2.5" ry="1.6"/><ellipse cx="50" cy="70" rx="2.5" ry="1.6"/><ellipse cx="43" cy="78" rx="2.5" ry="1.6"/><ellipse cx="57" cy="78" rx="2.5" ry="1.6"/></g>
+<circle cx="50" cy="34" r="22" fill="#6a4426"/>
+<path d="M32 36Q50 24 68 36Q62 50 50 52Q38 50 32 36Z" fill="#f3e3c3"/>
+<path d="M36 40Q38 48 42 50L40 40Z M64 40Q62 48 58 50L60 40Z" fill="#6a4426"/>
+<circle cx="41" cy="35" r="7" fill="#f5c542"/><circle cx="59" cy="35" r="7" fill="#f5c542"/>
+<circle cx="41" cy="35" r="5" fill="#24150c"/><circle cx="59" cy="35" r="5" fill="#24150c"/>
+<circle cx="42.6" cy="33.4" r="1.7" fill="#fff"/><circle cx="60.6" cy="33.4" r="1.7" fill="#fff"/>
+<path d="M45 41Q50 38 55 41L50 50Z" fill="#f2b632"/>
+</g></defs></svg>
+</div>
+
+<script src="game.js"></script>
+</body>
+</html>
