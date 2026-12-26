@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>Najm Al Sahra</title>
-<meta name="claude:search" content="Najm Al Sahra (Star of the Desert) is a playable prototype of a camel racing game, seen from above in 2D or from behind the camel in 3D. Players pick English or Arabic, enter their age, race eight camels against the computer on four desert tracks, from an easy oval to twisting hairpins, earn points for upgrades, and ride through a desert and coast world to collect 17 fact cards about Omani and Gulf culture. Bright sand-and-red cartoon look, keyboard, controller and touch controls. Friends can also explore together online with a room code, talking with friendly preset phrases.">
+<meta name="claude:search" content="Najm Al Sahra (Star of the Desert) is a playable prototype of a camel racing game, seen from above in 2D or from behind the camel in 3D. Players pick English or Arabic, enter their age, race eight camels or two teams of four on four desert tracks, earn points for upgrades, and ride through a desert and coast world to collect 17 fact cards about Omani and Gulf culture. Bright sand-and-red cartoon look, keyboard, controller and touch controls. Friends can explore or race in teams online, talking with preset phrases.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -14,7 +14,7 @@
 <div id="shade"></div>
 
 <div id="hud" hidden>
-  <div class="hl"><div id="hPos"></div><div id="hLap"></div></div>
+  <div class="hl"><div id="hPos"></div><div id="hLap"></div><div id="hTeam" hidden></div></div>
   <canvas id="mm" width="320" height="200"></canvas>
   <div id="meter"><span data-t="yalla"></span><b id="spd"></b><div class="bar"><i id="mFill"></i></div></div>
   <button id="bPause" aria-label="Pause">II</button>
@@ -69,7 +69,7 @@
       <button class="btn alt" id="bExplore"><span data-t="explore"></span><small data-t="exploreSub"></small></button>
       <button class="btn alt" id="bShop"><span data-t="shop"></span><small data-t="shopSub"></small></button>
       <button class="btn" disabled><span data-t="online"></span><small data-t="soon"></small></button>
-      <button class="btn" disabled><span data-t="team"></span><small data-t="soon"></small></button>
+      <button class="btn" id="bTeam"><span data-t="team"></span><small data-t="teamSub"></small></button>
       <button class="btn ghost wide" id="bSet" style="min-height:56px;font-size:21px" data-t="settings"></button>
     </div>
     <p class="note" data-t="proto"></p>
@@ -78,7 +78,7 @@
 
 <section class="screen" id="s-setup">
   <div class="panel">
-    <div class="hdr"><h2 data-t="setupTitle"></h2><button class="btn ghost" data-back data-t="back"></button></div>
+    <div class="hdr"><h2 id="setupT" data-t="setupTitle"></h2><button class="btn ghost" data-back data-t="back"></button></div>
     <div class="set-sec"><h3 data-t="viewQ"></h3><div class="vcards"><button class="btn vcard" data-view="2d"><svg viewBox="0 0 96 60" aria-hidden="true"><use href="#ico2d"/></svg><span class="vt"><b data-t="v2"></b><small data-t="v2s"></small></span></button><button class="btn vcard" data-view="3d"><svg viewBox="0 0 96 60" aria-hidden="true"><use href="#ico3d"/></svg><span class="vt"><b data-t="v3"></b><small data-t="v3s"></small></span></button></div></div>
     <div class="set-sec"><h3 data-t="trackLbl"></h3><div class="seg" id="trkSeg"></div>
       <canvas id="trkPrev" width="560" height="220" aria-hidden="true"></canvas><p id="trkDesc"></p></div>
@@ -87,6 +87,18 @@
     <div class="set-sec"><h3 data-t="timeLbl"></h3>
       <div class="seg"><button class="btn" data-sun="0" data-t="dayTime"></button><button class="btn" data-sun="1" data-t="sunset"></button></div></div>
     <button class="btn" id="bGo" style="width:100%;margin-top:22px;min-height:64px;font-size:24px" data-t="startRace"></button>
+  </div>
+</section>
+
+<section class="screen" id="s-team">
+  <div class="panel">
+    <div class="hdr"><h2 data-t="team"></h2><button class="btn ghost" data-back data-t="back"></button></div>
+    <p data-t="teamHow"></p><p data-t="teamTip" style="margin-top:6px;font-weight:700"></p>
+    <div class="set-sec"><h3 data-t="teamPick"></h3><div class="tcards">
+      <button class="btn tcard tm0" data-team="0"><i aria-hidden="true">★</i><span data-t="tm0"></span></button>
+      <button class="btn tcard tm1" data-team="1"><i aria-hidden="true">◆</i><span data-t="tm1"></span></button></div></div>
+    <button class="btn" id="tSolo" style="width:100%;margin-top:20px"><span data-t="teamSolo"></span><small data-t="teamSoloSub"></small></button>
+    <div id="tNet"><p class="ctl" style="margin-top:14px" data-t="teamNoNet"></p></div>
   </div>
 </section>
 
@@ -124,8 +136,9 @@
 <section class="screen" id="s-res">
   <div class="panel">
     <h2 id="resTitle" class="big-place"></h2>
+    <div id="resTeams" hidden></div>
     <p class="earn" id="resEarn"></p>
-    <table><thead><tr><th data-t="thPlace"></th><th data-t="thCamel"></th><th data-t="thPts"></th></tr></thead><tbody id="resBody"></tbody></table>
+    <table><thead><tr><th data-t="thPlace"></th><th data-t="thCamel"></th><th id="thP" data-t="thPts"></th></tr></thead><tbody id="resBody"></tbody></table>
     <div class="fact"><svg class="falcon" viewBox="0 0 100 100" aria-hidden="true"><use href="#falc"/></svg><p id="resFact"></p></div>
     <h3 data-t="sayTitle" style="color:var(--deep);font-size:18px;margin-top:6px"></h3>
     <div id="chatLog"></div>

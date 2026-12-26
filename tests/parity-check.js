@@ -123,6 +123,16 @@ async function run(browser, touch) {
     await both(O, A, async p => { await p.click('#leaveBtn'); await p.waitForSelector('#s-menu.on') }); await scene('after-leaving', w, O, A)
     ok(`parity ${w}: no errors in either version`, O.errors.length === 0 && A.errors.length === 0, [...O.errors, ...A.errors].join(' | '))
   } catch (e) { ok(`parity ${w}: run`, false, e.message) } finally { await O.ctx.close(); await A.ctx.close() }
+  // team race: the screens, a race with the computer, and a team room
+  const [OT, AT] = await pair(browser, sim, touch, 'team' + w)
+  try {
+    await both(OT, AT, async p => { await p.click('[data-lang=en]'); await p.selectOption('#dA', '12'); await p.click('#bAge'); await p.click('#bTeam') }); await scene('team', w, OT, AT)
+    await both(OT, AT, async p => { await p.click('[data-team="1"]'); await p.click('#tSolo') }); await scene('team-setup', w, OT, AT)
+    await both(OT, AT, p => p.click('#bGo')); await scene('team-race', w, OT, AT)
+    await both(OT, AT, async p => { await p.click('#bPause'); await p.click('#bQuit'); await p.click('#bTeam'); await p.click('#tMake'); await p.waitForSelector('#s-lobby.on'); await p.waitForSelector('#lStart:not(:disabled)') }); await scene('team-room', w, OT, AT)
+    await both(OT, AT, async p => { await p.click('#s-lobby #lStart'); await p.waitForFunction(() => NajmGame.mode === 'race') }); await scene('team-room-race', w, OT, AT)
+    ok(`parity ${w}: team race without errors in either version`, OT.errors.length === 0 && AT.errors.length === 0, [...OT.errors, ...AT.errors].join(' | '))
+  } catch (e) { ok(`parity ${w}: team run`, false, e.message) } finally { await OT.ctx.close(); await AT.ctx.close() }
   // the same scenes in the 3D view (checkParity also compares the live WebGL picture here)
   const [O3, A3] = await pair(browser, sim, touch, 'view3d' + w)
   try {

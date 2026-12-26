@@ -4416,7 +4416,7 @@ en:{subtitle:'A camel racing adventure',ageTitle:'How old are you?',ageLbl:'My a
 ageErrFull:'Please choose your age.',ageErrBad:'That date does not exist. Please check it.',
 blkTitle:'Almost ready!',blkBody:'Najm Al Sahra is for players aged 7 and up. Come back on your 7th birthday. Your camel will be waiting for you!',testReset:'Prototype testing only: start over',
 race:'Race',raceSub:'Against the computer · 8 camels',explore:'Explore',exploreSub:'Ride and collect cards',shop:'Upgrades',shopSub:'Make your camel faster',online:'Online',team:'Team race',soon:'Coming soon',settings:'Settings',
-proto:'Prototype: online play, team races and voices are not built yet. Progress is saved on this device.',
+proto:'Prototype: online play and recorded voices are not in this version yet. Progress is saved on this device.',teamSub:'4 against 4',teamHow:'Two teams of four camels. Every place earns team points: 10, 8, 6, 5, 4, 3, 2, 1. The team with more points wins, so help each other!',teamTip:'Tip: ride close behind a teammate and your Yalla! meter fills twice as fast.',teamPick:'Choose your team',tm0:'Team Falcon',tm1:'Team Oryx',teamSolo:'Play with the computer',teamSoloSub:'Computer camels fill both teams',teamNoNet:'Playing with friends is not available in this version of the game.',teamYou:'Your team won! Mabrook!',teamLose:'{t} won this time. Good race!',teamRes:'You finished {p}',thTeam:'Team points',bonusFmt:'+{n} for the team win',mate:'Teammate ahead: Yalla! fills faster',waitOthers:'Finished! Waiting for the others…',hurry:'First camel home! 30 seconds left',toRoom:'Back to the team room',
 ptsFmt:'{n} points',cardsFmt:'{a}/{b} cards',back:'Back',yalla:'Yalla!',go:'Yalla!',greatStart:'Great start!',
 posFmt:'{p} / {n}',lapFmt:'Lap {a} of {b}',you:'You',
 up_speed:'Top speed',ud_speed:'Runs faster',up_start:'Quick start',ud_start:'Speeds up faster',up_stamina:'Stamina',ud_stamina:'Bigger Yalla! meter',up_recovery:'Recovery',ud_recovery:'Meter refills faster',
@@ -4433,7 +4433,7 @@ ar:{subtitle:'مغامرة سباق الهجن',ageTitle:'كم عمرك؟',ageLb
 ageErrFull:'اختر عمرك.',ageErrBad:'هذا التاريخ غير صحيح، تأكد منه.',
 blkTitle:'اقتربت كثيرًا!',blkBody:'لعبة نجم الصحراء للاعبين من عمر ٧ سنوات فما فوق. عُد في عيد ميلادك السابع، وسيكون جملك بانتظارك!',testReset:'للتجربة فقط: البدء من جديد',
 race:'سباق',raceSub:'ضد الكمبيوتر – ٨ هجن',explore:'استكشاف',exploreSub:'تجوّل واجمع البطاقات',shop:'التطويرات',shopSub:'اجعل جملك أسرع',online:'عبر الإنترنت',team:'سباق الفرق',soon:'قريبًا',settings:'الإعدادات',
-proto:'نموذج أولي: اللعب عبر الإنترنت وسباقات الفرق والأصوات لم تُبنَ بعد. يُحفظ تقدّمك على هذا الجهاز.',
+proto:'نموذج أولي: اللعب عبر الإنترنت والأصوات المسجّلة غير متوفرة في هذه النسخة بعد. يُحفظ تقدّمك على هذا الجهاز.',teamSub:'٤ ضد ٤',teamHow:'فريقان، في كل فريق أربعة هجن. كل مركز يعطي نقاطًا للفريق: ١٠، ٨، ٦، ٥، ٤، ٣، ٢، ١. يفوز الفريق صاحب النقاط الأكثر، فتعاونوا!',teamTip:'نصيحة: اركض خلف زميلك مباشرة ليمتلئ عدّاد «يلا!» بضعف السرعة.',teamPick:'اختر فريقك',tm0:'فريق الصقر',tm1:'فريق المها',teamSolo:'العب مع الكمبيوتر',teamSoloSub:'هجن الكمبيوتر تكمل الفريقين',teamNoNet:'اللعب مع الأصدقاء غير متوفر في هذه النسخة من اللعبة.',teamYou:'فاز فريقك! مبروك!',teamLose:'فاز {t} هذه المرة. سباق رائع!',teamRes:'أنهيت في المركز {p}',thTeam:'نقاط الفريق',bonusFmt:'+{n} لفوز الفريق',mate:'زميلك أمامك: يمتلئ عدّاد «يلا!» أسرع',waitOthers:'وصلت! ننتظر البقية…',hurry:'وصل أول جمل! بقيت ٣٠ ثانية',toRoom:'العودة إلى غرفة الفريق',
 ptsFmt:'{n} نقطة',cardsFmt:'{a} من {b} بطاقات',back:'رجوع',yalla:'يلا!',go:'يلا!',greatStart:'انطلاقة رائعة!',
 posFmt:'المركز {p} من {n}',lapFmt:'اللفة {a} من {b}',you:'أنت',
 up_speed:'السرعة القصوى',ud_speed:'يركض أسرع',up_start:'انطلاقة سريعة',ud_start:'يتسارع بسرعة أكبر',up_stamina:'التحمّل',ud_stamina:'عدّاد «يلا!» أكبر',up_recovery:'استعادة الطاقة',ud_recovery:'يمتلئ العدّاد أسرع',
@@ -4495,9 +4495,12 @@ const ptsFor=i=>(LAPS===3?POINTS3:POINTS)[i];
 const COLORS=['#d4202c','#0e7f86','#f2a516','#6a3fb5','#1f8a3b','#e5508a','#2b5fd9','#ff7a1a','#7a4a2a'];
 const DIFF={easy:.86,normal:.97,pro:1.05};
 const upCost=lv=>40+30*lv;
+/* Team race: two teams of four. The place points add up to 39, so two teams can never draw. */
+const TEAMPTS=[10,8,6,5,4,3,2,1],TEAMBONUS=50,TEAMGRID=[0,1,0,1,1,0,1,0],TEAMC=['#d4202c','#0e7f86'],TEAMMARK=['\u2605','\u25C6'];
+const TCOL=[['#d4202c','#ff7a1a','#e5508a','#f2a516'],['#0e7f86','#2b5fd9','#6a3fb5','#1f8a3b']];
 
 /* ---------- save ---------- */
-const DEF={lang:null,dob:null,ageSet:null,points:0,up:{},cards:[],diff:'normal',laps:2,sunset:false,track:'oval',view:'2d',rev:0};
+const DEF={lang:null,dob:null,ageSet:null,points:0,up:{},cards:[],diff:'normal',laps:2,sunset:false,track:'oval',view:'2d',team:0,rev:0};
 let S;
 /* Progress: IU Arena storage when the game runs on Arena (key progress.v1),
    otherwise the original browser save (localStorage key najm-v1), then memory. */
@@ -4517,7 +4520,7 @@ function sanitize(o){const c=fresh();if(!o||typeof o!=='object'||Array.isArray(o
   if(Array.isArray(o.cards))c.cards=[...new Set(o.cards.filter(id=>typeof id==='string'&&PLACES.some(p=>p.id===id)))];
   if(['easy','normal','pro'].includes(o.diff))c.diff=o.diff;
   if(isInt(o.laps,1,3))c.laps=o.laps;
-  c.sunset=o.sunset===true;if(TRACK_IDS.includes(o.track))c.track=o.track;if(o.view==='3d')c.view='3d';if(isInt(o.rev,0,1e9))c.rev=o.rev;return c}
+  c.sunset=o.sunset===true;if(TRACK_IDS.includes(o.track))c.track=o.track;if(o.view==='3d')c.view='3d';if(isInt(o.team,0,1))c.team=o.team;if(isInt(o.rev,0,1e9))c.rev=o.rev;return c}
 async function load(d){let o=null;
   if(d&&d.save)o=d.save;
   else{try{const r=await rawRead(KEY);o=typeof r==='string'?JSON.parse(r):null}catch(e){o=null}}
@@ -4527,7 +4530,7 @@ async function load(d){let o=null;
 let base=null;const copyState=o=>JSON.parse(JSON.stringify(o));
 function readStored(){try{const r=rawRead(KEY);if(typeof r!=='string')return null;return sanitize(JSON.parse(r))}catch(e){return null}}
 function merged(st){const m=copyState(st),b=base||fresh();
-  for(const k of['lang','ageSet','dob','diff','laps','sunset','track','view'])if(JSON.stringify(S[k])!==JSON.stringify(b[k]))m[k]=copyState(S[k]);
+  for(const k of['lang','ageSet','dob','diff','laps','sunset','track','view','team'])if(JSON.stringify(S[k])!==JSON.stringify(b[k]))m[k]=copyState(S[k]);
   const added=S.cards.filter(c=>!b.cards.includes(c)),removed=b.cards.filter(c=>!S.cards.includes(c));
   const twice=added.filter(c=>st.cards.includes(c)).length; // a card collected in both windows pays only once
   m.cards=[...new Set([...st.cards,...added])].filter(c=>!removed.includes(c));
@@ -4627,11 +4630,15 @@ const BABY=[0,1,2,3,4].map(i=>({y:2330+i*35,o:i*.21}));
 /* ---------- camels ---------- */
 function stats(lv){return{top:300*(1+.035*lv.speed),acc:150*(1+.1*lv.start),turn:2.3*(1+.06*lv.turning),smax:100+12*lv.stamina,regen:9*(1+.12*lv.recovery),bm:1.3+.02*lv.yalla,bd:1.2+.1*lv.yalla,sand:Math.min(.9,.58+.03*lv.sand),draft:.05+.012*lv.draft}}
 function makeCamel(o){const c=Object.assign({x:0,y:0,a:0,v:0,prog:0,lastS:0,boostT:0,ph:Math.random()*6,amp:0,bub:null,wallCd:0,fin:null,mult:1,lane:0},o);c.st=stats(c.lv);c.stam=c.st.smax;return c}
-const cname=c=>c.isP?t('you'):NAMES[L_()][c.nameI];
+const cname=c=>c.isP?t('you'):c.name||NAMES[L_()][c.nameI];
+// name label: text and colour (team races show the team's mark and colour)
+const tag=c=>c.team!=null?[TEAMMARK[c.team]+' '+cname(c),TEAMC[c.team]]:[cname(c),c.isP?'#d4202c':'rgba(58,20,16,.75)'];
+const teamScore=ord=>{const r=[0,0];ord.forEach((c,i)=>r[c.team]+=TEAMPTS[i]);return r};
 
 let mode='attract',camels=[],player=null,race={},cars=[],farm=[],cam={x:0,y:0},paused=false,cur='';
-/* Hooks for the optional online module of the website version. Unused when it is not loaded. */
-const net={others:[],onFrame:null,onMenu:null,onLang:null};
+/* Hooks for the optional online module of the website version. Unused when it is not loaded.
+   A camel with c.remote set is moved by another player's game: c.net holds its last position (see team.js). */
+const net={others:[],onFrame:null,onMenu:null,onLang:null,again:null,say:null};
 /* The optional 3D view (view3d.js) registers itself here. It only draws: rules, input and saves stay in this file. */
 const gfx={v3:null,register(v3){gfx.v3=v3;bootP.then(()=>{if(S.view==='3d')failed3d=!v3.start();applyView()})}};let failed3d=false;
 const in3d=()=>S.view==='3d'&&!!gfx.v3&&!failed3d;
@@ -4641,17 +4648,23 @@ function applyView(){const on=in3d();$('cv3').hidden=!on;if(!on&&gfx.v3)gfx.v3.s
   const b=$('bView');b.innerHTML=`<svg viewBox="0 0 96 60" aria-hidden="true"><use href="#ico${on?'2d':'3d'}"/></svg><span>${t(on?'viewSw2':'viewSw3')}</span>`}
 const COST=40;
 
-function setupRace(attract){
-  setTrack(S.track);camels=[];player=null;seed=(Date.now()%99991)+1;
+let teamRace=false;
+const sunNow=()=>race.net?race.sun:S.sunset;
+// tm: a team race; tm.net: an online one, where the room decides the grid and every camel is equally strong
+function setupRace(attract,tm){
+  setTrack(tm&&tm.net?tm.track:S.track);camels=[];player=null;seed=(Date.now()%99991)+1;
   const avg=UPS.reduce((s,k)=>s+S.up[k],0)/UPS.length;
-  const pSlot=attract?-1:5;let ni=0;
+  const grid=tm?tm.grid||TEAMGRID.map(team=>({team})):null,used=[0,0],pSlot=attract?-1:tm?(tm.net?tm.me:S.team?4:5):5;let ni=0;
   for(let i=0;i<8;i++){const row=i>>2,lane=[-78,-26,26,78][i&3];const p=ptAt(S0-70-row*80,lane);let c;
-    if(i===pSlot){c=makeCamel({isP:true,lv:{...S.up},color:COLORS[0],rider:'human'});player=c}
+    const gd=grid&&grid[i],even=()=>Object.fromEntries(UPS.map(k=>[k,4]));
+    if(tm&&tm.net){const isP=i===pSlot;c=makeCamel({isP,lv:even(),nameI:gd.nameI,slot:gd.slot,rider:gd.slot>=0?'human':'robot',skill:.97+rnd()*.06,lane:(rnd()-.5)*120});if(isP)player=c}
+    else if(i===pSlot){c=makeCamel({isP:true,lv:{...S.up},color:COLORS[0],rider:'human'});player=c}
     else{const base=attract?rint(0,5):clamp(Math.round(avg)+rint(-1,1),0,10);const lv={};UPS.forEach(k=>lv[k]=clamp(base+rint(-1,1),0,10));
       c=makeCamel({lv,color:COLORS[ni+1],nameI:ni,rider:'robot',skill:.97+rnd()*.06,lane:(rnd()-.5)*120});ni++}
+    if(gd){c.team=gd.team;c.color=TCOL[gd.team][used[gd.team]++]}
     c.x=p.x;c.y=p.y;c.a=p.a;c.ti=-1;c.lastS=sOfC(c);c.prog=((c.lastS-S0+P/2)%P+P)%P-P/2;camels.push(c)}
   cars=[0,1,2].map(k=>({s:S0-260-k*90,k}));
-  race={state:attract?'run':'cd',t:0,cd:3.6,fin:0,shown:false,early:-9,lastCd:'',leader:null,lastLead:-9,pp:null,lastUp:0,fl:false,won:false,ww:0,lastWW:-9};DATES.forEach(d=>{d.on=true;d.t=0});parts=[];
+  race={state:attract?'run':'cd',t:0,cd:3.6,fin:0,shown:false,early:-9,lastCd:'',leader:null,lastLead:-9,pp:null,lastUp:0,fl:false,won:false,ww:0,lastWW:-9,team:!!tm,net:tm&&tm.net||null,sun:!!(tm&&tm.sun),hold:false,order:null};DATES.forEach(d=>{d.on=true;d.t=0});parts=[];
 }
 function setupExplore(){
   camels=[];player=makeCamel({isP:true,lv:{...S.up},color:COLORS[0],rider:'human',explore:true});player.x=1500;player.y=1330;player.a=-Math.PI/2;camels.push(player);
@@ -4723,20 +4736,20 @@ function beep(f,d){try{ac=ac||new (window.AudioContext||window.webkitAudioContex
 
 /* ---------- simulation ---------- */
 function bubble(c,txt){c.bub={txt,t:1.6}}
-function drafting(c){for(const o of camels){if(o===c)continue;const dx=o.x-c.x,dy=o.y-c.y,d=Math.hypot(dx,dy);if(d>22&&d<100&&Math.abs(angDiff(Math.atan2(dy,dx),c.a))<.35)return true}return false}
+function drafting(c){for(const o of camels){if(o===c)continue;const dx=o.x-c.x,dy=o.y-c.y,d=Math.hypot(dx,dy);if(d>22&&d<100&&Math.abs(angDiff(Math.atan2(dy,dx),c.a))<.35)return o}return null}
 function rails(c){const r=near(c.x,c.y,c.ti),lim=W/2-14;c.ti=r.i;
   if(Math.abs(r.off)>lim){const p=ptAt(r.s,Math.sign(r.off)*lim);c.x=p.x;c.y=p.y;if(c.wallCd<=0){c.v*=.82;c.wallCd=.4}c.a+=angDiff(p.a,c.a)*.25}}
 function step(c,k,dt,track){
-  const st=c.st;
+  const st=c.st,dr=track?drafting(c):null;
   if(k.target!=null)c.a+=clamp(angDiff(k.target,c.a),-st.turn*dt,st.turn*dt);
   if(k.steer)c.a+=k.steer*st.turn*dt;
   if(track&&c.isP&&S.diff==='easy'&&!k.steer&&k.target==null){const p=ptAt(sOfC(c)+150,0);c.a+=clamp(angDiff(Math.atan2(p.y-c.y,p.x-c.x),c.a),-1*dt,1*dt)}
   if(k.boost&&c.stam>=COST&&c.boostT<=0){c.stam-=COST;c.boostT=st.bd;bubble(c,PHRASES[L_()][0])}
-  c.boostT-=dt;if(c.boostT<=0)c.stam=Math.min(st.smax,c.stam+st.regen*dt);
+  c.boostT-=dt;if(c.boostT<=0){const mate=dr&&c.team!=null&&dr.team===c.team;c.stam=Math.min(st.smax,c.stam+st.regen*(mate?2:1)*dt);if(mate&&c.isP&&!race.mateTip&&race.t>4){race.mateTip=true;toast(t('mate'))}}
   let top=st.top*c.mult*(c.explore?.85:1);
   if(c.boostT>0)top*=st.bm;
   if(track&&inSand(c))top*=st.sand;
-  if(track&&drafting(c))top*=1+st.draft;
+  if(dr)top*=1+st.draft;
   const tg=top*k.thr;
   if(k.brk)c.v=Math.max(0,c.v-330*dt);else if(c.v<tg)c.v=Math.min(tg,c.v+st.acc*dt*(c.boostT>0?2.2:1));else c.v=Math.max(tg,c.v-150*dt);
   c.x+=Math.cos(c.a)*c.v*dt;c.y+=Math.sin(c.a)*c.v*dt;
@@ -4744,15 +4757,19 @@ function step(c,k,dt,track){
   if(track)rails(c);
   c.wallCd-=dt;if(c.bub){c.bub.t-=dt;if(c.bub.t<=0)c.bub=null}
 }
+// a camel moved by another player's game: follow its last reported position
+function follow(c,dt){const n=c.net;if(!n)return;n.x+=Math.cos(n.a)*n.v*dt;n.y+=Math.sin(n.a)*n.v*dt;
+  const dx=n.x-c.x,dy=n.y-c.y,k=Math.hypot(dx,dy)>350?1:Math.min(1,dt*9);c.x+=dx*k;c.y+=dy*k;c.a+=angDiff(n.a,c.a)*k;c.v=n.v;
+  c.amp=Math.min(1,c.v/140);c.ph+=c.v*dt*.055;c.boostT-=dt;if(c.bub){c.bub.t-=dt;if(c.bub.t<=0)c.bub=null}}
 function ai(c){
   const s=sOfC(c),p=ptAt(s+170,c.lane*(.6+.4*Math.sin(race.t*.3+c.ph)));
   let rub=1;
-  if(player&&!c.fin&&race.state!=='cd'){const d=c.prog-player.prog;if(d<-380)rub=1.07;else if(d>520)rub=S.diff==='easy'?.9:S.diff==='normal'?.96:1}
-  c.mult=(c.skill||1)*(player?DIFF[S.diff]:1)*rub;
+  if(player&&!race.net&&!c.fin&&race.state!=='cd'){const d=c.prog-player.prog;if(d<-380)rub=1.07;else if(d>520)rub=S.diff==='easy'?.9:S.diff==='normal'?.96:1}
+  c.mult=(c.skill||1)*(race.net?DIFF.normal:player?DIFF[S.diff]:1)*rub;
   const da=turnAhead(s,60,320),straight=da<.25,thr=da>.7?Math.max(.6,1-(da-.7)*.45):1;
   return{thr,brk:false,steer:0,target:Math.atan2(p.y-c.y,p.x-c.x),boost:straight&&c.stam>=c.st.smax*.95&&Math.random()<.012}
 }
-function separate(){for(let i=0;i<camels.length;i++)for(let j=i+1;j<camels.length;j++){const a=camels[i],b=camels[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d>0&&d<32){const p=(32-d)/2,nx=dx/d,ny=dy/d;a.x-=nx*p;a.y-=ny*p;b.x+=nx*p;b.y+=ny*p}}}
+function separate(){for(let i=0;i<camels.length;i++)for(let j=i+1;j<camels.length;j++){const a=camels[i],b=camels[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d>0&&d<32){const p=a.remote===b.remote?(32-d)/2:32-d,nx=dx/d,ny=dy/d;if(!a.remote){a.x-=nx*p;a.y-=ny*p}if(!b.remote){b.x+=nx*p;b.y+=ny*p}}}}
 function updRace(dt,inp){
   if(race.state==='cd'){
     race.cd-=dt;const n=Math.ceil(race.cd-.6);const txt=n>0?num(n):'';
@@ -4764,22 +4781,28 @@ function updRace(dt,inp){
     return}
   race.t+=dt;
   for(const c of camels){
-    let k;
+    let k;if(c.remote){follow(c,dt);continue}
     if(c.isP&&!c.fin)k=inp;
     else if(c.isP){const p=ptAt(sOfC(c)+150,0);k={thr:.45,brk:false,steer:0,target:Math.atan2(p.y-c.y,p.x-c.x),boost:false}}
     else k=ai(c);
     step(c,k,dt,true)}
   separate();
   for(const c of camels){const s=sOfC(c);let ds=s-c.lastS;if(ds<-P/2)ds+=P;if(ds>P/2)ds-=P;c.prog+=ds;c.lastS=s;c.ds=ds;
-    if(mode==='race'&&!c.fin&&c.prog>=LAPS*P)c.fin=race.t}
+    if(mode!=='race'||c.fin)continue;
+    // a finish reported by another player counts only when this game also saw that camel come round
+    if(c.remote){const f=c.net&&c.net.f;if(f&&c.prog>=LAPS*P-400&&f>=LAPS*P/650&&f<=race.t+5)c.fin=f}
+    else if(c.prog>=LAPS*P)c.fin=race.t}
   for(const d of DATES){if(!d.on){d.t-=dt;if(d.t<=0)d.on=true;continue}
     for(const c of camels)if(Math.hypot(c.x-d.x,c.y-d.y)<30){d.on=false;d.t=7;c.stam=Math.min(c.st.smax,c.stam+c.st.smax*.4);if(c.isP){bubble(c,t('dates'));beep(990,.1)}break}}
   if(mode==='race')commentary(dt);
   // cars follow the leaders on the outer road
   const ord=[...camels].sort((a,b)=>b.prog-a.prog);
   cars.forEach(car=>{const tgt=ord[car.k]?ord[car.k].lastS-30*car.k:car.s;let d=tgt-car.s;if(d<-P/2)d+=P;if(d>P/2)d-=P;car.s+=d*Math.min(1,dt*2)});
-  if(mode==='race'&&player.fin&&race.state==='run'){race.state='done';race.fin=0}
-  if(race.state==='done'){race.fin+=dt;if(race.fin>1.6&&!race.shown){race.shown=true;showResults()}}
+  if(mode==='race'&&race.net&&race.state==='run'){ // online: the race ends for everyone together
+    if(player.fin&&!race.waitMsg){race.waitMsg=true;com(t('waitOthers'))}
+    else if(!player.fin&&!race.hurry&&camels.some(c=>c.fin)){race.hurry=true;com(t('hurry'))}}
+  if(mode==='race'&&race.state==='run'&&(race.net?race.order:player.fin)){race.state='done';race.fin=0}
+  if(race.state==='done'){race.fin+=dt;if(race.fin>(race.net?.7:1.6)&&!race.shown){race.shown=true;showResults()}}
 }
 function commentary(dt){
   if(T.theme!=='oval'&&!player.fin&&race.t-(race.lastTurn||-9)>6&&turnAhead(player.lastS,250,520)>1.2){race.lastTurn=race.t;com(t('sharpTurn'))}
@@ -4995,12 +5018,12 @@ function render(){
   drawDust();
   [...camels,...net.others].sort((a,b)=>a.y-b.y).forEach(drawCamel);
   g.restore();
-  if(mode==='race'&&S.sunset){g.fillStyle='rgba(255,100,40,.2)';g.fillRect(0,0,VW,VH);const vg=g.createRadialGradient(VW/2,VH/2,Math.min(VW,VH)*.35,VW/2,VH/2,Math.max(VW,VH)*.75);vg.addColorStop(0,'rgba(80,10,40,0)');vg.addColorStop(1,'rgba(80,10,40,.38)');g.fillStyle=vg;g.fillRect(0,0,VW,VH)}
+  if(mode==='race'&&sunNow()){g.fillStyle='rgba(255,100,40,.2)';g.fillRect(0,0,VW,VH);const vg=g.createRadialGradient(VW/2,VH/2,Math.min(VW,VH)*.35,VW/2,VH/2,Math.max(VW,VH)*.75);vg.addColorStop(0,'rgba(80,10,40,0)');vg.addColorStop(1,'rgba(80,10,40,.38)');g.fillStyle=vg;g.fillRect(0,0,VW,VH)}
   const scr=(x,y)=>[(x-cam.x)*z+VW/2,(y-cam.y)*z+VH/2];
   if(mode==='explore'){for(const p of PLACES){const[sx,sy]=scr(p.x,p.y-p.r*.55);if(sx<-80||sx>VW+80||sy<-40||sy>VH+40)continue;const got=S.cards.includes(p.id);pill(sx,sy,(got?'\u2605 ':'')+PT[L_()][p.id][0],got?'rgba(14,127,134,.92)':'rgba(58,20,16,.85)','#fff',15)}}
   const used=[];
   if(mode!=='attract')for(const c of [...camels].sort((a,b)=>(b.isP?1:0)-(a.isP?1:0))){const[sx,sy]=scr(c.x,c.y);
-    if(mode==='race'&&!used.some(([ux,uy])=>Math.abs(ux-sx)<70&&Math.abs(uy-sy)<26)){used.push([sx,sy]);pill(sx,sy-40*z,cname(c),c.isP?'#d4202c':'rgba(58,20,16,.75)','#fff',c.isP?15:13)}
+    if(mode==='race'&&!used.some(([ux,uy])=>Math.abs(ux-sx)<70&&Math.abs(uy-sy)<26)){used.push([sx,sy]);const[tx,bg]=tag(c);pill(sx,sy-40*z,tx,bg,'#fff',c.isP?15:13)}
     if(c.isP&&mode==='race'){g.fillStyle='#d4202c';g.beginPath();g.moveTo(sx-7,sy-40*z+13);g.lineTo(sx+7,sy-40*z+13);g.lineTo(sx,sy-40*z+21);g.fill()}
     if(c.bub){const by=sy-70*z;pill(sx,by,c.bub.txt,'#fff','#d4202c',18)}}
   if(mode==='explore')for(const c of net.others){const[sx,sy]=scr(c.x,c.y);pill(sx,sy-40*z,c.name,c.color,'#fff',14);if(c.bub)pill(sx,sy-70*z,c.bub.txt,'#fff','#d4202c',18)}
@@ -5009,26 +5032,30 @@ function render(){
 function drawMini(){
   if(mode==='attract'||$('hud').hidden)return;const w=mm.width,h=mm.height;mg.setTransform(1,0,0,1,0,0);mg.clearRect(0,0,w,h);
   if(mode==='race'){const s=Math.min((w-28)/(T.x1-T.x0+W),(h-24)/(T.y1-T.y0+W));mg.setTransform(s,0,0,s,w/2-(T.x0+T.x1)/2*s,h/2-(T.y0+T.y1)/2*s);mg.lineJoin='round';mg.strokeStyle='#f7dba6';mg.lineWidth=W*.8;mg.stroke(T.paths.c);
-    for(const c of camels){mg.fillStyle=c.isP?'#d4202c':'#fff';mg.beginPath();mg.arc(c.x,c.y,c.isP?95:65,0,TAU);mg.fill();if(c.isP){mg.strokeStyle='#fff';mg.lineWidth=30;mg.stroke()}}}
+    for(const c of camels){mg.fillStyle=c.team!=null?TEAMC[c.team]:c.isP?'#d4202c':'#fff';mg.beginPath();mg.arc(c.x,c.y,c.isP?95:65,0,TAU);mg.fill();if(c.isP){mg.strokeStyle='#fff';mg.lineWidth=30;mg.stroke()}}}
   else{const s=Math.min((w-16)/EW,(h-16)/EH);mg.setTransform(s,0,0,s,(w-EW*s)/2,(h-EH*s)/2);mg.fillStyle='#efc172';mg.fillRect(0,0,EW,EH);mg.fillStyle='#a5876a';mg.fillRect(0,0,EW,260);mg.fillStyle='#2f9cc4';mg.fillRect(SEA,0,EW-SEA,EH);
     for(const p of PLACES){mg.fillStyle=S.cards.includes(p.id)?'#0e7f86':'#3a1410';mg.beginPath();mg.arc(p.x,p.y,70,0,TAU);mg.fill()}
     for(const c of net.others){mg.fillStyle=c.color;mg.beginPath();mg.arc(c.x,c.y,75,0,TAU);mg.fill()}
     mg.fillStyle='#d4202c';mg.beginPath();mg.arc(player.x,player.y,90,0,TAU);mg.fill();mg.strokeStyle='#fff';mg.lineWidth=30;mg.stroke()}
 }
 function updHud(){
-  if(mode==='race'){const ord=standings();const p=ord.indexOf(player);$('hPos').textContent=t('posFmt',{p:ORD[L_()][p],n:num(8)});$('hLap').textContent=t('lapFmt',{a:num(clamp(Math.floor(player.prog/P)+1,1,LAPS)),b:num(LAPS)})}
+  $('hTeam').hidden=!(mode==='race'&&race.team);
+  if(mode==='race'){const ord=standings();const p=ord.indexOf(player);$('hPos').textContent=t('posFmt',{p:ORD[L_()][p],n:num(8)});$('hLap').textContent=t('lapFmt',{a:num(clamp(Math.floor(player.prog/P)+1,1,LAPS)),b:num(LAPS)});
+    if(race.team){const s=teamScore(ord);$('hTeam').innerHTML=[0,1].map(i=>`<span class="tm${i}">${TEAMMARK[i]} ${num(s[i])}</span>`).join('')}}
   else if(mode==='explore'){$('hPos').textContent=t('exploreHud');$('hLap').textContent=t('cardsHud',{a:num(S.cards.length),b:num(PLACES.length)})}
   if(player){$('spd').textContent=t('kmh',{n:num(Math.round(player.v*40/300))});const f=$('mFill');f.style.width=(player.stam/player.st.smax*100)+'%';f.classList.toggle('boost',player.boostT>0)}
 }
-function standings(){return[...camels].sort((a,b)=>(a.fin!=null&&b.fin!=null)?a.fin-b.fin:(a.fin!=null?-1:b.fin!=null?1:b.prog-a.prog))}
+function standings(){return race.order?race.order.map(i=>camels[i]):[...camels].sort((a,b)=>(a.fin!=null&&b.fin!=null)?a.fin-b.fin:(a.fin!=null?-1:b.fin!=null?1:b.prog-a.prog))}
 
 /* ---------- loop ---------- */
 let last=performance.now(),frameDt=0;
 function loop(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;frameDt=dt;pollPad();
   const inp=readInput();
-  if(!paused){
-    if(mode==='race'||mode==='attract')updRace(dt,inp);else if(mode==='explore')updExplore(dt,inp);
+  // an online race goes on for the others while this player looks at the pause screen; it stops only without a connection
+  const online=mode==='race'&&race.net;
+  if(online?!race.hold:!paused){
+    if(mode==='race'||mode==='attract')updRace(dt,online&&paused?{thr:0,brk:true,steer:0,target:null,boost:false,act:false}:inp);else if(mode==='explore')updExplore(dt,inp);
     dust(dt);
     let tx,ty;
     if(mode==='attract'){const lead=camels.reduce((a,b)=>b.prog>a.prog?b:a);tx=lead.x;ty=lead.y}
@@ -5039,9 +5066,9 @@ function loop(now){
   render();requestAnimationFrame(loop)}
 
 /* ---------- UI ---------- */
-const screens=['lang','age','blocked','menu','setup','shop','set','confirm','res','pause','card'];
+const screens=['lang','age','blocked','menu','setup','team','shop','set','confirm','res','pause','card'];
 let prevScreen='menu';
-const START={lang:'[data-lang="en"]',age:'#bAge',menu:'#bRace',setup:'#bGo',res:'#bAgain',pause:'#bResume',card:'#bCardClose',shop:'[data-back]',set:'[data-back]',confirm:'#bResetNo'};
+const START={lang:'[data-lang="en"]',age:'#bAge',menu:'#bRace',setup:'#bGo',team:'#tSolo',res:'#bAgain',pause:'#bResume',card:'#bCardClose',shop:'[data-back]',set:'[data-back]',confirm:'#bResetNo'};
 function show(name){cur=name||'';screens.forEach(s=>$('s-'+s).classList.toggle('on',s===name));
   const playing=(mode==='race'||mode==='explore');
   document.documentElement.dataset.iuPlaying=playing&&!name?'true':'false'; // active play time for IU Arena
@@ -5049,7 +5076,7 @@ function show(name){cur=name||'';screens.forEach(s=>$('s-'+s).classList.toggle('
   $('hud').hidden=!playing||['menu','shop','set','confirm','res'].includes(name);
   $('touch').hidden=!(playing&&!name&&isTouch);$('tAct').style.display=mode==='explore'?'':'none';
   if(name!=='')$('prompt').hidden=true;else if(mode==='explore'&&nearPlace)$('prompt').hidden=false;
-  if(name==='menu')renderMenu();if(name==='setup')renderSetup();if(name==='shop')renderShop();if(name==='set')renderSet();
+  if(name==='menu')renderMenu();if(name==='setup')renderSetup();if(name==='team')renderTeam();if(name==='shop')renderShop();if(name==='set')renderSet();
   document.querySelectorAll('[data-iu-start]').forEach(e=>e.removeAttribute('data-iu-start'));
   const sc=name&&START[name]&&$('s-'+name).querySelector(START[name]);if(sc)sc.setAttribute('data-iu-start','');
   if(name){const b=document.querySelector('.screen.on button:not(:disabled)');const ua=navigator.userActivation;if(b&&!isTouch&&(!ua||ua.isActive))setTimeout(()=>b.focus({preventScroll:true}),30)}}
@@ -5068,24 +5095,30 @@ function drawPreview(id){const cv2=$('trkPrev'),c2=cv2.getContext('2d'),t2=build
   const sc=Math.min((w-40)/(t2.x1-t2.x0+W),(h-30)/(t2.y1-t2.y0+W));c2.setTransform(sc,0,0,sc,w/2-(t2.x0+t2.x1)/2*sc,h/2-(t2.y0+t2.y1)/2*sc);c2.lineJoin='round';
   c2.strokeStyle='#c98f4a';c2.lineWidth=W+60;c2.stroke(t2.paths.c);c2.strokeStyle='#fff6e3';c2.lineWidth=W;c2.stroke(t2.paths.c);
   const p=ptAt(t2.S0,0,t2);c2.fillStyle='#d4202c';c2.beginPath();c2.arc(p.x,p.y,90,0,TAU);c2.fill()}
-function renderSetup(){$('trkSeg').innerHTML=TRACK_IDS.map(id=>`<button class="btn" data-track="${id}" aria-pressed="${id===S.track}">${t('tr_'+id)}</button>`).join('');$('trkDesc').textContent=t('td_'+S.track);drawPreview(S.track);$('lapPts').textContent=t('lapPtsFmt',{n:num(S.laps===3?POINTS3[0]:POINTS[0])})+(S.laps===3?(L_()==='ar'?' – ':' · ')+t('lapBonus'):'');document.querySelectorAll('[data-laps]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.laps===S.laps));document.querySelectorAll('[data-sun]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.sun==='1')===!!S.sunset))}
-function backBtn(){if(cur==='setup')show('menu');else if(cur==='shop'||cur==='set')show(prevScreen==='res'?'res':'menu');else if(cur==='confirm')show('set');else if(cur==='card')closeCard();else if(cur==='online')show('menu')}
+function renderTeam(){document.querySelectorAll('[data-team]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.team===S.team))}
+function renderSetup(){$('setupT').textContent=t(teamRace?'team':'setupTitle');$('trkSeg').innerHTML=TRACK_IDS.map(id=>`<button class="btn" data-track="${id}" aria-pressed="${id===S.track}">${t('tr_'+id)}</button>`).join('');$('trkDesc').textContent=t('td_'+S.track);drawPreview(S.track);$('lapPts').textContent=t('lapPtsFmt',{n:num(S.laps===3?POINTS3[0]:POINTS[0])})+(S.laps===3?(L_()==='ar'?' – ':' · ')+t('lapBonus'):'');document.querySelectorAll('[data-laps]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.laps===S.laps));document.querySelectorAll('[data-sun]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.sun==='1')===!!S.sunset))}
+function backBtn(){if(cur==='setup')show(teamRace?'team':'menu');else if(cur==='team')show('menu');else if(cur==='shop'||cur==='set')show(prevScreen==='res'?'res':'menu');else if(cur==='confirm')show('set');else if(cur==='card')closeCard();else if(cur==='online')show('menu')}
 
-function startRace(){LAPS=clamp(S.laps|0,1,3);$('com').classList.remove('on');mode='race';setupRace(false);paused=false;$('cd').textContent='';earlyPress=false;show('');cam.x=player.x;cam.y=player.y;beep(1,.01)}
+function startRace(){LAPS=clamp(S.laps|0,1,3);$('com').classList.remove('on');mode='race';setupRace(false,teamRace?{}:null);paused=false;$('cd').textContent='';earlyPress=false;show('');cam.x=player.x;cam.y=player.y;beep(1,.01)}
+// an online team race (team.js): the room gives the track, laps, time of day and both teams
+function startNetRace(o){LAPS=clamp(o.laps|0,1,3);$('com').classList.remove('on');mode='race';setupRace(false,o);paused=false;$('cd').textContent='';earlyPress=false;show('');cam.x=player.x;cam.y=player.y;beep(1,.01)}
+function backdrop(name){$('com').classList.remove('on');mode='attract';setupRace(true);paused=false;$('cd').textContent='';nearPlace=null;$('prompt').hidden=true;show(name)}
 function startExplore(){mode='explore';setupExplore();paused=false;nearPlace=null;show('');cam.x=player.x;cam.y=player.y}
-function toMenu(){if(net.onMenu)net.onMenu();$('com').classList.remove('on');mode='attract';setupRace(true);paused=false;$('cd').textContent='';nearPlace=null;$('prompt').hidden=true;show('menu')}
+function toMenu(){if(net.onMenu)net.onMenu();backdrop('menu')}
 function pauseGame(){paused=true;show('pause')}
 function resumeGame(){paused=false;show('')}
 function showResults(){
-  const ord=standings(),place=ord.indexOf(player),earned=ptsFor(place);S.points+=earned;save();
-  $('resTitle').textContent=place===0?t('resWin'):t('resFmt',{p:ORD[L_()][place]});
-  $('resEarn').textContent=t('earnFmt',{n:num(earned)});
-  const tb=$('resBody');tb.innerHTML='';ord.forEach((c,i)=>{const tr=document.createElement('tr');if(c.isP)tr.className='me';[ORD[L_()][i],cname(c),num(ptsFor(i))].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.append(td)});tb.append(tr)});
+  const ord=standings(),place=ord.indexOf(player),score=race.team?teamScore(ord):null,won=score&&score[player.team]>score[1-player.team],earned=ptsFor(place)+(won?TEAMBONUS:0);S.points+=earned;save();
+  $('resTitle').textContent=score?(won?t('teamYou'):t('teamLose',{t:t('tm'+(1-player.team))})):place===0?t('resWin'):t('resFmt',{p:ORD[L_()][place]});
+  $('resEarn').textContent=(score?t('teamRes',{p:ORD[L_()][place]})+': ':'')+t('earnFmt',{n:num(ptsFor(place))})+(won?' '+t('bonusFmt',{n:num(TEAMBONUS)}):'');
+  $('resTeams').hidden=!score;if(score)$('resTeams').innerHTML=[0,1].map(i=>`<div class="tm${i}"><b>${TEAMMARK[i]} ${t('tm'+i)}</b><strong>${num(score[i])}</strong></div>`).join('');
+  $('thP').textContent=t(score?'thTeam':'thPts');$('bAgain').textContent=t(race.net?'toRoom':'again');
+  const tb=$('resBody');tb.innerHTML='';ord.forEach((c,i)=>{const tr=document.createElement('tr');if(c.isP)tr.className='me';[ORD[L_()][i],score?tag(c)[0]:cname(c),num(score?TEAMPTS[i]:ptsFor(i))].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.append(td)});if(score)tr.children[1].style.color=TEAMC[c.team];tb.append(tr)});
   const fs=RACEFACTS[L_()];$('resFact').textContent=fs[Math.floor(Math.random()*fs.length)];
   $('chatLog').innerHTML='';$('phr').innerHTML=PHRASES[L_()].map((p,i)=>`<button class="btn ghost" data-ph="${i}">${p}</button>`).join('');
-  $('freeRow').style.display=age()>=10?'flex':'none';
+  $('freeRow').style.display=age()>=10&&!race.net?'flex':'none'; // rooms: friendly phrases only
   prevScreen='res';show('res');
-  setTimeout(()=>{const w=ord[0];if(!w.isP)chatMsg(cname(w),PHRASES[L_()][2],false);else chatMsg(cname(ord[1]),PHRASES[L_()][1],false)},700);
+  if(!race.net)setTimeout(()=>{const w=ord[0];if(!w.isP)chatMsg(cname(w),PHRASES[L_()][2],false);else chatMsg(cname(ord[1]),PHRASES[L_()][1],false)},700);
 }
 function chatMsg(who,txt,mine){const d=document.createElement('div');if(mine)d.className='mine';const b=document.createElement('b');b.textContent=who+': ';d.append(b,document.createTextNode(txt));$('chatLog').append(d);$('chatLog').scrollTop=1e6}
 function cpuReply(){const others=camels.filter(c=>!c.isP);const c=others[Math.floor(Math.random()*others.length)];const ph=PHRASES[L_()];setTimeout(()=>chatMsg(cname(c),ph[Math.floor(Math.random()*ph.length)],false),800)}
@@ -5101,7 +5134,9 @@ document.querySelectorAll('[data-back]').forEach(b=>b.onclick=backBtn);
 $('bAge').onclick=()=>{const a=+$('dA').value;const e=$('ageErr');
   if(!a){e.textContent=t('ageErrFull');return}
   e.textContent='';S.ageSet={a,t:Date.now()};S.dob=null;save();route()};
-$('bRace').onclick=()=>show('setup');$('bGo').onclick=startRace;
+$('bRace').onclick=()=>{teamRace=false;show('setup')};$('bTeam').onclick=()=>show('team');$('tSolo').onclick=()=>{teamRace=true;show('setup')};
+document.querySelectorAll('[data-team]').forEach(b=>b.onclick=()=>{S.team=+b.dataset.team;save();renderTeam()});
+$('bGo').onclick=startRace;
 $('trkSeg').onclick=e=>{const b=e.target.closest('[data-track]');if(!b)return;S.track=b.dataset.track;save();renderSetup();const nb=document.querySelector(`[data-track="${S.track}"]`);if(nb&&!isTouch)nb.focus()};
 document.querySelectorAll('[data-laps]').forEach(b=>b.onclick=()=>{S.laps=+b.dataset.laps;save();renderSetup()});
 document.querySelectorAll('[data-sun]').forEach(b=>b.onclick=()=>{S.sunset=b.dataset.sun==='1';save();renderSetup()});$('bExplore').onclick=startExplore;
@@ -5110,14 +5145,14 @@ $('bShop2').onclick=()=>{prevScreen='res';show('shop')};
 $('shopGrid').onclick=e=>{const b=e.target.closest('[data-up]');if(!b)return;const k=b.dataset.up,c=upCost(S.up[k]);if(S.points>=c&&S.up[k]<10){S.points-=c;S.up[k]++;save();renderShop();beep(660,.12);const nb=document.querySelector(`[data-up="${k}"]`);if(nb&&!nb.disabled&&!isTouch)nb.focus()}};
 $('bReset').onclick=()=>show('confirm');$('bResetNo').onclick=()=>show('set');
 $('bResetYes').onclick=()=>{S.points=0;S.cards=[];UPS.forEach(k=>S.up[k]=0);save();show('set')};
-$('bAgain').onclick=startRace;$('bMenu2').onclick=toMenu;
+$('bAgain').onclick=()=>race.net&&net.again?net.again():startRace();$('bMenu2').onclick=toMenu;
 $('bPause').onclick=pauseGame;$('bResume').onclick=resumeGame;$('bQuit').onclick=toMenu;
-$('phr').onclick=e=>{const b=e.target.closest('[data-ph]');if(!b)return;chatMsg(t('you'),PHRASES[L_()][+b.dataset.ph],true);cpuReply()};
+$('phr').onclick=e=>{const b=e.target.closest('[data-ph]');if(!b)return;if(race.net){if(!net.say||!net.say(+b.dataset.ph))return}else cpuReply();chatMsg(t('you'),PHRASES[L_()][+b.dataset.ph],true)};
 const sendFree=()=>{const v=$('freeIn').value.trim();if(!v||age()<10)return;chatMsg(t('you'),v,true);$('freeIn').value='';cpuReply()};
 $('bSend').onclick=sendFree;$('freeIn').addEventListener('keydown',e=>{if(e.key==='Enter')sendFree()});
 $('bPrompt').onclick=()=>{if(nearPlace)openCard(nearPlace)};
 $('bCollect').onclick=()=>{if(cardPlace&&!S.cards.includes(cardPlace.id)){S.cards.push(cardPlace.id);S.points+=20;save();beep(880,.15);toast('+'+num(20));openCard(cardPlace)}};
-$('bCardClose').onclick=closeCard;$('bRaceNow').onclick=startRace;
+$('bCardClose').onclick=closeCard;$('bRaceNow').onclick=()=>{teamRace=false;startRace()};
 
 function route(){applyLang();if(!S.lang)return show('lang');if(!S.dob&&!S.ageSet)return show('age');if(age()<7)return show('blocked');toMenu()}
 
@@ -5125,13 +5160,14 @@ let bootDone;const bootP=new Promise(r=>bootDone=r);
 async function boot(d){await load(d);window.claude?.hot?.snapshot?.(()=>({save:S}));resize();setupRace(true);const l=camels[0];cam.x=l.x;cam.y=l.y;route();bootDone();requestAnimationFrame(t=>{last=t;loop(t)})}
 globalThis.NajmGame={net,t,L_,num,age,toast,show,screens,startExplore,toMenu,makeCamel,COLORS,beep,isTouch,bootP,get player(){return player},get mode(){return mode},get cur(){return cur},
   // for view3d.js: read-only access to what the game draws
+  startNetRace,backdrop,chatMsg,renderSetup,tag,sunNow,near,TRACK_IDS,PHRASES,TEAMGRID,TEAMC,TEAMMARK,bubble,
   gfx,cname,ptAt,calm,pill,g,PLACES,PT,W,EW,EH,SEA,WADI,FALAJ,EPALMS,DUNES,RED,FRANK,BABY,TPALMS,CROWD,OBST,WALLS,buildTrack,
   get S(){return S},get T(){return T},get S0(){return S0},get SAND(){return SAND},get DATES(){return DATES},get camels(){return camels},get farm(){return farm},get cars(){return cars},get parts(){return parts},get race(){return race},get gp(){return gp},get size(){return[VW,VH,dpr]}};
 /* Test hooks used by IU Arena's automatic checks. They only observe the real game. */
 globalThis.IUArenaTest={
-  async state(){await bootP;let s='screen:'+(cur||'play')+';mode:'+mode;if(in3d())s+=';view:3d';if(mode==='race')s+=';race:'+race.state+';track:'+T.id;if(cur==='age'&&$('ageErr').textContent)s+=';ageError';return s},
+  async state(){await bootP;let s='screen:'+(cur||'play')+';mode:'+mode;if(in3d())s+=';view:3d';if(mode==='race')s+=';race:'+race.state+';track:'+T.id+(race.team?';team':'');if(cur==='age'&&$('ageErr').textContent)s+=';ageError';return s},
   async save(){await bootP;return await save()},
-  async progress(){await bootP;return JSON.stringify({lang:S.lang,age:S.ageSet?S.ageSet.a:null,points:S.points,up:UPS.map(k=>S.up[k]).join('.'),cards:S.cards.slice().sort().join('.'),diff:S.diff,laps:S.laps,sunset:S.sunset,track:S.track,view:S.view})}
+  async progress(){await bootP;return JSON.stringify({lang:S.lang,age:S.ageSet?S.ageSet.a:null,points:S.points,up:UPS.map(k=>S.up[k]).join('.'),cards:S.cards.slice().sort().join('.'),diff:S.diff,laps:S.laps,sunset:S.sunset,track:S.track,view:S.view,team:S.team})}
 };
 const H=window.claude?.hot;H&&H.ready?H.ready(boot):boot(window.claude?.hot?.data??{});
 }
@@ -5459,7 +5495,7 @@ function makeCamel(c) {
   const mesh = g => { const k = new X.Mesh(g, M.solid); k.castShadow = true; return k }, root = new X.Group(), body = new X.Group(); root.rotation.order = 'YZX'; root.add(body); body.add(mesh(b))
   const neck = mesh(N); neck.position.set(16, 45, 0); const tail = mesh(Q); tail.position.set(-25, 47, 0); body.add(neck, tail)
   const legs = [[14, 7, 0], [14, -7, Math.PI], [-15, 7, .5], [-15, -7, Math.PI + .5]].map(([x, z, p]) => { const up = mesh(U), lo = mesh(L); up.position.set(x, 37, z); lo.position.y = -17; up.add(lo); root.add(up); return { up, lo, p } })
-  return { root, body, neck, tail, legs, color: c.color, a: c.a, lean: 0, y: null, pitch: 0 }
+  return { root, body, neck, tail, legs, color: c.color, rider: c.rider, a: c.a, lean: 0, y: null, pitch: 0 }
 }
 
 /* ---------- renderer, light and sky ---------- */
@@ -5501,7 +5537,7 @@ function useWorld() {
     if (ex) world = explore = explore || buildExplore(); else world = buildRace(G.T)
     scene.add(world); worldKey = key; view.fresh = true; redrawBanner(world)
   }
-  const lk = G.mode === 'race' && G.S.sunset; if (lk !== lightKey) { light(lk); lightKey = lk }
+  const lk = G.mode === 'race' && G.sunNow(); if (lk !== lightKey) { light(lk); lightKey = lk }
 }
 
 /* ---------- picture quality follows the speed of the device (the same rule everywhere) ---------- */
@@ -5558,7 +5594,7 @@ function moveCamera(dt, now) {
 /* ---------- each frame ---------- */
 function drawCamels(dt, now) {
   const hAt = world.userData.hAt, list = [...G.camels, ...G.net.others]; if (G.mode === 'explore') list.push(...G.farm); const seen = new Set(list)
-  for (const [c, a] of actors) if (!seen.has(c) || a.color !== c.color) { scene.remove(a.root); actors.delete(c) }
+  for (const [c, a] of actors) if (!seen.has(c) || a.color !== c.color || a.rider !== c.rider) { scene.remove(a.root); actors.delete(c) }
   for (const c of list) {
     let a = actors.get(c); if (!a) { a = makeCamel(c); actors.set(c, a); scene.add(a.root) }
     const y = hAt(c.x, c.y), ca = Math.cos(c.a), sa = Math.sin(c.a), pit = Math.atan2(hAt(c.x + ca * 18, c.y + sa * 18) - hAt(c.x - ca * 18, c.y - sa * 18), 36), k = Math.min(1, dt * 12)
@@ -5582,7 +5618,7 @@ function labels() {
   if (G.mode === 'attract') return
   const all = G.mode === 'race' ? G.camels : G.net.others
   const L = all.filter(c => !c.isP).map(c => [c, project(c.x, (actors.get(c)?.y ?? 0) + 116, c.y)]).filter(q => q[1]).sort((a, b) => a[1][2] - b[1][2])
-  for (const [c, [x, y, d]] of L) { if (d < (G.mode === 'race' ? 900 : 2600) && free(x, y)) G.pill(x, y, G.mode === 'race' ? G.cname(c) : c.name, G.mode === 'race' ? 'rgba(58,20,16,.75)' : c.color, '#fff', 13); if (c.bub && d < 1200) G.pill(x, y - 28, c.bub.txt, '#fff', '#d4202c', 17) }
+  for (const [c, [x, y, d]] of L) { if (d < (G.mode === 'race' ? 900 : 2600) && free(x, y)) { const [tx, bg] = G.mode === 'race' ? G.tag(c) : [c.name, c.color]; G.pill(x, y, tx, bg, '#fff', 13) }; if (c.bub && d < 1200) G.pill(x, y - 28, c.bub.txt, '#fff', '#d4202c', 17) }
   const p = G.player; if (p && p.bub) { const q = project(p.x, (actors.get(p)?.y ?? 0) + 122, p.y); if (q) G.pill(q[0], q[1], p.bub.txt, '#fff', '#d4202c', 19) }
   if (G.mode === 'explore') { const PL = G.PLACES.map(o => [o, project(o.x, hAt(o.x, o.y) + 150, o.y)]).filter(q => q[1] && q[1][2] < 1900).sort((a, b) => a[1][2] - b[1][2]); for (const [o, [x, y, d]] of PL) { if (!free(x, y)) continue; const got = G.S.cards.includes(o.id); g.globalAlpha = clamp((1900 - d) / 500, .15, 1); G.pill(x, y, (got ? '\u2605 ' : '') + G.PT[G.L_()][o.id][0], got ? 'rgba(14,127,134,.92)' : 'rgba(58,20,16,.85)', '#fff', 15); g.globalAlpha = 1 } }
 }
@@ -5609,8 +5645,10 @@ G.gfx.register(api)
 {
 const iu = globalThis.IUArena
 if (iu && typeof iu.join === 'function' && typeof iu.on === 'function') {
-  const MODE = 'explore', LIMIT = 8
-  let h = null, code = '', active = false, joined = false, everJoined = false, self = null, mySlot = -1, wantSlot = -1, waitT = 0
+  const LIMIT = 8
+  // game messages from other players that online.js (explore) and team.js (team race) understand
+  const GAME = new Set(['pos', 'phrase', 'lobby', 'pick', 'start', 'rp', 'cpu', 'end', 'here', 'away', 'sync'])
+  let mode = 'explore', host = null, h = null, code = '', active = false, joined = false, everJoined = false, self = null, mySlot = -1, wantSlot = -1, waitT = 0
   let roster = []                      // ids in the IU room
   const slots = new Map()              // id -> slot, learned from each player's "hi"
   const okId = v => typeof v === 'string' || Number.isInteger(v)
@@ -5621,15 +5659,17 @@ if (iu && typeof iu.join === 'function' && typeof iu.on === 'function') {
     clearTimeout(waitT); if (!active || joined) return
     mySlot = free(); wantSlot = mySlot; joined = true
     iu.send({ t: 'hi', slot: mySlot })
-    h.joined({ code, self, slot: mySlot, players: [...slots].map(([id, slot]) => ({ id, slot })), again: everJoined })
+    h.joined({ code, self, slot: mySlot, players: [...slots].map(([id, slot]) => ({ id, slot })), again: everJoined, host })
     everJoined = true
   }
   iu.on('room', r => {
     if (!active || !r || !Array.isArray(r.players)) return
     self = r.self
+    const newHost = okId(r.host) ? r.host : null, hostMoved = newHost !== host; host = newHost
     const now = r.players.map(p => p && p.id).filter(okId)
     for (const id of roster) if (!now.includes(id) && slots.has(id)) { slots.delete(id); if (joined) h.left(id) }
     roster = now
+    if (joined && hostMoved && h.host) h.host(host)
     if (!joined) {                     // ask the players already here which slots they use
       iu.send({ t: 'hello' })
       clearTimeout(waitT)
@@ -5652,7 +5692,7 @@ if (iu && typeof iu.join === 'function' && typeof iu.on === 'function') {
       }
       return
     }
-    if ((d.t === 'pos' || d.t === 'phrase') && slots.has(e.from)) h.msg(e.from, d)
+    if (GAME.has(d.t) && slots.has(e.from)) h.msg(e.from, d)
   })
   iu.on('offline', () => { if (!active || !joined) return; joined = false; slots.clear(); h.lost() })   // IU reconnects by itself
   iu.on('roomError', e => {
@@ -5664,14 +5704,15 @@ if (iu && typeof iu.join === 'function' && typeof iu.on === 'function') {
 
   globalThis.NajmNet = {
     ready: () => '',
-    pool: true,                        // can join the public pool of this game's explore rooms
+    pool: true,                        // can join the public pool of this game's rooms
     codeLen: 12,
     clean: v => String(v).toLowerCase().replace(/[^0-9a-f]/g, '').slice(0, 12),
     show: c => c ? String(c).replace(/(.{4})(?=.)/g, '$1 ') : '—',
-    open(action, handlers) {           // action: {t:'create'}, {t:'join', code} or {t:'join', code:''} for the public pool
+    open(action, handlers) {           // action: {t:'create'}, {t:'join', code} or {t:'quick'} for the public pool; kind: 'explore' (default) or 'team'
       h = handlers; active = true; joined = false; everJoined = false; slots.clear(); roster = []; wantSlot = -1
-      code = action.t === 'create' ? iu.roomCode() : action.code
-      try { iu.join(code ? { mode: MODE, limit: LIMIT, code } : { mode: MODE, limit: LIMIT }) }
+      mode = action.kind === 'team' ? 'team' : 'explore'; host = null
+      code = action.t === 'create' ? iu.roomCode() : action.code || ''
+      try { iu.join(code ? { mode, limit: LIMIT, code } : { mode, limit: LIMIT }) }
       catch (e) { active = false; h.error('failed', false) }
     },
     send(data) { if (active && joined) iu.send(data) },
@@ -5702,7 +5743,7 @@ const OT = {
     chatNote: 'In rooms, everyone talks with friendly phrases.',
     room: 'Room', share: 'Give this code to your friends.', you: 'You', leave: 'Leave room',
     joined: '{n} joined', left: '{n} left', say: 'Say:', inRoom: 'You are in a room with your friends',
-    proto: 'Prototype: online racing, team races and recorded voices are not built yet. Progress is saved on this device.'
+    proto: 'Prototype: online races are team races only, and recorded voices are not built yet. Progress is saved on this device.'
   },
   ar: {
     onlineSub: 'استكشف مع أصدقائك', title: 'العب مع أصدقائك', back: 'رجوع',
@@ -5714,7 +5755,7 @@ const OT = {
     chatNote: 'في الغرف يتحدث الجميع بعبارات ودّية.',
     room: 'غرفة', share: 'أعطِ هذا الرمز لأصدقائك.', you: 'أنت', leave: 'مغادرة الغرفة',
     joined: 'انضم {n}', left: 'غادر {n}', say: 'قل:', inRoom: 'أنت في غرفة مع أصدقائك',
-    proto: 'نموذج أولي: السباق عبر الإنترنت وسباقات الفرق والأصوات المسجّلة لم تُبنَ بعد. يُحفظ تقدّمك على هذا الجهاز.'
+    proto: 'نموذج أولي: السباق عبر الإنترنت للفرق فقط، والأصوات المسجّلة لم تُبنَ بعد. يُحفظ تقدّمك على هذا الجهاز.'
   }
 }
 const tt = (k, v) => { let s = (OT[G.L_()] || OT.en)[k] ?? OT.en[k]; if (v) for (const x in v) s = s.replace('{' + x + '}', v[x]); return s }
@@ -5931,6 +5972,393 @@ if (T) {
   T.received = async () => heard                                // phrases from other players handled here
 }
 
+globalThis.NajmRooms = { tt, nm }   // texts and preset names, shared with team.js
 G.bootP.then(applyTexts)   // after the save has loaded (the language comes from it)
+}
+}
+
+/* Najm Al Sahra – online team race, for friends (room code) or random players. Shared by both versions:
+   the website connects through net-ws.js, the IU Arena build through net-iu.js (IU rooms).
+   Racing with computer camels only needs none of this; it is all in game.js.
+
+   Who decides what: every player's game moves its own camel and reports it. One player's game, the "leader",
+   also moves the computer camels and calls the final order. The leader is the room's host while the host is
+   there and answering, otherwise the next player. A camel whose player leaves is ridden on by a robot jockey.
+   Results are for fun: all camels are equally strong online, and the upgrade points are personal progress. */
+{
+const G = globalThis.NajmGame, NET = globalThis.NajmNet, R = globalThis.NajmRooms
+if (G && NET && R) {
+const $ = i => document.getElementById(i)
+const now = () => performance.now() / 1000
+
+/* ---------- text ---------- */
+const TT = {
+  en: {
+    friends: 'Play with friends', make: 'Make a team room', joinT: 'Join a friend', code: 'Room code', join: 'Join',
+    random: 'Play with random players', randomSub: 'Everyone talks with friendly phrases', fair: 'Online, every camel is equally strong. Teamwork wins!',
+    connecting: 'Connecting…', room: 'Team room', pub: 'Random players', share: 'Give this code to your friends.', computer: 'Computer', you: 'You',
+    joinTeam: 'Join this team', fullTeam: 'Team is full', start: 'Start the race', leave: 'Leave room',
+    iStart: 'You start the race. Computer camels fill the empty places.', waitStart: 'Waiting for {n} to start the race.', waitMore: 'Waiting for more players. You can also start now.',
+    go: 'The race starts in {n}…', racing: 'A race is on. You will be in the next one!', syncing: 'Getting the room ready…',
+    joined: '{n} joined', left: '{n} left', robot: '{n} left. A robot jockey takes over!', lost: 'Connection lost. Trying again…', over: 'The race has finished.', say: 'Say:', back: 'You are back in the race!'
+  },
+  ar: {
+    friends: 'العب مع أصدقائك', make: 'أنشئ غرفة فريق', joinT: 'انضم إلى صديق', code: 'رمز الغرفة', join: 'انضمام',
+    random: 'العب مع لاعبين عشوائيين', randomSub: 'يتحدث الجميع بعبارات ودّية', fair: 'عبر الإنترنت كل الهجن بالقوة نفسها. التعاون هو سر الفوز!',
+    connecting: 'جارٍ الاتصال…', room: 'غرفة الفريق', pub: 'لاعبون عشوائيون', share: 'أعطِ هذا الرمز لأصدقائك.', computer: 'الكمبيوتر', you: 'أنت',
+    joinTeam: 'انضم إلى الفريق', fullTeam: 'الفريق مكتمل', start: 'ابدأ السباق', leave: 'مغادرة الغرفة',
+    iStart: 'أنت من يبدأ السباق. هجن الكمبيوتر تكمل الأماكن الفارغة.', waitStart: 'ننتظر {n} ليبدأ السباق.', waitMore: 'ننتظر لاعبين آخرين. يمكنك أيضًا البدء الآن.',
+    go: 'يبدأ السباق بعد {n}…', racing: 'يوجد سباق الآن. ستشارك في السباق القادم!', syncing: 'نجهّز الغرفة…',
+    joined: 'انضم {n}', left: 'غادر {n}', robot: 'غادر {n}. راكب آلي يكمل السباق!', lost: 'انقطع الاتصال. نحاول مرة أخرى…', over: 'انتهى السباق.', say: 'قل:', back: 'عدت إلى السباق!'
+  }
+}
+const tt = (k, v) => { let s = (TT[G.L_()] || TT.en)[k] ?? TT.en[k]; if (v) for (const x in v) s = s.replace('{' + x + '}', v[x]); return s }
+// Preset phrases: the first four are the same as on the results screen.
+const phrases = () => [...G.PHRASES[G.L_()], ...(G.L_() === 'ar' ? ['هلا!', 'معًا يا فريق!'] : ['Hala! (Hi!)', 'Go team!'])]
+
+/* ---------- interface ---------- */
+const st = document.createElement('style')
+st.textContent = `
+.crow{display:flex;gap:8px}.crow input{flex:1;min-width:0;min-height:52px;border-radius:14px;border:3px solid #d8b88a;padding:4px 14px;font:800 20px/1 'Baloo Bhaijaan 2',system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--deep);background:#fff;direction:ltr}
+#tNet .btn{font-size:19px}
+#lCode{font-size:28px;font-weight:800;letter-spacing:.1em;color:var(--red);direction:ltr;display:inline-block;text-transform:uppercase}
+.tcols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.tcol{background:#fff;border-radius:18px;border:3px solid var(--tc);overflow:hidden;display:flex;flex-direction:column}
+.tcol h3{margin:0;color:#fff;padding:6px 12px;font-size:19px}
+.tcol ul{list-style:none;margin:0;padding:6px 12px;flex:1}.tcol li{padding:3px 0;font-weight:700;color:var(--deep)}.tcol li.cpu{font-weight:500;color:#7a5a4a}
+.tcol .btn{margin:4px 10px 12px;min-height:46px;font-size:17px;padding:4px 10px;background:var(--tc);box-shadow:0 5px 0 var(--td)}
+#lMsg{font-weight:800;font-size:19px;color:var(--teal);margin:14px 0 8px;text-align:center;min-height:1.4em}
+#lFeed{min-height:1.4em;font-size:16px;margin-top:4px}
+#lSet .seg .btn{min-height:44px;font-size:16px;padding:4px 8px}#lSet .seg{margin-top:8px}#lSet .btn:disabled{opacity:1}
+#lSet .btn[aria-pressed=true]:disabled{background:var(--red);color:#fff;box-shadow:0 5px 0 #8d0f18}#lSet .btn[aria-pressed=false]:disabled{background:#f7ead2;color:#8a6a55;box-shadow:none}
+@media(min-width:900px){#s-lobby .panel{width:min(980px,100%);padding:20px 28px}#lBody{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px}}`
+document.head.append(st)
+$('tNet').innerHTML = `<div class="set-sec"><h3 data-tt="friends"></h3><button class="btn alt" id="tMake" style="width:100%" data-tt="make"></button>
+<div class="crow" style="margin-top:12px"><input id="tCode" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn alt" id="tJoin" data-tt="join"></button></div></div>
+<button class="btn alt" id="tQuick" style="width:100%;margin-top:18px"><span data-tt="random"></span><small data-tt="randomSub"></small></button>
+<p class="err" id="tErr" role="status" style="margin-top:8px"></p><p class="ctl" data-tt="fair"></p>`
+const scr = document.createElement('section')
+scr.className = 'screen'; scr.id = 's-lobby'
+scr.innerHTML = `<div class="panel"><div class="hdr"><h2 id="lTitle"></h2><button class="btn ghost" id="lLeave" data-tt="leave"></button></div>
+<div id="lBody"><div><div id="lShare"><b id="lCode"></b><p data-tt="share" style="font-size:15px"></p></div><div class="tcols" id="lTeams"></div></div>
+<div><div id="lSet"><div class="seg" id="lTrack"></div><div class="seg" id="lLaps"></div><div class="seg" id="lSun"></div></div>
+<h3 data-tt="say" style="font-size:18px;color:var(--deep);margin:14px 0 6px"></h3><div class="phr" id="lPhr"></div><p id="lFeed" role="status"></p></div></div>
+<p id="lMsg" role="status"></p><button class="btn" id="lStart" style="width:100%;min-height:60px;font-size:23px" data-tt="start"></button></div>`
+$('app').append(scr)
+G.screens.push('lobby')
+document.querySelector('#s-menu [data-t="teamSub"]').dataset.tt = 'menuSub'
+document.querySelector('#s-menu [data-t="teamSub"]').removeAttribute('data-t')
+TT.en.menuSub = '4 against 4 · friends or computer'; TT.ar.menuSub = '٤ ضد ٤ – مع أصدقائك أو الكمبيوتر'
+
+/* ---------- room state ---------- */
+let inRoom = false, busy = false, pub = false, code = '', self = null, slot = 0, hostId = null, seq = 0
+let known = false, hereT = 0, hereN = 0, meAway = false, lobT = 0, posT = 0, phT = 0, heardPhrases = 0, feedT = 0, endT = 0
+let lastRid = 0, waitingBack = false, seen = ''
+const others = new Map()       // id -> {id, slot, away, heard, lastN, said}
+const newLob = () => ({ track: G.S.track, laps: G.S.laps, sun: G.S.sunset ? 1 : 0, teams: new Map(), racing: false, rid: 0, go: -1 })
+let lob = { track: 'oval', laps: 2, sun: 0, teams: new Map(), racing: false, rid: 0, go: -1 }   // the player's own choices are filled in on joining, once the save has loaded
+const send = m => NET.send({ ...m, n: ++seq })
+const bySlot = s => [...others.values()].find(o => o.slot === s)
+const inRace = () => inRoom && G.mode === 'race' && !!G.race.net
+const live = () => inRace() && !G.race.shown
+const mine = () => G.race.net.rid
+const camelOf = s => G.camels.find(c => c.slot === s)
+// During a race a player who has been silent for 4 seconds counts as gone until they are heard again.
+const here = o => !o.away && (!live() || now() - o.heard < 4)
+function leaderId() {
+  const list = [{ id: self, slot, ok: !meAway }, ...[...others.values()].map(o => ({ id: o.id, slot: o.slot, ok: here(o) }))]
+  list.sort((a, b) => (b.id === hostId) - (a.id === hostId) || a.slot - b.slot)
+  return (list.find(p => p.ok) || list[0]).id
+}
+const leading = () => inRoom && known && !waitingBack && leaderId() === self && (!lob.racing || live())
+const count = team => [...lob.teams.values()].filter(v => v === team).length
+
+/* ---------- room events from the transport ---------- */
+const handlers = {
+  joined(j) {
+    busy = false; inRoom = true; code = j.code; self = j.self; slot = j.slot; hostId = j.host ?? null
+    others.clear(); for (const p of j.players) add(p)
+    if (!j.again) { lob = newLob(); lastRid = 0; G.backdrop('lobby'); $('lFeed').textContent = '' }
+    comeBack(); render()
+  },
+  player(p) { add(p); note(tt('joined', { n: R.nm(p.slot) })); if (G.cur === 'lobby') G.beep(740, .08); teams() },
+  left(id) {
+    const o = others.get(id); if (!o) return; others.delete(id)
+    note(tt(live() && camelOf(o.slot) ? 'robot' : 'left', { n: R.nm(o.slot) })); teams()
+  },
+  reslot(s) { const t = lob.teams.get(slot); lob.teams.delete(slot); slot = s; if (t !== undefined) lob.teams.set(s, t); render() },
+  host(id) { hostId = id; teams() },
+  lost() {
+    others.clear(); G.toast(tt('lost'))
+    if (live()) { G.race.hold = true; document.documentElement.dataset.iuPlaying = 'false' }
+    known = false; waitingBack = true; render()
+  },
+  error(key, fatal) {
+    busy = false
+    if (fatal) { leave(); G.toMenu(); G.toast(R.tt(key)); return }
+    err(key)
+  },
+  msg(id, m) {
+    const o = others.get(id); if (!o || !Number.isInteger(m.n) || m.n <= o.lastN) return   // unknown sender, repeated or out-of-date message
+    o.lastN = m.n; const act = leading()                    // before this message changes anything
+    o.heard = now()
+    const f = MSG[m.t]; if (f) f(m, o, act)
+  }
+}
+function add(p) {
+  if (p.id === self || !Number.isInteger(p.slot) || p.slot < 0 || p.slot > 7) return
+  others.set(p.id, { id: p.id, slot: p.slot, away: false, heard: now(), lastN: 0, said: -9 })
+}
+// After joining, a lost connection or returning to the page: ask the leader how things stand.
+function comeBack() {
+  waitingBack = true; known = false; hereT = 2.5; hereN = 0
+  if (!others.size) return settle()
+  send({ t: 'here', rid: live() ? mine() : 0 })
+}
+function settle() {                        // nobody else to ask: carry on with what we have
+  known = true; waitingBack = false; hereN = 0
+  if (live()) { G.race.hold = false; lob.racing = true; lob.rid = mine(); if (!G.cur) document.documentElement.dataset.iuPlaying = 'true' } else lob.racing = false
+  teams(); render()
+}
+
+/* ---------- messages ---------- */
+const int = (v, a, b) => Number.isInteger(v) && v >= a && v <= b
+const fin = v => typeof v === 'number' && Number.isFinite(v)
+const okRace = m => G.TRACK_IDS.includes(m.track) && int(m.laps, 1, 3) && int(m.sun, 0, 1)
+const okCamel = (c, len) => Array.isArray(c) && c.length === len && c.every(fin) && int(c[0], 0, 7) && Math.abs(c[1]) < 2e4 && Math.abs(c[2]) < 2e4 && c[4] >= 0 && c[4] <= 1000
+function moveTo(c, d) {                    // d: [index, x, y, angle, speed, boost, finish time]
+  c.net = { x: d[1], y: d[2], a: d[3], v: d[4], f: d[6] > 0 ? d[6] : 0 }
+  if (d[5] && !(c.boostT > 0)) { G.bubble(c, G.PHRASES[G.L_()][0]); c.boostT = 1.2 }
+}
+const MSG = {
+  here(m, o, act) {
+    if (act) { sendLobby(); if (live() && m.rid === mine() && camelOf(o.slot)) sendSync(o.slot) }
+    o.away = false; if (act) teams()
+  },
+  away(m, o) { o.away = true; if (!live()) render() },
+  pick(m, o, act) { if (act && !lob.racing && int(m.team, 0, 1)) setTeam(o.slot, m.team) },
+  lobby(m, o) {
+    if (known && !lob.racing && o.id !== leaderId()) return
+    if (live() && !waitingBack) return                       // riders follow the race messages
+    if (!okRace(m) || !Array.isArray(m.teams) || m.teams.length > 8 || !m.teams.every(e => Array.isArray(e) && int(e[0], 0, 7) && int(e[1], 0, 1)) || !int(m.go, -1, 60)) return
+    if (waitingBack && live()) {
+      if (m.racing && m.rid === mine()) return               // our race is still on: the "sync" message follows
+      G.race.shown = true; G.backdrop('lobby'); G.toast(tt('over'))
+    }
+    known = true; waitingBack = false
+    lob = { track: m.track, laps: m.laps, sun: m.sun, teams: new Map(m.teams), racing: !!m.racing, rid: m.rid, go: m.go, goAt: now() + m.go }
+    render()
+  },
+  start(m, o) {
+    if (o.id !== leaderId() && !waitingBack || !int(m.rid, 1, 1e9) || m.rid === lastRid || live() || !okRace(m)) return
+    if (!Array.isArray(m.grid) || m.grid.length !== 8 || !m.grid.every(e => Array.isArray(e) && int(e[0], -1, 7) && int(e[1], 0, 1) && int(e[2], 0, 7))) return
+    begin(m)
+  },
+  rp(m, o) {
+    if (!live() || m.rid !== mine() || !okCamel(m.c, 7)) return
+    const c = camelOf(o.slot); if (c && !c.isP) moveTo(c, m.c)
+  },
+  cpu(m, o) {
+    if (!live() || m.rid !== mine() || o.id !== leaderId() || !Array.isArray(m.c) || m.c.length > 8) return
+    for (const d of m.c) { if (!okCamel(d, 7)) continue; const c = G.camels[d[0]]; if (c && !c.isP && !ridden(c)) moveTo(c, d) }
+  },
+  sync(m) {
+    if (!live() || !waitingBack || m.rid !== mine() || m.to !== slot || !fin(m.tm) || !Array.isArray(m.c) || m.c.length !== 8 || !m.c.every(c => okCamel(c, 9))) return
+    for (const d of m.c) {
+      const c = G.camels[d[0]]; c.x = d[1]; c.y = d[2]; c.a = d[3]; c.v = d[4]; c.net = null; c.ti = -1
+      const s = G.near(c.x, c.y); c.ti = s.i; c.lastS = s.s; c.prog = d[7]; c.fin = d[6] > 0 ? d[6] : null; c.stam = Math.min(c.st.smax, Math.max(0, d[8]))
+    }
+    if (m.tm < 0) { G.race.state = 'cd'; G.race.cd = -m.tm } else { G.race.state = 'run'; G.race.t = m.tm; $('cd').textContent = '' }
+    G.race.hold = false; known = true; waitingBack = false; lob.racing = true; lob.rid = mine()
+    if (!G.cur) document.documentElement.dataset.iuPlaying = 'true'
+    G.toast(tt('back'))
+  },
+  end(m, o) {
+    if (!live() || m.rid !== mine() || G.race.order || o.id !== leaderId()) return
+    if (!Array.isArray(m.order) || m.order.length !== 8 || new Set(m.order).size !== 8 || !m.order.every(i => int(i, 0, 7))) return
+    finish(m.order)
+  },
+  phrase(m, o) {
+    if (!int(m.i, 0, 5) || now() - o.said < .5) return
+    o.said = now(); heardPhrases++; const txt = phrases()[m.i], n = R.nm(o.slot)
+    if (G.cur === 'res' && G.race.net) G.chatMsg(n, txt, false)
+    else if (live()) { const c = camelOf(o.slot); if (c) G.bubble(c, txt) }
+    else feed(n + ': ' + txt)
+  }
+}
+
+/* ---------- the leader's jobs ---------- */
+function teams() {                          // give newcomers a team, forget players who left
+  if (!leading() || lob.racing) return render()
+  const here2 = new Set([slot, ...[...others.values()].map(o => o.slot)])
+  for (const s of [...lob.teams.keys()]) if (!here2.has(s)) lob.teams.delete(s)
+  for (const s of [...here2].sort()) if (!lob.teams.has(s)) { const pref = s === slot ? G.S.team : 0; lob.teams.set(s, count(pref) < count(1 - pref) || count(0) === count(1) ? pref : 1 - pref) }
+  sendLobby(); render()
+}
+function setTeam(s, team) {
+  if (lob.teams.get(s) === team || count(team) >= 4) return
+  lob.teams.set(s, team); sendLobby(); render()
+}
+function sendLobby() {
+  lobT = 2
+  send({ t: 'lobby', track: lob.track, laps: lob.laps, sun: lob.sun, teams: [...lob.teams], racing: lob.racing ? 1 : 0, rid: lob.rid, go: lob.go < 0 ? -1 : Math.max(0, Math.ceil(lob.goAt - now())) })
+}
+const data = c => [G.camels.indexOf(c), Math.round(c.x), Math.round(c.y), Math.round(c.a * 100) / 100, Math.round(c.v), c.boostT > 0 ? 1 : 0, c.fin ? Math.round(c.fin * 1000) / 1000 : 0]
+function sendSync(to) {
+  const r = G.race; send({ t: 'sync', to, rid: mine(), tm: Math.round((r.state === 'cd' ? -Math.max(.01, r.cd) : r.t) * 1000) / 1000, c: G.camels.map(c => [...data(c), Math.round(c.prog), Math.round(c.stam)]) })
+}
+function startRace() {
+  if (!leading() || lob.racing) return
+  const mix = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]] } return a }
+  const ready = [slot, ...[...others.values()].filter(o => !o.away).map(o => o.slot)]
+  const riders = [0, 1].map(t => mix(ready.filter(s => lob.teams.get(s) === t))), grid = G.TEAMGRID.map(t => [-1, t, 0])
+  for (const t of [0, 1]) for (const i of mix(grid.map((g, i) => i).filter(i => grid[i][1] === t))) { const s = riders[t].pop(); if (s !== undefined) grid[i][0] = s }
+  // computer camels never share a name with a player (two names are the same in Arabic)
+  const names = mix([0, 1, 2, 3, 4, 5, 6, 7].filter(n => !(n === 3 && ready.includes(5)) && !(n === 4 && ready.includes(2))))
+  for (const g of grid) if (g[0] < 0) g[2] = names.pop() ?? 0
+  const m = { t: 'start', rid: 1 + Math.floor(Math.random() * 999999999), track: lob.track, laps: lob.laps, sun: lob.sun, grid }
+  send(m); begin(m)
+}
+
+/* ---------- the race ---------- */
+const ridden = c => { if (!(c.slot >= 0) || c.isP) return false; const o = bySlot(c.slot); return !!o && here(o) }
+function begin(m) {
+  lastRid = m.rid; lob.racing = true; lob.rid = m.rid; lob.go = -1; known = true; waitingBack = false; endT = 0; seen = ''
+  const me = m.grid.findIndex(e => e[0] === slot)
+  if (me < 0) return render()                                // joined too late: wait in the room
+  for (const o of others.values()) o.heard = now() + 3       // everyone gets a moment to start
+  G.startNetRace({ net: { rid: m.rid }, me, track: m.track, laps: m.laps, sun: m.sun, grid: m.grid.map(e => ({ slot: e[0], team: e[1], nameI: e[2] })) })
+  names(); control()
+}
+function names() { if (inRace()) for (const c of G.camels) if (c.slot >= 0) c.name = R.nm(c.slot) }
+// who moves which camel: players their own, the leader the computer camels and those without a player
+function control() {
+  const lead = leading()
+  for (const c of G.camels) {
+    if (c.isP) continue
+    const rides = ridden(c); c.remote = rides || !lead
+    if (c.slot >= 0) c.rider = rides ? 'human' : 'robot'
+  }
+  return lead
+}
+function finish(order) { G.race.order = order; lob.racing = false; lob.go = pub ? 25 : -1; lob.goAt = now() + 25 }
+function raceFrame(dt) {
+  const lead = control(), r = G.race; if (r.hold) return
+  posT -= dt
+  if (posT <= 0) {
+    posT = .125
+    send({ t: 'rp', rid: mine(), c: data(G.player) })
+    if (lead) send({ t: 'cpu', rid: mine(), c: G.camels.filter(c => !c.isP && !c.remote).map(data) })
+  }
+  if (!lead || r.state !== 'run' || r.order) return
+  // The race ends when every player is home, or 30 seconds after the first camel.
+  const riders = G.camels.filter(c => c.isP || ridden(c)), first = Math.min(...G.camels.map(c => c.fin || Infinity))
+  if (riders.every(c => c.fin)) endT += dt; else endT = 0
+  if (endT < 1.2 && r.t - first < 30) return
+  const done = c => c.fin || Infinity, order = G.camels.map((c, i) => i).sort((a, b) => { const x = G.camels[a], y = G.camels[b]; return done(x) === done(y) ? y.prog - x.prog : done(x) - done(y) })
+  send({ t: 'end', rid: mine(), order }); finish(order); sendLobby()
+}
+
+/* ---------- the room screen ---------- */
+const note = s => { if (G.cur === 'lobby') feed(s); else G.toast(s) }
+function feed(s) { $('lFeed').textContent = s; feedT = 6 }
+const btn = (label, on, dis, fn) => { const b = document.createElement('button'); b.className = 'btn'; b.textContent = label; if (on !== null) b.setAttribute('aria-pressed', String(on)); b.disabled = dis; b.onclick = fn; return b }
+function render() {
+  if (!inRoom) return
+  message(); const lead = leading() && !lob.racing
+  // rebuild the buttons only when something changed, so a tap is never lost
+  const key = JSON.stringify([G.L_(), code, pub, lead, known, slot, [...lob.teams], lob.track, lob.laps, lob.sun, lob.racing, [...others.values()].map(o => [o.slot, o.away])])
+  if (key === seen) return; seen = key
+  $('lTitle').textContent = tt(pub ? 'pub' : 'room'); $('lShare').hidden = pub; $('lCode').textContent = NET.show(code)
+  const box = $('lTeams'); box.textContent = ''
+  for (const t of [0, 1]) {
+    const col = document.createElement('div'), h = document.createElement('h3'), ul = document.createElement('ul'); col.className = 'tcol tm' + t
+    h.textContent = G.TEAMMARK[t] + ' ' + G.t('tm' + t)
+    const list = [...lob.teams].filter(e => e[1] === t).map(e => e[0]).sort()
+    for (let i = 0; i < 4; i++) { const li = document.createElement('li'), s = list[i]; if (s === undefined) { li.className = 'cpu'; li.textContent = '\u{1F916} ' + tt('computer') } else li.textContent = '\u{1F42A} ' + (s === slot ? `${tt('you')} – ${R.nm(s)}` : R.nm(s)); ul.append(li) }
+    col.append(h, ul)
+    if (known && !lob.racing && lob.teams.get(slot) !== t) { const full = list.length >= 4, b = btn(tt(full ? 'fullTeam' : 'joinTeam'), null, full, () => leading() ? setTeam(slot, t) : send({ t: 'pick', team: t })); b.dataset.pick = t; col.append(b) }
+    box.append(col)
+  }
+  const seg = (id, items, val, set) => { const e = $(id); e.textContent = ''; for (const [v, l] of items) e.append(btn(l, v === val, !lead, () => { if (!leading()) return; set(v); sendLobby(); render() })) }
+  seg('lTrack', G.TRACK_IDS.map(i => [i, G.t('tr_' + i)]), lob.track, v => { lob.track = v })
+  seg('lLaps', [1, 2, 3].map(n => [n, G.t('l' + n)]), lob.laps, v => { lob.laps = v })
+  seg('lSun', [[0, G.t('dayTime')], [1, G.t('sunset')]], lob.sun, v => { lob.sun = v })
+  $('lPhr').textContent = ''; phrases().forEach((p, i) => { const b = btn(p, null, false, () => { if (say(i)) feed(tt('you') + ': ' + p) }); b.className = 'btn ghost'; $('lPhr').append(b) })
+  $('lStart').disabled = !lead
+}
+function message() {
+  const left = lob.go >= 0 ? Math.max(0, Math.ceil(lob.goAt - now())) : -1, lead = leading()
+  const id = leaderId(), o = others.get(id)
+  $('lMsg').textContent = !known ? tt('syncing') : lob.racing ? tt('racing') : left >= 0 ? tt('go', { n: G.num(left) }) : lead ? tt(pub && !others.size ? 'waitMore' : 'iStart') : tt('waitStart', { n: o ? R.nm(o.slot) : '…' })
+}
+function say(i) {
+  if (!inRoom || now() - phT < .7) return false
+  phT = now(); send({ t: 'phrase', i }); return true
+}
+
+/* ---------- joining and leaving ---------- */
+const err = k => { $('tErr').textContent = k ? R.tt(k, { n: G.num(NET.codeLen) }) : ''; buttons() }
+function buttons() { const why = NET.ready(); for (const id of ['tMake', 'tJoin', 'tQuick']) $(id).disabled = !!why || busy; if (why) $('tErr').textContent = R.tt(why) }
+function open(action) {
+  const why = NET.ready(); if (why || busy) return
+  busy = true; pub = action.t === 'quick'; $('tErr').textContent = tt('connecting'); buttons()
+  NET.open({ ...action, kind: 'team' }, handlers)
+}
+function leave() {
+  if (!inRoom && !busy) return
+  inRoom = busy = false; known = waitingBack = false; NET.close(); others.clear(); seen = ''; $('tErr').textContent = ''
+}
+$('tMake').onclick = () => open({ t: 'create' })
+$('tQuick').onclick = () => open({ t: 'quick' })
+const join = () => { const c = NET.clean($('tCode').value); if (c.length !== NET.codeLen) return err('badCode'); open({ t: 'join', code: c }) }
+$('tJoin').onclick = join
+$('tCode').maxLength = NET.codeLen + 4
+$('tCode').addEventListener('keydown', e => { if (e.key === 'Enter') join() })
+$('tCode').addEventListener('input', () => { const v = NET.clean($('tCode').value); if (v !== $('tCode').value.replace(/\s/g, '')) $('tCode').value = v })
+$('lStart').onclick = startRace
+$('lLeave').onclick = () => { leave(); G.backdrop('team') }
+document.getElementById('bTeam').addEventListener('click', () => { err(''); buttons() })
+// "Menu", "Quit" and Back during a connection leave the room
+const chain = (k, f) => { const old = G.net[k]; G.net[k] = (...a) => { if (old) old(...a); f(...a) } }
+chain('onMenu', leave)
+G.net.again = () => { G.backdrop('lobby'); if (!known) comeBack(); teams(); seen = ''; render() }
+G.net.say = say
+function texts() {
+  document.querySelectorAll('[data-tt]').forEach(e => { e.textContent = tt(e.dataset.tt) })
+  $('tCode').placeholder = tt('code'); $('tCode').setAttribute('aria-label', tt('code')); names(); buttons(); render()
+}
+chain('onLang', texts)
+
+/* ---------- when the page is hidden, browsers stop games: hand over, then come back ---------- */
+document.addEventListener('visibilitychange', () => {
+  if (!inRoom) return
+  if (document.hidden) { meAway = true; if (live()) G.race.hold = true; send({ t: 'away' }) }
+  else if (meAway) { meAway = false; for (const o of others.values()) o.heard = now(); comeBack() }
+})
+
+/* ---------- every frame ---------- */
+chain('onFrame', dt => {
+  if (busy && G.cur !== 'team') { leave(); return }            // pressed Back while connecting
+  if (!inRoom) return
+  if (feedT > 0 && (feedT -= dt) <= 0) $('lFeed').textContent = ''
+  if (waitingBack && (hereT -= dt) <= 0) {                     // no answer yet: ask again, then carry on
+    hereT = 2.5
+    if (++hereN >= 3 || !others.size) { if (!others.size || leaderId() === self || live()) settle(); else hereN = 0 } else send({ t: 'here', rid: live() ? mine() : 0 })
+  }
+  if (live()) { raceFrame(dt); return }
+  lobT -= dt
+  if (leading()) {
+    if (pub && !lob.racing) {                                  // random players: the race starts by itself
+      if (!others.size) lob.go = -1; else if (lob.go < 0) { lob.go = 15; lob.goAt = now() + 15; sendLobby() }
+      if (lob.go >= 0 && now() >= lob.goAt) { startRace(); return }
+    }
+    if (lobT <= 0) sendLobby()
+  }
+  if (G.cur === 'lobby') render()
+})
+
+G.net.team = { get lob() { return lob }, get slot() { return slot }, get leading() { return leading() }, get known() { return known }, get heard() { return heardPhrases }, get others() { return others.size }, get code() { return code } }   // for tests: read only
+G.bootP.then(texts)
 }
 }

@@ -321,7 +321,7 @@ function makeCamel(c) {
   const mesh = g => { const k = new X.Mesh(g, M.solid); k.castShadow = true; return k }, root = new X.Group(), body = new X.Group(); root.rotation.order = 'YZX'; root.add(body); body.add(mesh(b))
   const neck = mesh(N); neck.position.set(16, 45, 0); const tail = mesh(Q); tail.position.set(-25, 47, 0); body.add(neck, tail)
   const legs = [[14, 7, 0], [14, -7, Math.PI], [-15, 7, .5], [-15, -7, Math.PI + .5]].map(([x, z, p]) => { const up = mesh(U), lo = mesh(L); up.position.set(x, 37, z); lo.position.y = -17; up.add(lo); root.add(up); return { up, lo, p } })
-  return { root, body, neck, tail, legs, color: c.color, a: c.a, lean: 0, y: null, pitch: 0 }
+  return { root, body, neck, tail, legs, color: c.color, rider: c.rider, a: c.a, lean: 0, y: null, pitch: 0 }
 }
 
 /* ---------- renderer, light and sky ---------- */
@@ -363,7 +363,7 @@ function useWorld() {
     if (ex) world = explore = explore || buildExplore(); else world = buildRace(G.T)
     scene.add(world); worldKey = key; view.fresh = true; redrawBanner(world)
   }
-  const lk = G.mode === 'race' && G.S.sunset; if (lk !== lightKey) { light(lk); lightKey = lk }
+  const lk = G.mode === 'race' && G.sunNow(); if (lk !== lightKey) { light(lk); lightKey = lk }
 }
 
 /* ---------- picture quality follows the speed of the device (the same rule everywhere) ---------- */
@@ -420,7 +420,7 @@ function moveCamera(dt, now) {
 /* ---------- each frame ---------- */
 function drawCamels(dt, now) {
   const hAt = world.userData.hAt, list = [...G.camels, ...G.net.others]; if (G.mode === 'explore') list.push(...G.farm); const seen = new Set(list)
-  for (const [c, a] of actors) if (!seen.has(c) || a.color !== c.color) { scene.remove(a.root); actors.delete(c) }
+  for (const [c, a] of actors) if (!seen.has(c) || a.color !== c.color || a.rider !== c.rider) { scene.remove(a.root); actors.delete(c) }
   for (const c of list) {
     let a = actors.get(c); if (!a) { a = makeCamel(c); actors.set(c, a); scene.add(a.root) }
     const y = hAt(c.x, c.y), ca = Math.cos(c.a), sa = Math.sin(c.a), pit = Math.atan2(hAt(c.x + ca * 18, c.y + sa * 18) - hAt(c.x - ca * 18, c.y - sa * 18), 36), k = Math.min(1, dt * 12)
@@ -444,7 +444,7 @@ function labels() {
   if (G.mode === 'attract') return
   const all = G.mode === 'race' ? G.camels : G.net.others
   const L = all.filter(c => !c.isP).map(c => [c, project(c.x, (actors.get(c)?.y ?? 0) + 116, c.y)]).filter(q => q[1]).sort((a, b) => a[1][2] - b[1][2])
-  for (const [c, [x, y, d]] of L) { if (d < (G.mode === 'race' ? 900 : 2600) && free(x, y)) G.pill(x, y, G.mode === 'race' ? G.cname(c) : c.name, G.mode === 'race' ? 'rgba(58,20,16,.75)' : c.color, '#fff', 13); if (c.bub && d < 1200) G.pill(x, y - 28, c.bub.txt, '#fff', '#d4202c', 17) }
+  for (const [c, [x, y, d]] of L) { if (d < (G.mode === 'race' ? 900 : 2600) && free(x, y)) { const [tx, bg] = G.mode === 'race' ? G.tag(c) : [c.name, c.color]; G.pill(x, y, tx, bg, '#fff', 13) }; if (c.bub && d < 1200) G.pill(x, y - 28, c.bub.txt, '#fff', '#d4202c', 17) }
   const p = G.player; if (p && p.bub) { const q = project(p.x, (actors.get(p)?.y ?? 0) + 122, p.y); if (q) G.pill(q[0], q[1], p.bub.txt, '#fff', '#d4202c', 19) }
   if (G.mode === 'explore') { const PL = G.PLACES.map(o => [o, project(o.x, hAt(o.x, o.y) + 150, o.y)]).filter(q => q[1] && q[1][2] < 1900).sort((a, b) => a[1][2] - b[1][2]); for (const [o, [x, y, d]] of PL) { if (!free(x, y)) continue; const got = G.S.cards.includes(o.id); g.globalAlpha = clamp((1900 - d) / 500, .15, 1); G.pill(x, y, (got ? '\u2605 ' : '') + G.PT[G.L_()][o.id][0], got ? 'rgba(14,127,134,.92)' : 'rgba(58,20,16,.85)', '#fff', 15); g.globalAlpha = 1 } }
 }

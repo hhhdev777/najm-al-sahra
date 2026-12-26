@@ -1,5 +1,6 @@
-// Najm Al Sahra online server: serves the game page and runs "explore with friends" rooms.
-// It relays camel positions and preset phrases. There is no free chat and no voice.
+// Najm Al Sahra online server: serves the game page and runs the online rooms:
+// "explore with friends" and team races (private rooms with a code, or public rooms for random players).
+// It checks and relays camel positions, race messages and preset phrases. There is no free chat and no voice.
 'use strict'
 const http = require('http')
 const fs = require('fs')
@@ -19,7 +20,7 @@ const TRUST_PROXY = process.env.TRUST_PROXY === '1'
 
 // ---------- static files: only the game itself ----------
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8' }
-const PUBLIC = new Set(['index.html', 'style.css', 'game.js', 'online.js', 'net-ws.js', 'view3d.js', 'vendor/three.min.js'])
+const PUBLIC = new Set(['index.html', 'style.css', 'game.js', 'online.js', 'net-ws.js', 'team.js', 'view3d.js', 'vendor/three.min.js'])
 function staticFile(req, res) {
   let p = decodeURIComponent((req.url || '/').split('?')[0])
   if (p === '/') p = '/index.html'
@@ -34,7 +35,7 @@ function staticFile(req, res) {
 }
 
 // ---------- rooms ----------
-const rooms = new Map()       // code -> Map(id -> player)
+const rooms = new Map()       // code -> Map(id -> player) with .kind ('explore' or 'team'), .pub (random players) and .racing
 let nextId = 1
 function newCode() {
   for (;;) { let c = ''; for (let i = 0; i < 6; i++) c += CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]; if (!rooms.has(c)) return c }
@@ -46,31 +47,75 @@ const wrong = new Map()       // address -> {n, since}
 function tooManyWrong(addr) { const w = wrong.get(addr); return !!w && Date.now() - w.since < 60000 && w.n >= MAX_WRONG }
 function noteWrong(addr) { const now = Date.now(); let w = wrong.get(addr); if (!w || now - w.since >= 60000) { w = { n: 0, since: now }; wrong.set(addr, w) } w.n++ }
 setInterval(() => { const now = Date.now(); for (const [a, w] of wrong) if (now - w.since >= 60000) wrong.delete(a) }, 60000).unref()
-function enter(p, code) {
+const hostOf = r => r.keys().next().value          // the player who has been in the room longest
+function open(kind, pub) { const code = newCode(), r = new Map(); r.kind = kind; r.pub = pub; r.racing = false; rooms.set(code, r); return code }
+function enter(p, code, kind) {
   if (tooManyWrong(p.addr)) return send(p, { t: 'error', e: 'wait' })
   const r = rooms.get(code)
-  if (!r) { noteWrong(p.addr); return send(p, { t: 'error', e: 'noroom' }) }
+  if (!r || r.kind !== kind) { noteWrong(p.addr); return send(p, { t: 'error', e: 'noroom' }) }
   if (r.size >= MAX_PLAYERS) return send(p, { t: 'error', e: 'full' })
   const used = new Set([...r.values()].map(q => q.slot)); let slot = 0; while (used.has(slot)) slot++
   p.room = code; p.slot = slot; r.set(p.id, p)
-  send(p, { t: 'joined', code, self: p.id, slot, players: [...r.values()].filter(q => q !== p).map(info) })
+  send(p, { t: 'joined', code, self: p.id, slot, host: hostOf(r), players: [...r.values()].filter(q => q !== p).map(info) })
   others(p, q => send(q, { t: 'player', p: info(p) }))
 }
 function leave(p) {
   const r = rooms.get(p.room); if (!r) return
-  r.delete(p.id); for (const q of r.values()) send(q, { t: 'left', id: p.id })
+  const was = hostOf(r); r.delete(p.id); for (const q of r.values()) send(q, { t: 'left', id: p.id })
+  if (r.size && was === p.id) for (const q of r.values()) send(q, { t: 'host', id: hostOf(r) })
   if (!r.size) rooms.delete(p.room)
   p.room = null
 }
 const num = (v, lo, hi) => typeof v === 'number' && Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : null
 
+// ---------- team race messages: checked field by field, never passed on as they came ----------
+const TRACKS = ['oval', 'wadi', 'fort', 'dunes']
+const int = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi
+const state = (c, extra) => {        // one camel: [index, x, y, angle, speed, boost, finish time, ...]
+  if (!Array.isArray(c) || c.length !== 7 + extra || !int(c[0], 0, 7) || c.some(v => typeof v !== 'number' || !Number.isFinite(v))) return null
+  return c.map((v, i) => i === 0 ? v : Math.min(20000, Math.max(-20000, v)))
+}
+const list = (a, max, f) => { if (!Array.isArray(a) || a.length > max) return null; const r = a.map(f); return r.includes(null) ? null : r }
+const race = m => TRACKS.includes(m.track) && int(m.laps, 1, 3) && int(m.sun, 0, 1)
+const RACE = {
+  pick: m => int(m.team, 0, 1) ? { team: m.team } : null,
+  away: () => ({}),
+  here: m => int(m.rid, 0, 1e9) ? { rid: m.rid } : null,
+  lobby: m => {
+    const teams = list(m.teams, 8, e => Array.isArray(e) && int(e[0], 0, 7) && int(e[1], 0, 1) ? [e[0], e[1]] : null)
+    return teams && race(m) && int(m.racing, 0, 1) && int(m.rid, 0, 1e9) && int(m.go, -1, 60) ? { track: m.track, laps: m.laps, sun: m.sun, teams, racing: m.racing, rid: m.rid, go: m.go } : null
+  },
+  start: m => {
+    const grid = list(m.grid, 8, e => Array.isArray(e) && int(e[0], -1, 7) && int(e[1], 0, 1) && int(e[2], 0, 7) ? [e[0], e[1], e[2]] : null)
+    return grid && grid.length === 8 && race(m) && int(m.rid, 1, 1e9) ? { rid: m.rid, track: m.track, laps: m.laps, sun: m.sun, grid } : null
+  },
+  rp: m => { const c = int(m.rid, 1, 1e9) && state(m.c, 0); return c ? { rid: m.rid, c } : null },
+  cpu: m => { const c = int(m.rid, 1, 1e9) && list(m.c, 8, e => state(e, 0)); return c ? { rid: m.rid, c } : null },
+  sync: m => { const c = int(m.rid, 1, 1e9) && int(m.to, 0, 7) && num(m.tm, -10, 3600) !== null && list(m.c, 8, e => state(e, 2)); return c && c.length === 8 ? { rid: m.rid, to: m.to, tm: num(m.tm, -10, 3600), c } : null },
+  end: m => int(m.rid, 1, 1e9) && Array.isArray(m.order) && m.order.length === 8 && m.order.every(i => int(i, 0, 7)) && new Set(m.order).size === 8 ? { rid: m.rid, order: m.order.slice() } : null
+}
+function quickRoom() {               // random players: fill waiting rooms first, then rooms with a race on, then a new room
+  let busy = null
+  for (const [code, r] of rooms) if (r.kind === 'team' && r.pub && r.size < MAX_PLAYERS) { if (!r.racing) return code; busy = busy || code }
+  return busy || open('team', true)
+}
+
 function handle(p, m) {
   if (!m || typeof m !== 'object' || typeof m.t !== 'string') return
   if (!p.room) {
-    if (m.t !== 'create' && m.t !== 'join') return
-    if (m.t === 'create') { const code = newCode(); rooms.set(code, new Map()); return enter(p, code) }
+    const kind = m.kind === 'team' ? 'team' : 'explore'
+    if (m.t === 'create') return enter(p, open(kind, false), kind)
+    if (m.t === 'quick') return kind === 'team' ? enter(p, quickRoom(), kind) : undefined
+    if (m.t !== 'join') return
     const code = typeof m.code === 'string' ? m.code.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6) : ''
-    return enter(p, code)
+    return enter(p, code, kind)
+  }
+  const r = rooms.get(p.room)
+  if (r.kind === 'team' && Object.hasOwn(RACE, m.t)) {
+    const out = RACE[m.t](m); if (!out || !int(m.n, 1, 1e9)) return
+    if (m.t === 'start') r.racing = true
+    if (m.t === 'end') r.racing = false
+    return others(p, q => send(q, { t: m.t, id: p.id, n: m.n, ...out }))
   }
   switch (m.t) {
     case 'pos': {

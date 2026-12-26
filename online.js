@@ -20,7 +20,7 @@ const OT = {
     chatNote: 'In rooms, everyone talks with friendly phrases.',
     room: 'Room', share: 'Give this code to your friends.', you: 'You', leave: 'Leave room',
     joined: '{n} joined', left: '{n} left', say: 'Say:', inRoom: 'You are in a room with your friends',
-    proto: 'Prototype: online racing, team races and recorded voices are not built yet. Progress is saved on this device.'
+    proto: 'Prototype: online races are team races only, and recorded voices are not built yet. Progress is saved on this device.'
   },
   ar: {
     onlineSub: 'استكشف مع أصدقائك', title: 'العب مع أصدقائك', back: 'رجوع',
@@ -32,7 +32,7 @@ const OT = {
     chatNote: 'في الغرف يتحدث الجميع بعبارات ودّية.',
     room: 'غرفة', share: 'أعطِ هذا الرمز لأصدقائك.', you: 'أنت', leave: 'مغادرة الغرفة',
     joined: 'انضم {n}', left: 'غادر {n}', say: 'قل:', inRoom: 'أنت في غرفة مع أصدقائك',
-    proto: 'نموذج أولي: السباق عبر الإنترنت وسباقات الفرق والأصوات المسجّلة لم تُبنَ بعد. يُحفظ تقدّمك على هذا الجهاز.'
+    proto: 'نموذج أولي: السباق عبر الإنترنت للفرق فقط، والأصوات المسجّلة لم تُبنَ بعد. يُحفظ تقدّمك على هذا الجهاز.'
   }
 }
 const tt = (k, v) => { let s = (OT[G.L_()] || OT.en)[k] ?? OT.en[k]; if (v) for (const x in v) s = s.replace('{' + x + '}', v[x]); return s }
@@ -249,6 +249,7 @@ if (T) {
   T.received = async () => heard                                // phrases from other players handled here
 }
 
+globalThis.NajmRooms = { tt, nm }   // texts and preset names, shared with team.js
 G.bootP.then(applyTexts)   // after the save has loaded (the language comes from it)
 }
 }

@@ -9,7 +9,8 @@ function serverUrl() {
   if (!/^https?:$/.test(location.protocol) || /\.github\.io$/i.test(location.hostname)) return ''
   return (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws'
 }
-let ws = null, h = null, code = '', retry = 0, inRoom = false
+const GAME = new Set(['pos', 'phrase', 'lobby', 'pick', 'start', 'rp', 'cpu', 'end', 'here', 'away', 'sync'])
+let ws = null, h = null, kind = 'explore', code = '', retry = 0, inRoom = false
 const ids = new Set()
 
 function connect(first, again) {
@@ -24,7 +25,7 @@ function connect(first, again) {
     ids.clear(); h.lost()
     if (retry >= 3) { inRoom = false; return h.error('failed', true) }
     retry++
-    setTimeout(() => { if (inRoom && !ws) connect({ t: 'join', code }, true) }, 1500 * retry)
+    setTimeout(() => { if (inRoom && !ws) connect({ t: 'join', code, kind }, true) }, 1500 * retry)
   }
 }
 function onMsg(m, again) {
@@ -34,7 +35,7 @@ function onMsg(m, again) {
       code = m.code; inRoom = true; retry = 0; ids.clear()
       const players = m.players.filter(p => p && Number.isInteger(p.id) && Number.isInteger(p.slot)).map(p => ({ id: p.id, slot: p.slot }))
       players.forEach(p => ids.add(p.id))
-      return h.joined({ code, self: m.self, slot: m.slot, players, again: !!again })
+      return h.joined({ code, self: m.self, slot: m.slot, players, again: !!again, host: m.host })
     }
     case 'error': {
       const fatal = inRoom; inRoom = false
@@ -45,8 +46,8 @@ function onMsg(m, again) {
       if (!m.p || !Number.isInteger(m.p.id) || !Number.isInteger(m.p.slot)) return
       ids.add(m.p.id); return h.player({ id: m.p.id, slot: m.p.slot })
     case 'left': if (ids.delete(m.id)) h.left(m.id); return
-    case 'pos': case 'phrase':
-      if (ids.has(m.id)) h.msg(m.id, m); return
+    case 'host': if (h.host) h.host(m.id); return
+    default: if (GAME.has(m.t) && ids.has(m.id)) h.msg(m.id, m)
   }
 }
 
@@ -55,9 +56,10 @@ globalThis.NajmNet = {
   codeLen: 6,
   clean: v => String(v).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6),
   show: c => c,
-  open(action, handlers) {           // action: {t:'create'} or {t:'join', code}
+  open(action, handlers) {           // action: {t:'create'}, {t:'join', code} or {t:'quick'} (random players); kind: 'explore' (default) or 'team'
     h = handlers; inRoom = false; retry = 0
-    connect(action.t === 'join' ? { t: 'join', code: action.code } : { t: 'create' }, false)
+    kind = action.kind === 'team' ? 'team' : 'explore'
+    connect(action.t === 'join' ? { t: 'join', code: action.code, kind } : { t: action.t === 'quick' ? 'quick' : 'create', kind }, false)
   },
   send(data) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(data)) },
   close() {
