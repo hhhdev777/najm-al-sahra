@@ -62,7 +62,9 @@ async function rooms(browser) {
     ok('Arena: a 9th player is told the room is full', !!await until(async () => /full/.test(await D.page.textContent('#oErr'))))
     ok('Arena: players who never said hello are not shown', (await others(A)).length === 1)
     // connection drop and IU reconnecting
-    await sim.goOffline(A.page, 800)
+    const drop = sim.goOffline(A.page, 800); await sleep(300)
+    ok('Arena: a dropped connection pauses the game', await A.page.evaluate(() => NajmGame.cur + '/' + document.documentElement.dataset.iuPlaying) === 'pause/false')
+    await drop; await A.page.click('#bResume')
     ok('Arena: after a dropped connection the player is back in the same room', !!await until(async () => (await others(A)).length === 1 && (await A.page.textContent('#roomCodeBig')) === code && await A.page.evaluate(() => NajmGame.mode) === 'explore', 8000))
     ok('Arena: the friend sees the player come back with the same name', !!await until(async () => (await others(B)).length === 1 && (await others(B))[0].name === 'Falcon'))
     // leaving
@@ -77,8 +79,9 @@ async function hooks(browser) {
   const sim = new IUSim()
   const E = await open(browser, sim, 'e'), F = await open(browser, sim, 'f', { touch: true })
   try {
-    ok('test hook join() never skips the age check', await E.page.evaluate(() => IUArenaTest.join()) === 'age screen first')
-    await toMenu(E); await toMenu(F)
+    // IU runs its room check from the state after its solo start: start control clicked, no age chosen yet.
+    await E.page.click('[data-iu-start]'); await F.page.click('[data-iu-start]')
+    ok('test hooks start from the age screen, like IU\'s check', await E.page.evaluate(() => NajmGame.cur) === 'age')
     const s0 = await E.page.evaluate(() => IUArenaTest.state())
     ok('test hooks: join() connects both windows', await E.page.evaluate(() => IUArenaTest.join()) === 'joined' && await F.page.evaluate(() => IUArenaTest.join()) === 'joined')
     ok('test hooks: state() changes after joining', await E.page.evaluate(() => IUArenaTest.state()) !== s0)
@@ -86,6 +89,10 @@ async function hooks(browser) {
     await until(async () => (await others(F)).length === 1)
     ok('test hooks: send() sends a phrase', await E.page.evaluate(() => IUArenaTest.send()) === 'sent')
     ok('test hooks: received() counts it on the other window', !!await until(async () => await F.page.evaluate(() => IUArenaTest.received()) === 1))
+    ok('test hooks: join() went through the real age screen (age 10)', (await prog(E)).age === 10 && await E.page.evaluate(() => NajmGame.mode) === 'explore')
+    const K = await open(browser, sim, 'kid'); await K.page.click('[data-lang=en]'); await K.page.selectOption('#dA', '5'); await K.page.click('#bAge')
+    ok('test hooks: join() never lets a player blocked as under 7 in', await K.page.evaluate(() => IUArenaTest.join()) === 'blocked by age' && await K.page.evaluate(() => NajmGame.cur) === 'blocked')
+    await K.ctx.close()
     ok('test hooks: no errors', E.errors.length === 0 && F.errors.length === 0, [...E.errors, ...F.errors].join(' | '))
   } finally { await E.ctx.close(); await F.ctx.close() }
 }

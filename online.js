@@ -127,7 +127,11 @@ const handlers = {
   player(p) { addOther(p); syncOthers(); renderRoom(); G.toast(tt('joined', { n: nm(p.slot) })); G.beep(740, .08) },
   left(id) { const o = others.get(id); if (!o) return; others.delete(id); syncOthers(); renderRoom(); G.toast(tt('left', { n: nm(o.slot) })) },
   reslot(s) { slot = s; if (G.player) G.player.color = G.COLORS[slot % G.COLORS.length]; renderRoom() },
-  lost() { others.clear(); syncOthers(); renderRoom(); G.toast(tt('lost')) },
+  lost() {
+    others.clear(); syncOthers(); renderRoom(); G.toast(tt('lost'))
+    const pb = document.getElementById('bPause')   // pause while the connection is down (the normal pause screen)
+    if (G.mode === 'explore' && !G.cur && pb && pb.checkVisibility()) pb.click()
+  },
   error(key, fatal) {
     busy = false
     if (fatal) { leaveRoom(); G.toMenu(); G.toast(tt(key)); return }
@@ -227,7 +231,13 @@ if (T) {
   T.join = async code => {
     await G.bootP
     if (room !== null) return 'joined'
-    if (['lang', 'age', 'blocked'].includes(G.cur)) return 'age screen first'   // never skips the age check
+    if (G.cur === 'blocked') return 'blocked by age'   // a player who entered an age under 7 stays blocked
+    // From a fresh start (IU runs its room check right after the solo start), fill in the real
+    // language and age screens the way a player would: English, age 10. Nothing is skipped.
+    const click = sel => { const e = document.querySelector(sel); if (e) e.click() }
+    if (G.cur === 'lang') click('[data-lang="en"]')
+    if (G.cur === 'age') { const a = document.getElementById('dA'); a.value = '10'; a.dispatchEvent(new Event('change', { bubbles: true })); click('#bAge') }
+    if (G.cur !== 'menu') return 'age screen not finished'
     if (G.cur !== 'menu' && G.cur !== 'online') G.toMenu()
     const c = code ? NET.clean(code) : ''
     openRoom(c ? { t: 'join', code: c } : NET.pool ? { t: 'join', code: '' } : { t: 'create' })

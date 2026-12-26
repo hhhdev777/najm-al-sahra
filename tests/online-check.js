@@ -92,6 +92,8 @@ async function browserChecks(browser) {
     ok('the IU test hook received() counts handled phrases here too', await A.page.evaluate(() => IUArenaTest.received()) === 1)
     // network drop and rejoin
     await A.sockets[A.sockets.length - 1].close()
+    ok('a dropped connection pauses the game', !!await until(async () => await A.page.evaluate(() => NajmGame.cur) === 'pause', 3000))
+    await A.page.click('#bResume')
     ok('after a dropped connection the player rejoins the same room', !!await until(async () => (await A.page.textContent('#roomCodeBig')) === code && (await others(A)).length === 1 && A.sockets.length === 2 && await A.page.evaluate(() => NajmGame.mode) === 'explore', 10000))
     await openPanel(B); await B.page.click('#leaveBtn')
     ok('Leave room goes back to the menu', await B.page.isVisible('#s-menu.on') && await B.page.isHidden('#room'))
