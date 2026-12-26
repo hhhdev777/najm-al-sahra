@@ -4422,7 +4422,7 @@ posFmt:'{p} / {n}',lapFmt:'Lap {a} of {b}',you:'You',
 up_speed:'Top speed',ud_speed:'Runs faster',up_start:'Quick start',ud_start:'Speeds up faster',up_stamina:'Stamina',ud_stamina:'Bigger Yalla! meter',up_recovery:'Recovery',ud_recovery:'Meter refills faster',
 up_turning:'Turning',ud_turning:'Takes corners more sharply',up_sand:'Sand grip',ud_sand:'Less slowdown in deep sand',up_draft:'Draft bonus',ud_draft:'Extra push right behind other camels',up_yalla:'Yalla! boost',ud_yalla:'Stronger, longer boost',
 lvlFmt:'Level {n} of 10',buyFmt:'Upgrade · {c}',maxed:'Maxed',
-view:'View',v2:'2D · from above',v3:'3D · from behind',viewSw2:'2D view',viewSw3:'3D view',no3d:'3D does not work on this device. Playing in 2D.',look3d:'Move the mouse to look around · Esc frees the mouse',language:'Language',difficulty:'Difficulty',easy:'Easy',normal:'Normal',pro:'Pro',chat:'Chat',chatKid:'Age {a}: friendly phrases only. Typed messages from other players are hidden.',chatFree:'Age {a}: free chat is on.',
+viewQ:'Choose your view',v2:'2D',v2s:'From above',v3:'3D',v3s:'Behind the camel',viewSw2:'2D view',viewSw3:'3D view',no3d:'3D does not work on this device. Playing in 2D.',look3d:'Move the mouse to look around · Esc frees the mouse',language:'Language',difficulty:'Difficulty',easy:'Easy',normal:'Normal',pro:'Pro',chat:'Chat',chatKid:'Age {a}: friendly phrases only. Typed messages from other players are hidden.',chatFree:'Age {a}: free chat is on.',
 controls:'Controls',kb:'Keyboard',kbKeys:'W run · S slow down · A and D steer · Space Yalla! · E talk · V 2D or 3D · Esc pause · in 3D, click and move the mouse to look around',pad:'Controller',padKeys:'RT or A run · LT or B slow down · stick steers · X Yalla! · Y talk · Back 2D or 3D · right stick looks around in 3D · Start pause',touchName:'Touch',touchKeys:'Drag the round pad to ride · tap Yalla! to boost · in 3D, drag the picture to look around',
 reset:'Reset progress',resetQ:'Delete all points, upgrades and cards?',resetYes:'Yes, delete',cancel:'Cancel',
 resWin:'Najm Al Sahra! You won!',resFmt:'You finished {p}!',earnFmt:'+{n} upgrade points',thPlace:'Place',thCamel:'Camel',thPts:'Points',
@@ -4439,7 +4439,7 @@ posFmt:'المركز {p} من {n}',lapFmt:'اللفة {a} من {b}',you:'أنت'
 up_speed:'السرعة القصوى',ud_speed:'يركض أسرع',up_start:'انطلاقة سريعة',ud_start:'يتسارع بسرعة أكبر',up_stamina:'التحمّل',ud_stamina:'عدّاد «يلا!» أكبر',up_recovery:'استعادة الطاقة',ud_recovery:'يمتلئ العدّاد أسرع',
 up_turning:'الانعطاف',ud_turning:'ينعطف في المنحنيات بسهولة',up_sand:'الثبات على الرمل',ud_sand:'يتباطأ أقل في الرمل العميق',up_draft:'الركض خلف المنافس',ud_draft:'دفعة إضافية خلف الهجن الأخرى',up_yalla:'دفعة «يلا!»',ud_yalla:'دفعة أقوى وأطول',
 lvlFmt:'المستوى {n} من ١٠',buyFmt:'طوّر – {c}',maxed:'مكتمل',
-view:'طريقة العرض',v2:'2D – من الأعلى',v3:'3D – من الخلف',viewSw2:'عرض 2D',viewSw3:'عرض 3D',no3d:'العرض ثلاثي الأبعاد لا يعمل على هذا الجهاز. نلعب بعرض 2D.',look3d:'حرّك الفأرة لتنظر حولك – Esc لتحرير الفأرة',language:'اللغة',difficulty:'الصعوبة',easy:'سهل',normal:'عادي',pro:'محترف',chat:'الدردشة',chatKid:'العمر {a}: عبارات ودّية فقط. رسائل اللاعبين المكتوبة مخفية.',chatFree:'العمر {a}: الدردشة الحرة مفعّلة.',
+viewQ:'اختر طريقة العرض',v2:'2D',v2s:'من الأعلى',v3:'3D',v3s:'من خلف الجمل',viewSw2:'عرض 2D',viewSw3:'عرض 3D',no3d:'العرض ثلاثي الأبعاد لا يعمل على هذا الجهاز. نلعب بعرض 2D.',look3d:'حرّك الفأرة لتنظر حولك – Esc لتحرير الفأرة',language:'اللغة',difficulty:'الصعوبة',easy:'سهل',normal:'عادي',pro:'محترف',chat:'الدردشة',chatKid:'العمر {a}: عبارات ودّية فقط. رسائل اللاعبين المكتوبة مخفية.',chatFree:'العمر {a}: الدردشة الحرة مفعّلة.',
 controls:'التحكم',kb:'لوحة المفاتيح',kbKeys:'W للركض – S للإبطاء – A و D للتوجيه – المسافة لـ«يلا!» – E للتفاعل – V للتبديل بين 2D و3D – Esc للإيقاف – في 3D انقر وحرّك الفأرة لتنظر حولك',pad:'وحدة التحكم',padKeys:'RT أو A للركض – LT أو B للإبطاء – العصا للتوجيه – X لـ«يلا!» – Y للتفاعل – Back للتبديل بين 2D و3D – العصا اليمنى للنظر حولك في 3D – Start للإيقاف',touchName:'اللمس',touchKeys:'اسحب الدائرة للتحرك – اضغط «يلا!» للدفعة – في 3D اسحب الصورة لتنظر حولك',
 reset:'مسح التقدّم',resetQ:'هل تريد حذف كل النقاط والتطويرات والبطاقات؟',resetYes:'نعم، احذف',cancel:'إلغاء',
 resWin:'نجم الصحراء! لقد فزت!',resFmt:'أنهيت في المركز {p}!',earnFmt:'+{n} نقطة تطوير',thPlace:'المركز',thCamel:'الجمل',thPts:'النقاط',
@@ -4638,7 +4638,7 @@ const in3d=()=>S.view==='3d'&&!!gfx.v3&&!failed3d;
 function setView(v){S.view=v;failed3d=false;if(v==='3d'&&!(gfx.v3&&gfx.v3.start())){failed3d=true;S.view='2d';toast(t('no3d'))}save();applyView()}
 function toggleView(){setView(S.view==='3d'?'2d':'3d')}
 function applyView(){const on=in3d();$('cv3').hidden=!on;if(!on&&gfx.v3)gfx.v3.stop();document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.view==='3d')===on));
-  const b=$('bView');b.textContent=on?'2D':'3D';b.setAttribute('aria-label',t(on?'viewSw2':'viewSw3'))}
+  const b=$('bView');b.innerHTML=`<svg viewBox="0 0 96 60" aria-hidden="true"><use href="#ico${on?'2d':'3d'}"/></svg><span>${t(on?'viewSw2':'viewSw3')}</span>`}
 const COST=40;
 
 function setupRace(attract){
@@ -5577,7 +5577,8 @@ function drawDust() {
 const pv = new X.Vector3()
 function project(x, h, z) { pv.set(x, h, z).applyMatrix4(cam.matrixWorldInverse); const d = -pv.z; if (d < 20) return null; pv.applyMatrix4(cam.projectionMatrix); const [VW, VH] = G.size, sx = (pv.x + 1) / 2 * VW, sy = (1 - pv.y) / 2 * VH; return sx < -60 || sx > VW + 60 || sy < -30 || sy > VH + 30 ? null : [sx, sy, d] }
 function labels() {
-  const g = G.g, hAt = world.userData.hAt, used = [], free = (x, y) => { if (y < 150 && (document.documentElement.dir === 'rtl' ? x < 290 : x > G.size[0] - 290) || used.some(([a, b]) => Math.abs(a - x) < 84 && Math.abs(b - y) < 27)) return false; used.push([x, y]); return true }
+  const g = G.g, hAt = world.userData.hAt, used = [], free = (x, y) => { const edge = document.documentElement.dir === 'rtl' ? x : G.size[0] - x; if (y < 150 && edge < 290 || y < 215 && edge < 170   // keep clear of the map and the view button
+    || used.some(([a, b]) => Math.abs(a - x) < 84 && Math.abs(b - y) < 27)) return false; used.push([x, y]); return true }
   if (G.mode === 'attract') return
   const all = G.mode === 'race' ? G.camels : G.net.others
   const L = all.filter(c => !c.isP).map(c => [c, project(c.x, (actors.get(c)?.y ?? 0) + 116, c.y)]).filter(q => q[1]).sort((a, b) => a[1][2] - b[1][2])

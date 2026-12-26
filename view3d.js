@@ -439,7 +439,8 @@ function drawDust() {
 const pv = new X.Vector3()
 function project(x, h, z) { pv.set(x, h, z).applyMatrix4(cam.matrixWorldInverse); const d = -pv.z; if (d < 20) return null; pv.applyMatrix4(cam.projectionMatrix); const [VW, VH] = G.size, sx = (pv.x + 1) / 2 * VW, sy = (1 - pv.y) / 2 * VH; return sx < -60 || sx > VW + 60 || sy < -30 || sy > VH + 30 ? null : [sx, sy, d] }
 function labels() {
-  const g = G.g, hAt = world.userData.hAt, used = [], free = (x, y) => { if (y < 150 && (document.documentElement.dir === 'rtl' ? x < 290 : x > G.size[0] - 290) || used.some(([a, b]) => Math.abs(a - x) < 84 && Math.abs(b - y) < 27)) return false; used.push([x, y]); return true }
+  const g = G.g, hAt = world.userData.hAt, used = [], free = (x, y) => { const edge = document.documentElement.dir === 'rtl' ? x : G.size[0] - x; if (y < 150 && edge < 290 || y < 215 && edge < 170   // keep clear of the map and the view button
+    || used.some(([a, b]) => Math.abs(a - x) < 84 && Math.abs(b - y) < 27)) return false; used.push([x, y]); return true }
   if (G.mode === 'attract') return
   const all = G.mode === 'race' ? G.camels : G.net.others
   const L = all.filter(c => !c.isP).map(c => [c, project(c.x, (actors.get(c)?.y ?? 0) + 116, c.y)]).filter(q => q[1]).sort((a, b) => a[1][2] - b[1][2])

@@ -15,7 +15,7 @@ The game code is shared. Only the packaging, the save storage and the online con
 
 ## Play
 
-- **2D or 3D:** choose *2D · from above* or *3D · from behind* on the menu or in Settings, or switch while playing with **V**, the 2D/3D button, or Back on a controller. The choice is saved. It is the same game either way: same tracks, speeds, points, cards and online rooms. In 3D, look around with the mouse (click first, Esc frees it), the right stick, or by dragging the picture on a touch screen. If the device can't show 3D, the game says so and stays in 2D. On slow devices the 3D picture gets less sharp so it stays smooth.
+- **2D or 3D:** use the big **Choose your view** buttons on the menu, race setup, pause or Settings screen, or switch while playing with the **3D view / 2D view** button, **V**, or Back on a controller. The choice is saved. It is the same game either way: same tracks, speeds, points, cards and online rooms. In 3D, look around with the mouse (click first, Esc frees it), the right stick, or by dragging the picture on a touch screen. If the device can't show 3D, the game says so and stays in 2D. On slow devices the 3D picture gets less sharp so it stays smooth.
 - **Race** against 7 computer camels on 4 tracks (Desert Oval, Wadi Bends, Fort Hairpin, Dune Twister), with 1 to 3 laps, by day or at sunset.
 - **Explore** a desert and coast world and collect 17 fact cards.
 - **Explore with friends online:** make a room, share its code (6 characters on the website, 12 on IU Arena), and explore together with up to 8 players. Riders get preset names (Falcon, Oryx, Gazelle…), never real names, and talk only with preset friendly phrases. There is no voice chat and no free chat in rooms.

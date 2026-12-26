@@ -24,6 +24,8 @@ async function desktop(b) {
   const { ctx, page: p, errors } = await open(b)
   ok('the game starts in 2D', !await p.isVisible('#cv3') && await p.getAttribute('#s-menu [data-view="2d"]', 'aria-pressed') === 'true')
   ok('every menu button is inside the 1280x720 screen', await p.evaluate(() => [...document.querySelectorAll('#s-menu button')].every(e => e.getBoundingClientRect().bottom <= innerHeight)))
+  ok('the menu asks "Choose your view" with two big picture buttons above Race', await p.evaluate(() => { const c = [...document.querySelectorAll('#s-menu .vcard')], r = c.map(e => e.getBoundingClientRect()); return document.querySelector('#s-menu .viewpick h2').textContent === 'Choose your view' && c.length === 2 && r.every(q => q.height >= 60 && q.width >= 200 && q.bottom <= document.getElementById('bRace').getBoundingClientRect().top) }))
+  for (const [name, openIt, back] of [['setup', '#bRace', '#s-setup [data-back]'], ['set', '#bSet', '#s-set [data-back]']]) { await p.click(openIt); ok(`the view choice is on the ${name} screen without scrolling`, await p.evaluate(n => [...document.querySelectorAll(`#s-${n} .vcard`)].filter(e => e.checkVisibility() && e.getBoundingClientRect().bottom <= innerHeight).length, name) === 2); if (name === 'setup') ok('race setup fits a 1280x720 screen without scrolling', await p.evaluate(() => { const e = document.getElementById('s-setup'); return e.scrollHeight <= e.clientHeight })); await p.click(back) }
   await p.click('#s-menu [data-view="3d"]')
   ok('3D can be chosen on the menu', !!await until(() => is3d(p)))
   await p.click('#bExplore'); await sleep(600)
@@ -39,7 +41,9 @@ async function desktop(b) {
   ok('3D: no jump when the mouse is captured', Math.abs(o0) < .2, o0.toFixed(2))
   ok('3D: the mouse turns the view both ways without a limit (simulated movement)', o1 - o0 > 6.3 && o2 < o0 - 6.3, [o0, o1, o2].map(v => v.toFixed(1)).join(' > '))
   await p.evaluate(() => document.exitPointerLock()); await until(async () => !(await me(p)).locked); await p.mouse.move(640, 300); await p.mouse.down(); await p.mouse.up(); ok('3D: after release, another click captures it again', !!await until(async () => (await me(p)).locked, 4000))
-  await p.keyboard.press('KeyP'); ok('3D: pausing frees the mouse', !!await until(async () => !(await me(p)).locked) && await p.isVisible('#s-pause.on')); await p.click('#bResume')
+  await p.keyboard.press('KeyP'); ok('3D: pausing frees the mouse', !!await until(async () => !(await me(p)).locked) && await p.isVisible('#s-pause.on'))
+  await p.click('#s-pause [data-view="2d"]'); const in2 = !await p.isVisible('#cv3'); await p.click('#s-pause [data-view="3d"]'); ok('the pause screen switches 2D and 3D', in2 && !!await until(() => is3d(p))); await p.click('#bResume')
+  ok('the button during play says "2D view"', (await p.textContent('#bView')).trim() === '2D view')
   // switching during play keeps the ride
   const r0 = await me(p); await p.keyboard.press('KeyV'); await until(async () => !await p.isVisible('#cv3')); const r1 = await me(p); ok('V switches to 2D without moving the camel or leaving the game', Math.hypot(r1.x - r0.x, r1.y - r0.y) < 40 && await p.evaluate(() => NajmGame.mode) === 'explore' && !await p.isVisible('#cv3'))
   await p.click('#bView'); ok('the 3D button switches back', !!await until(() => is3d(p)))
