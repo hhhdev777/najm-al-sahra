@@ -20,7 +20,7 @@ const TRUST_PROXY = process.env.TRUST_PROXY === '1'
 
 // ---------- static files: only the game itself ----------
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8' }
-const PUBLIC = new Set(['index.html', 'style.css', 'game.js', 'online.js', 'net-ws.js', 'team.js', 'view3d.js', 'vendor/three.min.js'])
+const PUBLIC = new Set(['index.html', 'style.css', 'game.js', 'online.js', 'net-ws.js', 'team.js', 'view3d.js', 'camel3d.js', 'models3d.js', 'sprites2d.js', 'vendor/three.min.js'])
 function staticFile(req, res) {
   let p = decodeURIComponent((req.url || '/').split('?')[0])
   if (p === '/') p = '/index.html'
@@ -37,8 +37,10 @@ function staticFile(req, res) {
 // ---------- rooms ----------
 const rooms = new Map()       // code -> Map(id -> player) with .kind ('explore' or 'team'), .pub (random players) and .racing
 let nextId = 1
-function newCode() {
-  for (;;) { let c = ''; for (let i = 0; i < 6; i++) c += CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]; if (!rooms.has(c)) return c }
+// Friends' rooms have 4 numbers, easy to say and type. Rooms for random players get letters, so nobody can type their way in.
+function newCode(pub) {
+  for (let k = 0; k < 400; k++) { const c = pub ? 'P' + Array.from({ length: 7 }, () => CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]).join('') : String(1000 + Math.floor(Math.random() * 9000)); if (!rooms.has(c)) return c }
+  return null                        // nearly every number is in use
 }
 const info = p => ({ id: p.id, slot: p.slot })
 const send = (p, m) => { if (p.ws.readyState === 1) p.ws.send(JSON.stringify(m)) }
@@ -48,8 +50,9 @@ function tooManyWrong(addr) { const w = wrong.get(addr); return !!w && Date.now(
 function noteWrong(addr) { const now = Date.now(); let w = wrong.get(addr); if (!w || now - w.since >= 60000) { w = { n: 0, since: now }; wrong.set(addr, w) } w.n++ }
 setInterval(() => { const now = Date.now(); for (const [a, w] of wrong) if (now - w.since >= 60000) wrong.delete(a) }, 60000).unref()
 const hostOf = r => r.keys().next().value          // the player who has been in the room longest
-function open(kind, pub) { const code = newCode(), r = new Map(); r.kind = kind; r.pub = pub; r.racing = false; rooms.set(code, r); return code }
+function open(kind, pub) { const code = newCode(pub); if (!code) return null; const r = new Map(); r.kind = kind; r.pub = pub; r.racing = false; rooms.set(code, r); return code }
 function enter(p, code, kind) {
+  if (code === null) return send(p, { t: 'error', e: 'failed' })
   if (tooManyWrong(p.addr)) return send(p, { t: 'error', e: 'wait' })
   const r = rooms.get(code)
   if (!r || r.kind !== kind) { noteWrong(p.addr); return send(p, { t: 'error', e: 'noroom' }) }
@@ -107,7 +110,7 @@ function handle(p, m) {
     if (m.t === 'create') return enter(p, open(kind, false), kind)
     if (m.t === 'quick') return kind === 'team' ? enter(p, quickRoom(), kind) : undefined
     if (m.t !== 'join') return
-    const code = typeof m.code === 'string' ? m.code.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6) : ''
+    const code = typeof m.code === 'string' ? m.code.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8) : ''
     return enter(p, code, kind)
   }
   const r = rooms.get(p.room)

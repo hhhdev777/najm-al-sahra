@@ -2,8 +2,8 @@
    It only draws. The rules, speeds, points, saves and online rooms are those of game.js, so 2D and 3D are the same game.
    Game x,y become 3D x,z; y is height. About 25 units are 1 metre. Uses vendor/three.min.js (three.js, MIT). */
 {
-const G = globalThis.NajmGame, X = globalThis.THREE
-if (G && X) {
+const G = globalThis.NajmGame, X = globalThis.THREE, A = globalThis.NajmActors   // A: the camels and riders of camel3d.js
+if (G && X && A) {
 const TAU = Math.PI * 2, clamp = (v, a, b) => v < a ? a : v > b ? b : v
 const angDiff = (t, a) => { let d = (t - a) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return d }
 const $ = i => document.getElementById(i), cv = $('cv'), cv3 = $('cv3')
@@ -83,15 +83,10 @@ function flag(m, x, y, z, s = 1, h = 95) {            // Omani flag colours, as 
   m.box(x + w / 2, t - 4.5 * s, z, w, 9 * s, 1.4, '#ffffff'); m.box(x + w / 2, t - 14 * s, z, w, 10 * s, 1.4, '#d4202c'); m.box(x + w / 2, t - 23.5 * s, z, w, 9 * s, 1.4, '#1f8a3b')
   m.box(x + 6.5 * s, t - 14 * s, z, 13 * s, 28 * s, 2, '#d4202c'); m.ell(x + 6.5 * s, t - 5 * s, z, 2.6 * s, 2.6 * s, 1.6, '#ffffff')
 }
-// an Omani in a dishdasha and kumma cap (1.75 m)
-function person(m, x, y, z, ry, robe = '#fdfaf2', sit = false, cap = '#ffffff', band = '#d4202c') {
-  m.at(x, y, z, ry, () => {
-    const b = sit ? 6 : 0
-    if (sit) { m.ell(3, 5, 0, 11, 5, 10, robe); m.cyl(0, 16, 0, 5, 7.5, 18, robe) } else m.cyl(0, 17, 0, 5, 7.5, 34, robe)
-    const t = sit ? 25 : 34; m.bar([0, t - 1, -5], [5, t - 14, -7.5], 2.4, 2, robe, 6); m.bar([0, t - 1, 5], [5, t - 14, 7.5], 2.4, 2, robe, 6)
-    m.ell(.4, t + 5 + b * .1, 0, 4.4, 5, 4.2, '#a9713f'); m.cyl(0, t + 9.4, 0, 4.1, 4.5, 4.4, cap); m.cyl(0, t + 8.2, 0, 4.7, 4.7, 1.2, band)
-  })
-}
+// an Omani in a dishdasha and kumma cap (1.75 m), placed when the world is ready
+let folk = []
+function person(m, x, y, z, ry, robe = '#fdfaf2', sit = false, cap = '#ffffff', band = '#d4202c') { folk.push([x, y, z, ry, robe, sit, band]) }
+function people(g) { for (const [x, y, z, ry, robe, sit, band] of folk) { const q = new X.Mesh(A.geo(sit ? 'sitter' : 'person'), A.material(robe, band)); q.position.set(x, y, z); q.rotation.y = ry; q.scale.setScalar(.86); q.castShadow = q.receiveShadow = true; g.add(q) } folk = [] }
 function fort(m, x, z) {
   m.at(x, 0, z, 0, () => {
     m.box(0, .6, 0, 300, 1.2, 300, '#e8c99c')
@@ -152,10 +147,9 @@ function buildRace(T) {
     st.box(0, 48, 88, 1000, 96, 6, '#d8ccb6'); for (let i = 0; i < 20; i++) st.box(-475 + i * 50, 116, 48, 50, 4, 100, i % 2 ? '#d4202c' : '#ffffff', 0, 0, .1); for (let i = 0; i <= 5; i++) st.box(-496 + i * 198.4, 56, 6, 5, 112, 5, '#8a5a2e')
     flag(st, -540, 0, 0, 1.4, 150); flag(st, 516, 0, 0, 1.4, 150)
     const sm = st.mesh(M.solid); sm.position.set(p.x, 0, p.y); sm.rotation.y = -p.a; g.add(sm)
-    const bm = new Mold(); bm.cyl(0, 9, 0, 4.6, 6.4, 20, '#ffffff'); const hm = new Mold(); hm.ell(0, 24, 0, 4, 4.8, 4, '#a9713f'); hm.cyl(0, 28.4, 0, 3.8, 4.2, 4, '#ffffff')
-    const N = G.CROWD.length, body = new X.InstancedMesh(bm.geometry(), M.solid, N), head = new X.InstancedMesh(hm.geometry(), M.solid, N), mt = new X.Matrix4()
-    G.CROWD.forEach((c, i) => { const k = clamp(Math.floor((c.y - 20) / 11), 0, 5); mt.makeTranslation(c.x, 11 + k * 11, 14 + k * 12); body.setMatrixAt(i, mt); head.setMatrixAt(i, mt); body.setColorAt(i, col.set(c.c)) })
-    const crowd = new X.Group(); crowd.add(body, head); crowd.position.copy(sm.position); crowd.rotation.y = -p.a; g.add(crowd); g.userData.crowd = crowd
+    const N = G.CROWD.length, crowd = new X.InstancedMesh(A.geo('crowd'), A.material('#ffffff', '#d4202c', true), N), mt = new X.Matrix4(), qt = new X.Quaternion(), up = new X.Vector3(0, 1, 0), sc = new X.Vector3()
+    G.CROWD.forEach((c, i) => { const k = clamp(Math.floor((c.y - 20) / 11), 0, 5); mt.compose(new X.Vector3(c.x, 11 + k * 11, 14 + k * 12), qt.setFromAxisAngle(up, Math.PI / 2 + Math.sin(i * 7.3) * .5), sc.setScalar(.62 + (i * 37 % 10) * .012)); crowd.setMatrixAt(i, mt); crowd.setColorAt(i, col.set(c.c)) })
+    crowd.receiveShadow = true; crowd.position.copy(sm.position); crowd.rotation.y = -p.a; g.add(crowd); g.userData.crowd = crowd
     solids.push({ x: p.x, z: p.y, a: p.a, x0: -505, x1: 505, z0: 0, z1: 100, h: 125 }) }
   // warning boards on sharp corners
   for (const o of T.corners) m.at(o.x, 0, o.y, -o.a, () => { m.box(0, 26, 0, 38, 20, 3, '#d4202c'); m.box(-14, 9, 0, 3, 18, 3, '#6b4a2c'); m.box(14, 9, 0, 3, 18, 3, '#6b4a2c'); for (const k of [-10, 6]) for (const f of [-1, 1]) { m.box(k + 3, 29.5, f * 2, 9, 3.4, 1, '#ffffff', 0, -.75); m.box(k + 3, 23.5, f * 2, 9, 3.4, 1, '#ffffff', 0, .75) } })
@@ -277,7 +271,7 @@ function buildExplore() {
   const falcon = new X.Group(), wg = new Mold(); wg.quad([5, 18, 0], [-7, 17, 0], [-12, 15, 26], [2, 19, 22], '#7b5230'); wg.quad([2, 19, 22], [-12, 15, 26], [-16, 10, 46], [-6, 14, 42], '#5a3820'); const w1 = new X.Mesh(wg.geometry(), M.leaf), w2 = new X.Mesh(w1.geometry, M.leaf); w2.scale.z = -1; falcon.add(new X.Mesh(fb.geometry(), M.solid), w1, w2); falcon.children[0].castShadow = true; falcon.position.set(900, 41, 1650); falcon.rotation.y = .6; g.add(falcon)
   const fl = new Mold(); fl.cyl(0, 15, 0, .5, 9, 30, '#ff8a1f', 0, 0, 7); fl.cyl(2, 11, 1, .4, 6, 22, '#ffd25a', 0, 0, 7); const fire = new X.Mesh(fl.geometry(), M.glow); fire.position.set(1560, 4, 2560); g.add(fire)
   const pw = new Mold(); pw.cyl(0, 12, 0, 15, 15, 4, '#7a6a5a', 0, 0, 16); pw.cyl(0, 5, 0, 3, 3, 12, '#5a4a3a'); pw.ell(2, 21, 0, 7, 8, 7, '#c06a3c'); const wheel = new X.Mesh(pw.geometry(), M.solid); wheel.position.set(1808, 4, 1200); wheel.castShadow = true; g.add(wheel)
-  g.add(palms(G.EPALMS, h), s.mesh(M.sand, false), m.mesh(M.leaf), rk.mesh(M.rock), horizon(1700, 1500, 5200, ['#e6ba7a', '#c79c80'], true))
+  people(g); g.add(palms(G.EPALMS, h), s.mesh(M.sand, false), m.mesh(M.leaf), rk.mesh(M.rock), horizon(1700, 1500, 5200, ['#e6ba7a', '#c79c80'], true))
   g.userData.solids = solids; g.userData.hAt = h
   g.userData.tick = now => {
     M.sea.map.offset.set(now * .012, now * .03); ships.forEach((q, i) => { q.position.y = -6 + Math.sin(now * 1.4 + i * 2) * 2.2; q.rotation.x = Math.sin(now * 1.1 + i) * .03 })
@@ -285,43 +279,6 @@ function buildExplore() {
     w1.rotation.x = -.25 + Math.sin(now * 3.4) * .35; w2.rotation.x = -w1.rotation.x; fire.scale.set(1, 1 + Math.sin(now * 13) * .16 + Math.sin(now * 7.3) * .1, 1); fire.rotation.y = now * 2; wheel.rotation.y = now * 3
   }
   return g
-}
-
-/* ---------- camels ---------- */
-const partGeo = {}
-const COATS = [['#cf9f63', '#b9854c'], ['#d9b27c', '#c2965c'], ['#b98449', '#a06f38'], ['#e3c393', '#c9a26c']]
-function camelParts(color, rider, coat) {
-  const key = color + '|' + rider + '|' + coat; if (partGeo[key]) return partGeo[key]
-  const [c1, c2] = COATS[coat], b = new Mold()
-  b.ell(0, 44, 0, 25, 12.5, 10.5, c1); b.ell(13, 43, 0, 12, 13.5, 10, c1); b.ell(-14, 45, 0, 12, 12, 10, c1); b.ell(-3, 56, 0, 13, 11, 8, c1); b.ell(-2, 65, 0, 5.5, 5, 4.4, c2); b.ell(2, 38, 0, 18, 8, 8.6, '#dcb988')
-  if (color) {
-    b.box(-8, 50, 0, 24, 16, 22.4, color); b.box(-8, 59, 0, 21, 5, 17.6, color); for (const x of [-13, -3]) b.box(x, 50, 0, 2.6, 16.2, 22.9, '#ffffff'); for (const z of [-11.5, 11.5]) for (let x = -19; x <= 3; x += 4.4) b.ell(x, 41, z, 1.7, 2.6, 1.5, '#ffd25a')
-    b.box(14, 43, 0, 3, 24, 21.6, '#ffffff'); b.box(14, 43, 0, 1.6, 24.4, 22, color)
-  }
-  if (rider === 'human') {
-    b.at(-9, 60, 0, 0, () => {
-      const w = '#fdfaf2'; b.cyl(0, 11, 0, 5, 7.6, 22, w); b.ell(0, 2, 0, 9, 5, 9, w); for (const z of [-1, 1]) { b.bar([1, 3, z * 6], [13, -5, z * 10.5], 4.4, 3.4, w); b.bar([13, -5, z * 10.5], [10, -20, z * 12], 3, 2.2, '#a9713f'); b.ell(13, -21, z * 12, 4.4, 2, 2.4, '#5a3420'); b.bar([0, 20, z * 5.4], [8, 12, z * 8], 2.6, 2.2, w); b.bar([8, 12, z * 8], [17, 14, z * 2.4], 2, 1.6, '#a9713f') }
-      b.ell(1, 28, 0, 5, 5.8, 4.8, '#a9713f'); b.cyl(.4, 33, 0, 4.6, 5.1, 5, '#ffffff'); b.cyl(.4, 31.4, 0, 5.3, 5.3, 1.5, color); for (const z of [-1.7, 1.7]) b.ell(5.4, 28.6, z, .7, .9, .7, '#24150c')
-      b.box(5.4, 6, 0, 1.6, 3.2, 12, '#8a5a2e'); b.box(-.2, 6, 0, 12.6, 2.4, 12.6, '#8a5a2e')
-    })
-  } else if (rider === 'robot') {
-    b.at(-9, 60, 0, 0, () => { b.box(0, 4, 0, 13, 8, 12, '#596570'); b.box(0, 14, 0, 10, 13, 12, color); b.box(5.2, 15, 0, 1, 6, 7, '#ffd25a'); b.box(0, 25, 0, 8, 8, 8, '#596570'); b.box(4.2, 26, 0, .8, 3.4, 6, '#7ff0ff'); b.cyl(-1, 34, 2, .5, .6, 11, '#3a444c'); b.ell(-1, 40, 2, 1.8, 1.8, 1.8, '#ffd25a'); b.bar([2, 17, 6], [13, 11, 5], 1.8, 1.4, '#3a444c', 6); b.bar([2, 17, -6], [13, 11, -5], 1.8, 1.4, '#3a444c', 6) })
-  }
-  const N = new Mold(), P = [[16, 45], [24, 40], [33, 42], [40, 51], [44, 62], [46, 68]], R = [8.4, 6.8, 5.6, 4.8, 4.3, 4.2]   // origin at the neck base (16,45)
-  for (let i = 0; i < 5; i++) { N.bar([P[i][0] - 16, P[i][1] - 45, 0], [P[i + 1][0] - 16, P[i + 1][1] - 45, 0], R[i], R[i + 1], c1, 10); N.ell(P[i + 1][0] - 16, P[i + 1][1] - 45, 0, R[i + 1], R[i + 1], R[i + 1], c1) }
-  N.ell(35, 25.5, 0, 8.6, 5, 4.4, c1, -.18); N.ell(42.5, 23, 0, 5.4, 3.8, 3.7, c2, -.18); N.ell(45.6, 22, 0, 2.6, 2.4, 2.8, '#8f5f33'); for (const z of [-1, 1]) { N.ell(36, 28.2, z * 4, 1.3, 1.5, .9, '#24150c'); N.ell(36.4, 29.6, z * 4, 2, .7, 1.1, '#8f5f33'); N.ell(29.5, 31, z * 3.4, 1.6, 3, 1, c2, .4); N.ell(46.8, 23.4, z * 1.2, .5, .7, .5, '#4a2b16') }
-  if (color) { N.cyl(39, 24.4, 0, 4.9, 4.9, 1.6, color, 0, 1.4, 12); N.cyl(29.5, 25.5, 0, 5.2, 5.2, 1.6, color, 0, 1.4, 12); for (const z of [-1, 1]) N.bar([38, 23, z * 4.6], [7, 24, z * 3], .5, .5, '#5a3420', 5); for (let k = 0; k < 5; k++) N.ell(6 + k * 4, -8 - Math.sin(k * .8) * 2.4, 0, 1.6, 2.4, 1.6, k % 2 ? '#ffd25a' : color) }
-  const U = new Mold(); U.bar([0, 2, 0], [0, -17, 0], 5.4, 2.9, c1); U.ell(0, -17, 0, 3.4, 3.2, 3, c2)
-  const L = new Mold(); L.bar([0, 0, 0], [0, -17, 0], 2.7, 1.9, c2); L.ell(1.6, -18.4, 0, 4.6, 2, 3.7, '#8f5f33')
-  const Q = new Mold(); Q.bar([0, 0, 0], [-6, -13, 0], 1.9, 1, c1, 6); Q.ell(-7, -16, 0, 1.8, 4, 1.8, '#6b4423')
-  return partGeo[key] = [b, N, U, L, Q].map(m => m.geometry())
-}
-function makeCamel(c) {
-  const coat = c.isP ? 0 : (c.nameI ?? (Math.abs(Math.round(c.x)) || 0)) % COATS.length, [b, N, U, L, Q] = camelParts(c.color, c.rider || '', coat)
-  const mesh = g => { const k = new X.Mesh(g, M.solid); k.castShadow = true; return k }, root = new X.Group(), body = new X.Group(); root.rotation.order = 'YZX'; root.add(body); body.add(mesh(b))
-  const neck = mesh(N); neck.position.set(16, 45, 0); const tail = mesh(Q); tail.position.set(-25, 47, 0); body.add(neck, tail)
-  const legs = [[14, 7, 0], [14, -7, Math.PI], [-15, 7, .5], [-15, -7, Math.PI + .5]].map(([x, z, p]) => { const up = mesh(U), lo = mesh(L); up.position.set(x, 37, z); lo.position.y = -17; up.add(lo); root.add(up); return { up, lo, p } })
-  return { root, body, neck, tail, legs, color: c.color, rider: c.rider, a: c.a, lean: 0, y: null, pitch: 0 }
 }
 
 /* ---------- renderer, light and sky ---------- */
@@ -355,7 +312,7 @@ function light(sunset) {
 }
 const sunDir = new X.Vector3(0, 1, 0); let lightKey = null
 const keep = new Set()
-function dropWorld(w) { scene.remove(w); w.traverse(o => { if (o.geometry && o.geometry !== palmGeo) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); if (o.material && o.material.map && o.material.map === w.userData.banner) { o.material.map.dispose(); o.material.dispose() } }) }
+function dropWorld(w) { scene.remove(w); w.traverse(o => { if (o.geometry && o.geometry !== palmGeo && !o.geometry.attributes.aC) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); if (o.material && o.material.map && o.material.map === w.userData.banner) { o.material.map.dispose(); o.material.dispose() } }) }
 function useWorld() {
   const ex = G.mode === 'explore', key = ex ? 'explore' : G.T.id
   if (key !== worldKey) {
@@ -367,10 +324,11 @@ function useWorld() {
 }
 
 /* ---------- picture quality follows the speed of the device (the same rule everywhere) ---------- */
-const Q = { lvl: 0, t: 0, n: 0, last: 0, steps: [2, 1.4, 1, .75] }
+const Q = { lvl: 0, t: 0, n: 0, last: 0, slow: 0, steps: [2, 1.4, 1, .75] }
 function quality(now) {
   const d = now - Q.last; Q.last = now; if (d > 0 && d < 400) { Q.t += d; Q.n++ }
-  if (Q.n >= 50) { if (Q.t / Q.n > 31 && Q.lvl < 3) { Q.lvl++; view.w = 0 } Q.t = Q.n = 0 }
+  Q.slow = d > 140 && d < 8000 ? Q.slow + 1 : 0; if (Q.slow > 3) { if (Q.lvl < 3) { Q.lvl = Math.min(3, Q.lvl + 2); view.w = 0 } Q.slow = Q.t = Q.n = 0 }   // a very slow device: don't make the player wait
+  if (Q.n >= 50 || Q.t > 2500 && Q.n > 7) { if (Q.t / Q.n > 31 && Q.lvl < 3) { Q.lvl++; view.w = 0 } Q.t = Q.n = 0 }
   const s = Q.lvl < 3; if (sun.castShadow !== s) sun.castShadow = s
 }
 
@@ -422,14 +380,18 @@ function drawCamels(dt, now) {
   const hAt = world.userData.hAt, list = [...G.camels, ...G.net.others]; if (G.mode === 'explore') list.push(...G.farm); const seen = new Set(list)
   for (const [c, a] of actors) if (!seen.has(c) || a.color !== c.color || a.rider !== c.rider) { scene.remove(a.root); actors.delete(c) }
   for (const c of list) {
-    let a = actors.get(c); if (!a) { a = makeCamel(c); actors.set(c, a); scene.add(a.root) }
+    let a = actors.get(c); if (!a) { a = A.makeActor(c, c.isP ? 0 : (c.nameI ?? (Math.abs(Math.round(c.x)) || 0)) % A.COATS.length); actors.set(c, a); scene.add(a.root) }
     const y = hAt(c.x, c.y), ca = Math.cos(c.a), sa = Math.sin(c.a), pit = Math.atan2(hAt(c.x + ca * 18, c.y + sa * 18) - hAt(c.x - ca * 18, c.y - sa * 18), 36), k = Math.min(1, dt * 12)
-    a.y = a.y == null || Math.abs(a.y - y) > 60 ? y : a.y + (y - a.y) * k; a.pitch += (pit - a.pitch) * k; const turn = dt > 0 ? clamp(angDiff(c.a, a.a) / dt, -3, 3) : 0; a.a = c.a; a.lean += (turn * Math.min(1, c.v / 300) * .09 - a.lean) * Math.min(1, dt * 6)
-    const amp = c.rider ? c.amp : 0, ph = c.ph, s2 = Math.sin(ph * 2)
-    a.root.position.set(c.x, a.y + (amp ? (s2 + 1) * 1.6 * amp : 0), c.y); a.root.rotation.set(a.lean, -c.a, a.pitch)
-    a.body.rotation.z = Math.sin(ph * 2 + .8) * .035 * amp; a.neck.rotation.z = (amp ? -Math.sin(ph * 2 + .4) * .09 * amp - .1 * amp : Math.sin(now * .9 + c.x) * .05); a.neck.rotation.y = amp ? 0 : Math.sin(now * .5 + c.y) * .22; a.tail.rotation.z = -.5 * amp + Math.sin(now * 3 + c.x) * .12; a.tail.rotation.x = Math.sin(now * 2.2 + c.y) * .3
-    for (const l of a.legs) { const q = ph + l.p; l.up.rotation.z = Math.sin(q) * .62 * amp; l.lo.rotation.z = -Math.max(0, Math.cos(q)) * 1.05 * amp - .04 }
+    a.y = a.y == null || Math.abs(a.y - y) > 60 ? y : a.y + (y - a.y) * k; a.pitch += (pit - a.pitch) * k; const turn = dt > 0 ? clamp(angDiff(c.a, a.a) / dt, -3, 3) : 0; a.a = c.a; const v = c.rider ? c.v : 0; a.lean += (turn * Math.min(1, v / 300) - a.lean) * Math.min(1, dt * 6)
+    a.root.position.set(c.x, a.y, c.y); a.root.rotation.set(a.lean * .09, -c.a, a.pitch)
+    const d = Math.hypot(c.x - cam.position.x, c.y - cam.position.z), vis = d < 2600; a.root.visible = vis; if (!vis) continue
+    a.s += v * dt / A.stride(v); a.whip += ((c.boostT > 0 && c.fin == null ? 1 : 0) - a.whip) * Math.min(1, dt * 9)
+    A.pose(a, a.s, v, a.lean, G.calm ? 0 : now, c.fin != null && c.rider === 'human' && G.mode === 'race')
+    a.d = c.isP ? -1 : d
   }
+  // the closest camels get the finest models; how many depends on the speed of the device
+  const L = [...actors.values()].filter(a => a.root.visible).sort((a, b) => a.d - b.d), fine = [4, 3, 1, 1][Q.lvl]
+  L.forEach((a, i) => { a.detail(i < fine && a.d < 480, Q.lvl > 1) })
 }
 function drawDust() {
   const P = G.parts, g = dustP.geometry, pos = g.attributes.position, sa = g.attributes.sa, n = Math.min(DUST, P.length), hAt = world.userData.hAt

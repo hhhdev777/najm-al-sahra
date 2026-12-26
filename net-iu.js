@@ -11,6 +11,12 @@ if (iu && typeof iu.join === 'function' && typeof iu.on === 'function') {
   let roster = []                      // ids in the IU room
   const slots = new Map()              // id -> slot, learned from each player's "hi"
   const okId = v => typeof v === 'string' || Number.isInteger(v)
+  /* A friends' room has a 4-digit number. IU's own room codes always have 12 characters, so the number is part of the
+     room's mode instead ("team-4821"): IU brings players with the same mode together. */
+  let trying = '', tries = 0, wanted = ''
+  const number = () => String(1000 + Math.floor(Math.random() * 9000))
+  function enter() { joined = false; slots.clear(); roster = []; host = null; clearTimeout(waitT); wanted = /^\d{4}$/.test(code) ? mode + '-' + code : mode; iu.join(code && wanted === mode ? { mode, limit: LIMIT, code } : { mode: wanted, limit: LIMIT }) }
+  function fail(e) { active = false; joined = false; clearTimeout(waitT); try { iu.leave() } catch (err) {} h.error(e, false) }
   const free = () => { const used = new Set(slots.values()); if (wantSlot >= 0 && !used.has(wantSlot)) return wantSlot; let s = 0; while (used.has(s)) s++; return s }
 
   // Each player picks the lowest free slot (colour and preset name) and tells the others with "hi".
@@ -22,7 +28,7 @@ if (iu && typeof iu.join === 'function' && typeof iu.on === 'function') {
     everJoined = true
   }
   iu.on('room', r => {
-    if (!active || !r || !Array.isArray(r.players)) return
+    if (!active || !r || !Array.isArray(r.players) || typeof r.mode === 'string' && r.mode !== wanted) return
     self = r.self
     const newHost = okId(r.host) ? r.host : null, hostMoved = newHost !== host; host = newHost
     const now = r.players.map(p => p && p.id).filter(okId)
@@ -30,8 +36,11 @@ if (iu && typeof iu.join === 'function' && typeof iu.on === 'function') {
     roster = now
     if (joined && hostMoved && h.host) h.host(host)
     if (!joined) {                     // ask the players already here which slots they use
-      iu.send({ t: 'hello' })
+      const alone = roster.length < 2
+      if (trying === 'create' && !everJoined && !alone) { if (++tries > 12) return fail('failed'); try { iu.leave() } catch (e) {} code = number(); return enter() }   // that number is in use: take another
       clearTimeout(waitT)
+      if (trying === 'join' && !everJoined && alone) { waitT = setTimeout(() => { if (active && !joined) fail('noroom') }, 2500); return }                              // nobody there: wrong number, or a full room
+      iu.send({ t: 'hello' })
       if (roster.filter(id => id !== self).every(id => slots.has(id))) finishJoin()
       else waitT = setTimeout(finishJoin, 1500)
     }
@@ -56,6 +65,7 @@ if (iu && typeof iu.join === 'function' && typeof iu.on === 'function') {
   iu.on('offline', () => { if (!active || !joined) return; joined = false; slots.clear(); h.lost() })   // IU reconnects by itself
   iu.on('roomError', e => {
     if (!active) return
+    if (trying === 'create' && !everJoined && e && (e.reason || e.code) === 'full' && ++tries <= 12) { code = number(); return enter() }   // that number is a full room: take another
     const fatal = everJoined; active = false; joined = false
     const r = e && (e.reason || e.code)
     h.error(r === 'full' ? 'full' : fatal ? 'failed' : 'noroom', fatal)
@@ -64,14 +74,15 @@ if (iu && typeof iu.join === 'function' && typeof iu.on === 'function') {
   globalThis.NajmNet = {
     ready: () => '',
     pool: true,                        // can join the public pool of this game's rooms
-    codeLen: 12,
-    clean: v => String(v).toLowerCase().replace(/[^0-9a-f]/g, '').slice(0, 12),
-    show: c => c ? String(c).replace(/(.{4})(?=.)/g, '$1 ') : '—',
+    codeLen: 4,
+    clean: v => String(v).replace(/[\u0660-\u0669\u06f0-\u06f9]/g, d => d.charCodeAt(0) & 15).replace(/\D/g, '').slice(0, 4),   // Arabic numerals too
+    show: c => c || '—',
     open(action, handlers) {           // action: {t:'create'}, {t:'join', code} or {t:'quick'} for the public pool; kind: 'explore' (default) or 'team'
       h = handlers; active = true; joined = false; everJoined = false; slots.clear(); roster = []; wantSlot = -1
-      mode = action.kind === 'team' ? 'team' : 'explore'; host = null
-      code = action.t === 'create' ? iu.roomCode() : action.code || ''
-      try { iu.join(code ? { mode, limit: LIMIT, code } : { mode, limit: LIMIT }) }
+      mode = action.kind === 'team' ? 'team' : 'explore'; tries = 0
+      code = action.t === 'create' ? number() : action.code || ''
+      trying = action.t === 'create' ? 'create' : /^\d{4}$/.test(code) ? 'join' : ''
+      try { enter() }
       catch (e) { active = false; h.error('failed', false) }
     },
     send(data) { if (active && joined) iu.send(data) },

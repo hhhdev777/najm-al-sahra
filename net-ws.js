@@ -53,8 +53,8 @@ function onMsg(m, again) {
 
 globalThis.NajmNet = {
   ready: () => serverUrl() ? '' : 'noServer',
-  codeLen: 6,
-  clean: v => String(v).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6),
+  codeLen: 4,
+  clean: v => String(v).replace(/[\u0660-\u0669\u06f0-\u06f9]/g, d => d.charCodeAt(0) & 15).replace(/\D/g, '').slice(0, 4),   // Arabic numerals too
   show: c => c,
   open(action, handlers) {           // action: {t:'create'}, {t:'join', code} or {t:'quick'} (random players); kind: 'explore' (default) or 'team'
     h = handlers; inRoom = false; retry = 0

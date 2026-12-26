@@ -183,22 +183,21 @@ async function touchPlay(browser, html) {
   } finally { await w.ctx.close() }
 }
 
-async function trackCheck(browser, html) {
-  const w = await openFrame(browser, withMock(html), false), { f, page } = w
-  try {
-    await f.click('[data-lang=en]'); await f.selectOption('#dA', '12'); await f.click('#bAge')
-    await f.click('#bSet'); await f.click('[data-diff=easy]'); await f.click('#s-set [data-back]')
-    for (const id of ['wadi', 'fort', 'dunes']) {
+async function trackCheck(browser, html) {   // the tracks don't depend on each other: one window each, side by side
+  await Promise.all(['wadi', 'fort', 'dunes'].map(async id => {
+    const w = await openFrame(browser, withMock(html), false), { f, page } = w
+    try {
+      await f.click('[data-lang=en]'); await f.selectOption('#dA', '12'); await f.click('#bAge')
+      await f.click('#bSet'); await f.click('[data-diff=easy]'); await f.click('#s-set [data-back]')
       await f.click('#bRace'); await f.click(`[data-track=${id}]`); await f.click('[data-laps="1"]'); await f.click('#bGo')
       await page.waitForTimeout(3000); await page.keyboard.down('KeyW')
       const t0 = Date.now(); while (!(await f.isVisible('#s-res')) && Date.now() - t0 < 90000) await page.waitForTimeout(500)
       await page.keyboard.up('KeyW')
       ok(`track ${id}: one lap completed on Easy`, await f.isVisible('#s-res'), ((Date.now() - t0) / 1000).toFixed(0) + ' s')
-      if (await f.isVisible('#s-res')) await f.click('#bMenu2'); else { await page.keyboard.press('Escape'); await f.click('#bQuit') }
-    }
-    ok('tracks: chosen track is saved', JSON.parse(await w.progress()).track === 'dunes')
-    ok('tracks: no errors', w.errors.length === 0, w.errors.join(' | '))
-  } finally { await w.ctx.close() }
+      ok(`track ${id}: the chosen track is saved`, JSON.parse(await w.progress()).track === id)
+      ok(`track ${id}: no errors`, w.errors.length === 0, w.errors.join(' | '))
+    } finally { await w.ctx.close() }
+  }))
 }
 
 async function blockedCheck(browser, html) {

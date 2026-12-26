@@ -15,8 +15,8 @@ const OT = {
     intro: 'Make a room and give its code to your friends, or type a friend\'s code. Then explore the desert together.',
     create: 'Make a room', joinT: 'Join a friend', codePh: 'Room code', join: 'Join',
     connecting: 'Connecting…', noServer: 'Online play needs the game server, and this website doesn\'t have one yet.',
-    failed: 'Couldn\'t reach the game server. Try again later.', noroom: 'There is no room with that code.', full: 'That room is full (8 players).',
-    badCode: 'A room code has {n} letters and numbers.', wait: 'Too many wrong codes. Wait a minute and try again.', lost: 'Connection lost. Trying again…',
+    failed: 'Couldn\'t reach the game server. Try again later.', noroom: 'There is no open room with that code. Check the numbers. The room may also be full.', full: 'That room is full (8 players).',
+    badCode: 'A room code has {n} numbers.', wait: 'Too many wrong codes. Wait a minute and try again.', lost: 'Connection lost. Trying again…',
     chatNote: 'In rooms, everyone talks with friendly phrases.',
     room: 'Room', share: 'Give this code to your friends.', you: 'You', leave: 'Leave room',
     joined: '{n} joined', left: '{n} left', say: 'Say:', inRoom: 'You are in a room with your friends',
@@ -27,8 +27,8 @@ const OT = {
     intro: 'أنشئ غرفة وأعطِ رمزها لأصدقائك، أو اكتب رمز غرفة صديقك. ثم استكشفوا الصحراء معًا.',
     create: 'أنشئ غرفة', joinT: 'انضم إلى صديق', codePh: 'رمز الغرفة', join: 'انضمام',
     connecting: 'جارٍ الاتصال…', noServer: 'اللعب عبر الإنترنت يحتاج إلى خادم اللعبة، وهذا الموقع ليس فيه خادم بعد.',
-    failed: 'تعذّر الوصول إلى خادم اللعبة. حاول لاحقًا.', noroom: 'لا توجد غرفة بهذا الرمز.', full: 'هذه الغرفة ممتلئة (٨ لاعبين).',
-    badCode: 'رمز الغرفة {n} حروف وأرقام.', wait: 'رموز خاطئة كثيرة. انتظر دقيقة ثم حاول مرة أخرى.', lost: 'انقطع الاتصال. نحاول مرة أخرى…',
+    failed: 'تعذّر الوصول إلى خادم اللعبة. حاول لاحقًا.', noroom: 'لا توجد غرفة مفتوحة بهذا الرمز. تأكّد من الأرقام، وقد تكون الغرفة ممتلئة.', full: 'هذه الغرفة ممتلئة (٨ لاعبين).',
+    badCode: 'رمز الغرفة من {n} أرقام.', wait: 'رموز خاطئة كثيرة. انتظر دقيقة ثم حاول مرة أخرى.', lost: 'انقطع الاتصال. نحاول مرة أخرى…',
     chatNote: 'في الغرف يتحدث الجميع بعبارات ودّية.',
     room: 'غرفة', share: 'أعطِ هذا الرمز لأصدقائك.', you: 'أنت', leave: 'مغادرة الغرفة',
     joined: 'انضم {n}', left: 'غادر {n}', say: 'قل:', inRoom: 'أنت في غرفة مع أصدقائك',
@@ -66,7 +66,7 @@ scr.className = 'screen'; scr.id = 's-online'
 scr.innerHTML = `<div class="panel"><div class="hdr"><h2 data-ot="title"></h2><button class="btn ghost" id="oBack" data-ot="back"></button></div>
 <p id="oInfo"></p>
 <div class="set-sec"><button class="btn" id="oCreate" style="width:100%" data-ot="create"></button></div>
-<div class="set-sec"><h3 data-ot="joinT"></h3><div id="oCodeRow"><input id="oCode" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label=""><button class="btn alt" id="oJoin" data-ot="join"></button></div></div>
+<div class="set-sec"><h3 data-ot="joinT"></h3><div id="oCodeRow"><input id="oCode" autocomplete="off" inputmode="numeric" dir="ltr" spellcheck="false" aria-label=""><button class="btn alt" id="oJoin" data-ot="join"></button></div></div>
 <p class="err" id="oErr" role="status"></p><p class="note" data-ot="chatNote"></p></div>`
 app.append(scr)
 G.screens.push('online')
@@ -239,7 +239,7 @@ if (T) {
     if (G.cur === 'age') { const a = document.getElementById('dA'); a.value = '10'; a.dispatchEvent(new Event('change', { bubbles: true })); click('#bAge') }
     if (G.cur !== 'menu') return 'age screen not finished'
     if (G.cur !== 'menu' && G.cur !== 'online') G.toMenu()
-    const c = code ? NET.clean(code) : ''
+    const c = NET.pool && /^[0-9a-f]{12}$/.test(code) ? code : code ? NET.clean(code) : ''   // IU's checker may use one of IU's own 12-character codes
     openRoom(c ? { t: 'join', code: c } : NET.pool ? { t: 'join', code: '' } : { t: 'create' })
     const end = Date.now() + 8000
     while (room === null && Date.now() < end) await new Promise(r => setTimeout(r, 100))

@@ -61,7 +61,7 @@ async function solo(b) {
 // ---------- 2. friends in a room: the same checks for both versions ----------
 async function friends(b, name, url, sim) {
   const A = await enter(b, url, { sim, who: name + 'a', vp: { width: 1280, height: 720 } }), B = await enter(b, url, { sim, who: name + 'b', touch: true, vp: { width: 390, height: 844 }, lang: 'ar', age: 8 })
-  await A.page.click('#tMake'); ok(name + ': a team room opens with a code', await until(async () => (await info(A)).known) && (await A.page.textContent('#lCode')).replace(/\s/g, '').length >= 6)
+  await A.page.click('#tMake'); ok(name + ': a team room opens with a code', await until(async () => (await info(A)).known) && /^[1-9]\d{3}$/.test((await A.page.textContent('#lCode')).trim()), await A.page.textContent('#lCode'))
   const code = (await info(A)).code; await B.page.fill('#tCode', code); await B.page.tap('#tJoin')
   ok(name + ': a friend joins with the code', !!await until(async () => (await info(A)).others === 1 && (await info(B)).known && (await info(B)).others === 1))
   let a = await info(A), c = await info(B); ok(name + ': the two friends see the same teams, one leads', JSON.stringify(a.teams) === JSON.stringify(c.teams) && a.leading && !c.leading, JSON.stringify(a.teams))

@@ -55,7 +55,7 @@ st.textContent = `
 @media(min-width:900px){#s-lobby .panel{width:min(980px,100%);padding:20px 28px}#lBody{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px}}`
 document.head.append(st)
 $('tNet').innerHTML = `<div class="set-sec"><h3 data-tt="friends"></h3><button class="btn alt" id="tMake" style="width:100%" data-tt="make"></button>
-<div class="crow" style="margin-top:12px"><input id="tCode" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn alt" id="tJoin" data-tt="join"></button></div></div>
+<div class="crow" style="margin-top:12px"><input id="tCode" autocomplete="off" inputmode="numeric" dir="ltr" spellcheck="false"><button class="btn alt" id="tJoin" data-tt="join"></button></div></div>
 <button class="btn alt" id="tQuick" style="width:100%;margin-top:18px"><span data-tt="random"></span><small data-tt="randomSub"></small></button>
 <p class="err" id="tErr" role="status" style="margin-top:8px"></p><p class="ctl" data-tt="fair"></p>`
 const scr = document.createElement('section')

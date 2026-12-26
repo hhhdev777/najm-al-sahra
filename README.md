@@ -9,7 +9,7 @@ The game code is shared. Only the packaging, the save storage and the online con
 | | Website version | IU Arena package |
 |---|---|---|
 | Entry | `index.html` | `arena/index.html` (built, don't edit by hand) |
-| Scripts | `vendor/three.min.js`, `game.js`, `view3d.js`, `net-ws.js`, `online.js`, `team.js` | `arena/game.js` = `vendor/three.min.js` + `game.js` + `view3d.js` + `net-iu.js` + `online.js` + `team.js` |
+| Scripts | `vendor/three.min.js`, `sprites2d.js`, `game.js`, `models3d.js`, `camel3d.js`, `view3d.js`, `net-ws.js`, `online.js`, `team.js` | `arena/game.js` = `vendor/three.min.js` + `sprites2d.js` + `game.js` + `models3d.js` + `camel3d.js` + `view3d.js` + `net-iu.js` + `online.js` + `team.js` |
 | Online rooms | the game's own server (`server/`) | IU Arena rooms (`IUArena.join`) |
 | Saves | browser storage, key `najm-v1` | `IUArena.storage`, key `progress.v1` |
 
@@ -20,10 +20,10 @@ The game code is shared. Only the packaging, the save storage and the online con
 - **Explore** a desert and coast world and collect 17 fact cards.
 - **Team race:** two teams of four, Team Falcon (★ red) and Team Oryx (◆ teal). Places earn team points: 10, 8, 6, 5, 4, 3, 2, 1. They add up to 39, so there is never a draw. Riding close behind a teammate fills the Yalla! meter twice as fast. Players get the normal upgrade points for their place, and the winning team's players get 50 more.
   - *With the computer:* works without a connection.
-  - *With friends:* one player makes a team room and shares the code. Everyone picks a team, and computer camels fill the empty places.
+  - *With friends:* one player makes a team room and shares its 4-digit code. Everyone picks a team, and computer camels fill the empty places.
   - *With random players:* the race starts by itself 15 seconds after a second player arrives.
   - Online, all camels are equally strong. One player's game moves the computer camels and calls the result; if that player leaves, the next player's game takes over. If a player drops out, a robot jockey rides on until they return. Results are not checked by a server rule, so they are for fun: upgrade points are each player's own progress and never make a camel faster in an online race.
-- **Explore with friends online:** make a room, share its code (6 characters on the website, 12 on IU Arena), and explore together with up to 8 players. Riders get preset names (Falcon, Oryx, Gazelle…), never real names, and talk only with preset friendly phrases. There is no voice chat and no free chat in rooms.
+- **Explore with friends online:** make a room, share its code (a 4-digit number), and explore together with up to 8 players. Riders get preset names (Falcon, Oryx, Gazelle…), never real names, and talk only with preset friendly phrases. There is no voice chat and no free chat in rooms.
 - **Upgrades** are bought with race points: 1st 100, 2nd 75, 3rd 50, 4th 25, 5th–8th 10 (3-lap races: 150, 110, 75, 40, 15).
 - **Controls:** WASD or arrow keys, Space for the "Yalla!" boost, E to interact, Esc to pause. Game controllers and touch screens are supported.
 - **Age rules:** players enter their age. Under 7 cannot play. Under 10 only see preset friendly phrases after a race; from 10, a free-text box appears there (only the computer replies). Rooms only have preset phrases. Online races are team races only; an everyone-for-themselves online race is not built yet.
@@ -36,6 +36,10 @@ The game code is shared. Only the packaging, the save storage and the online con
 | `online.js` | Online explore with friends (shared by both packages) |
 | `team.js` | Online team race: rooms, teams and the shared race (shared by both packages) |
 | `view3d.js` | The 3D view (shared by both packages). It only draws; the rules stay in `game.js` |
+| `camel3d.js` | Camels, riders and people in 3D: fur, wool and linen, the bones, and the way a camel paces and gallops |
+| `models3d.js` | The shapes of the camel, tack, rider, robot jockey and people. Made by `tools/sculpt/build.js`, don't edit by hand |
+| `sprites2d.js` | The same models photographed from above for the 2D view. Made by `tools/sculpt/sprites.js`, don't edit by hand |
+| `tools/sculpt/` | The models as code: `camel.js` (anatomy), `riders.js` (blanket, bridle, rider, robot, people), `core.js` (sculpting tools) |
 | `vendor/three.min.js` | three.js r188, only the parts used, MIT licence inside the file. Rebuilt with `tools/build-three.js` |
 | `net-ws.js` | Online connection to the game's own server (website) |
 | `net-iu.js` | Online connection through IU Arena rooms (Arena package) |
@@ -54,6 +58,22 @@ npm run release
 ```
 
 It rebuilds `arena/`, runs all the checks, and fails if `arena/` differs from what is committed. **A plain push without it can leave an old Arena build**, because IU Arena reads the committed `arena/` folder.
+
+## Changing the camel or the people
+
+The models are our own, sculpted in code; no outside models or pictures are used. After changing `tools/sculpt/`, rebuild both files (needs `npm install --no-save meshoptimizer playwright`), then run the release command:
+
+```bash
+node tools/sculpt/build.js
+```
+
+```bash
+node tools/sculpt/sprites.js
+```
+
+## Room codes
+
+A friends' room has a 4-digit number (1000 to 9999), typed with English or Arabic numerals. The website's server hands it out and blocks an address for a minute after 10 wrong tries. On IU Arena the number is part of the room's IU mode (`team-4821`, `explore-4821`), because IU's own codes always have 12 characters; a new room takes another number if somebody is already there. A 4-digit number can be guessed, so rooms only ever show preset names and preset phrases.
 
 ## Progress
 

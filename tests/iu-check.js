@@ -37,9 +37,10 @@ async function rooms(browser) {
   try {
     await toMenu(A); await toMenu(B)
     const code = await createRoom(A)
-    ok('Arena: making a room uses an IU room code (12 hex digits)', /^[0-9a-f]{4} [0-9a-f]{4} [0-9a-f]{4}$/.test(code), code)
+    ok('Arena: a new room gets a 4-digit number', /^[1-9]\d{3}$/.test(code), code)
+    await joinRoom(B, code === '1234' ? '4321' : '1234'); ok('Arena: a wrong number says there is no such room', !!await until(async () => (await B.page.textContent('#oErr')).trim().length > 5) && !await B.page.isVisible('#room') && sim.log.length > 0); await B.page.keyboard.press('Escape'); if (!await B.page.isVisible('#s-menu.on')) await B.page.click('#s-online button:has-text("Back")')
     ok('Arena: in a room the game is in explore mode and counts as playing', await A.page.evaluate(() => NajmGame.mode + '/' + document.documentElement.dataset.iuPlaying) === 'explore/true')
-    await joinRoom(B, code.toUpperCase()); await B.page.waitForSelector('#room:not([hidden])')
+    await joinRoom(B, code.replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d])); ok('Arena: Arabic numerals work in the code box', (await B.page.inputValue('#oCode')).length === 4); await B.page.waitForSelector('#room:not([hidden])')
     ok('Arena: a friend joins by typing the code', !!await until(async () => (await others(A)).length === 1 && (await others(B)).length === 1))
     ok('Arena: preset names and slots match the website (Falcon, Oryx)', (await others(B))[0]?.name === 'Falcon' && (await others(A))[0]?.name === 'Oryx')
     const before = (await others(B))[0]
@@ -55,6 +56,12 @@ async function rooms(browser) {
     const C = await open(browser, sim, 'c'); all.push(C); await toMenu(C)
     const code2 = await createRoom(C); await sleep(800)
     ok('Arena: rooms with different codes are separate', code2 !== code && (await others(C)).length === 0 && (await others(A)).length === 1)
+    await C.page.click('#roomChip'); await C.page.click('#leaveBtn'); await C.page.waitForSelector('#s-menu.on')
+    // numbers below 5500 are all in use, half of those rooms full: a new room must land on a free number
+    for (let n = 1000; n < 5500; n++) if (!sim.rooms.has('explore-' + n + '|public')) sim.rooms.set('explore-' + n + '|public', { mode: 'explore-' + n, limit: 8, list: Array.from({ length: n % 2 ? 8 : 2 }, (_, i) => ({ id: 'x' + n + '-' + i, page: null })) })
+    const made = []; for (let i = 0; i < 5; i++) { made.push(await createRoom(C)); await C.page.click('#roomChip'); await C.page.click('#leaveBtn'); await C.page.waitForSelector('#s-menu.on') }
+    ok('Arena: a new room never lands in somebody else\'s room', made.every(c => +c >= 5500), made.join())
+    for (const [k, r] of sim.rooms) if (!r.list.some(m => m.page)) sim.rooms.delete(k)
     // full room
     sim.addPhantoms(A.page, 6)
     const D = await open(browser, sim, 'd'); all.push(D); await toMenu(D)
