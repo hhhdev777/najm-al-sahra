@@ -19,7 +19,7 @@ const TRUST_PROXY = process.env.TRUST_PROXY === '1'
 
 // ---------- static files: only the game itself ----------
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8' }
-const PUBLIC = new Set(['index.html', 'style.css', 'game.js', 'online.js', 'net-ws.js'])
+const PUBLIC = new Set(['index.html', 'style.css', 'game.js', 'online.js', 'net-ws.js', 'view3d.js', 'vendor/three.min.js'])
 function staticFile(req, res) {
   let p = decodeURIComponent((req.url || '/').split('?')[0])
   if (p === '/') p = '/index.html'

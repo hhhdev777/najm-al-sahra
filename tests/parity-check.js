@@ -58,7 +58,7 @@ async function checkParity(original, arena) {
 // Renderer check for this game's 2D canvas (checkParity only sees WebGL): the same canvas is shown and drawn in both,
 // and the game reports the same mode, screen, HUD and number of other camels. Read-only: CDP screenshots of the canvas area.
 async function canvasInfo(page) {
-  const info = await page.evaluate(() => { const c = document.getElementById('cv'), r = c.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height), vis: c.checkVisibility(), mode: NajmGame.mode, cur: NajmGame.cur, others: NajmGame.net.others.length, hud: document.getElementById('hud').hidden ? '' : document.getElementById('hPos').textContent.replace(/\d+(st|nd|rd|th)?/g, '#') } })
+  const info = await page.evaluate(() => { const c = document.getElementById('cv'), r = c.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height), vis: c.checkVisibility(), mode: NajmGame.mode, cur: NajmGame.cur, view: NajmGame.S.view + (document.getElementById('cv3').checkVisibility() ? '+3D canvas' : ''), others: NajmGame.net.others.length, hud: document.getElementById('hud').hidden ? '' : document.getElementById('hPos').textContent.replace(/\d+(st|nd|rd|th)?/g, '#') } })
   const png = await page.screenshot({ clip: { x: 0, y: 0, width: info.w, height: info.h } })
   info.drawn = new Set(png.subarray(200, 20000)).size > 40   // many different byte values: a drawn scene, not a blank canvas
   return info
@@ -74,7 +74,7 @@ async function scene(name, w, O, A, opts = {}) {
     ok(`parity ${w}: ${name} (no buttons; same visible text)`, !!to && to === ta, to.slice(0, 60))
   } else try { await checkParity(O.page, A.page); ok(`parity ${w}: ${name}`, true) } catch (e) { ok(`parity ${w}: ${name}`, false, e.message) }
   const [co, ca] = [await canvasInfo(O.page), await canvasInfo(A.page)]
-  const same = co.w === ca.w && co.h === ca.h && co.vis && ca.vis && co.drawn && ca.drawn && co.mode === ca.mode && co.cur === ca.cur && co.others === ca.others && co.hud === ca.hud
+  const same = co.w === ca.w && co.h === ca.h && co.vis && ca.vis && co.drawn && ca.drawn && co.mode === ca.mode && co.view === ca.view && co.cur === ca.cur && co.others === ca.others && co.hud === ca.hud
   ok(`canvas ${w}: ${name}`, same, same ? `${co.mode}/${co.cur || 'play'}` : JSON.stringify({ original: co, arena: ca }))
 }
 
@@ -123,6 +123,17 @@ async function run(browser, touch) {
     await both(O, A, async p => { await p.click('#leaveBtn'); await p.waitForSelector('#s-menu.on') }); await scene('after-leaving', w, O, A)
     ok(`parity ${w}: no errors in either version`, O.errors.length === 0 && A.errors.length === 0, [...O.errors, ...A.errors].join(' | '))
   } catch (e) { ok(`parity ${w}: run`, false, e.message) } finally { await O.ctx.close(); await A.ctx.close() }
+  // the same scenes in the 3D view (checkParity also compares the live WebGL picture here)
+  const [O3, A3] = await pair(browser, sim, touch, 'view3d' + w)
+  try {
+    await both(O3, A3, async p => { await p.click('[data-lang=en]'); await p.selectOption('#dA', '12'); await p.click('#bAge'); await p.waitForSelector('#s-menu.on'); await p.click('#s-menu [data-view="3d"]') }); await scene('3d-menu', w, O3, A3)
+    await both(O3, A3, async p => { await p.click('#bRace'); await p.click('[data-track=fort]'); await p.click('#bGo') }); await scene('3d-race', w, O3, A3)
+    await both(O3, A3, p => p.click('#bPause')); await scene('3d-pause', w, O3, A3)
+    await both(O3, A3, async p => { await p.click('#bQuit'); await p.click('#bExplore') }); await scene('3d-explore', w, O3, A3)
+    await both(O3, A3, async p => { await p.click('#bPause'); await p.click('#bQuit'); await p.click('#bOnline'); await p.click('#oCreate'); await p.waitForSelector('#room:not([hidden])') }); await scene('3d-online-room', w, O3, A3)
+    await both(O3, A3, p => p.click('#bView')); await scene('3d-back-to-2d', w, O3, A3)
+    ok(`parity ${w}: 3D without errors in either version`, O3.errors.length === 0 && A3.errors.length === 0, [...O3.errors, ...A3.errors].join(' | '))
+  } catch (e) { ok(`parity ${w}: 3D run`, false, e.message) } finally { await O3.ctx.close(); await A3.ctx.close() }
   // under 7
   const [O2, A2] = await pair(browser, sim, touch, 'young' + w)
   try {
@@ -134,7 +145,7 @@ async function run(browser, touch) {
   const srv = spawn(process.execPath, [path.join(__dirname, '..', 'server', 'server.js')], { env: { ...process.env, PORT: String(PORT) }, stdio: ['ignore', 'ignore', 'inherit'] })
   await until(() => new Promise(r => http.get(ORIGINAL, res => { res.resume(); r(res.statusCode === 200) }).on('error', () => r(false))), 8000)
   const browser = await chromium.launch()
-  try { await run(browser, false); await run(browser, true) } catch (e) { ok('test run', false, e.message) }
+  try { await Promise.all([run(browser, false), run(browser, true)]) } catch (e) { ok('test run', false, e.message) }
   finally { await browser.close(); srv.kill() }
   const failed = results.filter(r => !r.pass)
   console.log(`\n${results.length - failed.length}/${results.length} parity checks passed. Screenshots: tests/out/parity/`)

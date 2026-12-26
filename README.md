@@ -1,6 +1,6 @@
 # Najm Al Sahra (نجم الصحراء)
 
-*Star of the Desert*: a top-down camel racing game that teaches children aged 7 and up about camel racing and Omani and Gulf culture. English and Arabic.
+*Star of the Desert*: a camel racing game, seen from above in 2D or from behind the camel in 3D, that teaches children aged 7 and up about camel racing and Omani and Gulf culture. English and Arabic.
 
 ## One game, two packages
 
@@ -9,12 +9,13 @@ The game code is shared. Only the packaging, the save storage and the online con
 | | Website version | IU Arena package |
 |---|---|---|
 | Entry | `index.html` | `arena/index.html` (built, don't edit by hand) |
-| Scripts | `game.js`, `net-ws.js`, `online.js` | `arena/game.js` = `game.js` + `net-iu.js` + `online.js` |
+| Scripts | `vendor/three.min.js`, `game.js`, `view3d.js`, `net-ws.js`, `online.js` | `arena/game.js` = `vendor/three.min.js` + `game.js` + `view3d.js` + `net-iu.js` + `online.js` |
 | Online rooms | the game's own server (`server/`) | IU Arena rooms (`IUArena.join`) |
 | Saves | browser storage, key `najm-v1` | `IUArena.storage`, key `progress.v1` |
 
 ## Play
 
+- **2D or 3D:** choose *2D · from above* or *3D · from behind* on the menu or in Settings, or switch while playing with **V**, the 2D/3D button, or Back on a controller. The choice is saved. It is the same game either way: same tracks, speeds, points, cards and online rooms. In 3D, look around with the mouse (click first, Esc frees it), the right stick, or by dragging the picture on a touch screen. If the device can't show 3D, the game says so and stays in 2D. On slow devices the 3D picture gets less sharp so it stays smooth.
 - **Race** against 7 computer camels on 4 tracks (Desert Oval, Wadi Bends, Fort Hairpin, Dune Twister), with 1 to 3 laps, by day or at sunset.
 - **Explore** a desert and coast world and collect 17 fact cards.
 - **Explore with friends online:** make a room, share its code (6 characters on the website, 12 on IU Arena), and explore together with up to 8 players. Riders get preset names (Falcon, Oryx, Gazelle…), never real names, and talk only with preset friendly phrases. There is no voice chat and no free chat in rooms.
@@ -28,6 +29,8 @@ The game code is shared. Only the packaging, the save storage and the online con
 |---|---|
 | `index.html`, `style.css`, `game.js` | The game (shared by both packages) |
 | `online.js` | Online explore with friends (shared by both packages) |
+| `view3d.js` | The 3D view (shared by both packages). It only draws; the rules stay in `game.js` |
+| `vendor/three.min.js` | three.js r188, only the parts used, MIT licence inside the file. Rebuilt with `tools/build-three.js` |
 | `net-ws.js` | Online connection to the game's own server (website) |
 | `net-iu.js` | Online connection through IU Arena rooms (Arena package) |
 | `server/` | The game server for the website: rooms, positions and phrases (Node.js) |
@@ -73,6 +76,7 @@ npm test
 | `tests/arena-check.js` | IU's launch test at 1280×720 and 390×844 in a sandboxed iframe, offline inlined copy, races on both sizes, every track, the `data-iu-playing` signal, saving and loading, the under-7 block |
 | `tests/iu-check.js` | Arena package: IU rooms (codes, joining, movement, phrases, repeated messages, full rooms, separate rooms, reconnecting, leaving), the multiplayer test hooks, two accounts, another device, older saves, stale windows |
 | `tests/parity-check.js` | The website version and the Arena package side by side in every scene at both sizes, with IU's `checkParity`, a 2D canvas check, and paired screenshots in `tests/out/parity/` |
+| `tests/view3d-check.js` | The 3D view on the Arena package: camera, steering, mouse, touch, switching, solid walls, a full race, a sandboxed frame, two friends in a room, and a browser without WebGL |
 | `tests/online-check.js` | The website's server and its rooms with several browser windows, including a dropped connection |
 
 The IUArena object in the tests is a **local simulation** (`tests/iu-sim.js`); no real IU test environment was available.

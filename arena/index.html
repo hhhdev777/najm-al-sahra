@@ -4,11 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>Najm Al Sahra</title>
-<meta name="claude:search" content="Najm Al Sahra (Star of the Desert) is a playable prototype of a top-down camel racing game. Players pick English or Arabic, enter their age, race eight camels against the computer on four desert tracks, from an easy oval to twisting hairpins, earn points for upgrades, and ride through a desert and coast world to collect 17 fact cards about Omani and Gulf culture. Bright sand-and-red cartoon look, keyboard, controller and touch controls. Friends can also explore together online with a room code, talking with friendly preset phrases.">
+<meta name="claude:search" content="Najm Al Sahra (Star of the Desert) is a playable prototype of a camel racing game, seen from above in 2D or from behind the camel in 3D. Players pick English or Arabic, enter their age, race eight camels against the computer on four desert tracks, from an easy oval to twisting hairpins, earn points for upgrades, and ride through a desert and coast world to collect 17 fact cards about Omani and Gulf culture. Bright sand-and-red cartoon look, keyboard, controller and touch controls. Friends can also explore together online with a room code, talking with friendly preset phrases.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div id="app">
+<canvas id="cv3" hidden></canvas>
 <canvas id="cv"></canvas>
 <div id="shade"></div>
 
@@ -17,6 +18,7 @@
   <canvas id="mm" width="320" height="200"></canvas>
   <div id="meter"><span data-t="yalla"></span><b id="spd"></b><div class="bar"><i id="mFill"></i></div></div>
   <button id="bPause" aria-label="Pause">II</button>
+  <button id="bView">3D</button>
 </div>
 <div id="cd"></div>
 <div id="prompt" hidden><button class="btn alt" id="bPrompt"></button></div>
@@ -61,6 +63,7 @@
     <svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><g fill="#ffd25a" stroke="#3a1410" stroke-width="4" stroke-linejoin="round"><rect x="22" y="22" width="56" height="56"/><rect x="22" y="22" width="56" height="56" transform="rotate(45 50 50)"/></g><circle cx="50" cy="50" r="13" fill="#d4202c" stroke="#3a1410" stroke-width="4"/></svg>
     <h1 class="ttl"><span class="ar">نجم الصحراء</span><span class="en">Najm Al Sahra</span><span class="sub" data-t="subtitle"></span></h1>
     <div class="chips"><span class="chip" id="cPts"></span><span class="chip" id="cCards"></span></div>
+    <div class="viewpick" role="group"><div class="seg"><button class="btn" data-view="2d" data-t="v2"></button><button class="btn" data-view="3d" data-t="v3"></button></div></div>
     <div class="grid2">
       <button class="btn wide" id="bRace"><span data-t="race"></span><small data-t="raceSub"></small></button>
       <button class="btn alt" id="bExplore"><span data-t="explore"></span><small data-t="exploreSub"></small></button>
@@ -98,6 +101,8 @@
     <div class="hdr"><h2 data-t="settings"></h2><button class="btn ghost" data-back data-t="back"></button></div>
     <div class="set-sec"><h3 data-t="language"></h3>
       <div class="seg"><button class="btn" data-setlang="en">English</button><button class="btn" data-setlang="ar">العربية</button></div></div>
+    <div class="set-sec"><h3 data-t="view"></h3>
+      <div class="seg"><button class="btn" data-view="2d" data-t="v2"></button><button class="btn" data-view="3d" data-t="v3"></button></div></div>
     <div class="set-sec"><h3 data-t="difficulty"></h3>
       <div class="seg"><button class="btn" data-diff="easy" data-t="easy"></button><button class="btn" data-diff="normal" data-t="normal"></button><button class="btn" data-diff="pro" data-t="pro"></button></div></div>
     <div class="set-sec"><h3 data-t="chat"></h3><p id="chatInfo"></p></div>

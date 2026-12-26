@@ -4,7 +4,7 @@
   "description": "Najm Al Sahra camel racing game. The game itself needs no build; this only builds and checks the IU Arena package.",
   "scripts": {
     "build": "node tools/build-arena.js",
-    "test": "node tests/arena-check.js && node tests/iu-check.js && node tests/parity-check.js && node tests/online-check.js",
+    "test": "node tools/release.js --test-only",
     "release": "node tools/release.js"
   }
 }

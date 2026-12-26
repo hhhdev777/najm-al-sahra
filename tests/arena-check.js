@@ -28,7 +28,7 @@ function fileChecks() {
   const exts = deps.map(d => path.extname(d).toLowerCase())
   ok('asset formats allowed', exts.every(e => ['.css', '.js', '.woff2', '.woff', '.png', '.jpg', '.jpeg', '.webp', '.gif', '.avif', '.mp3', '.wav', '.ogg'].includes(e)), exts.join(' '))
   const all = [html, css, js].join('\n')
-  ok('no remote URLs in page, CSS or JS', !/https?:\/\//i.test(all))
+  ok('no remote URLs in page, CSS or JS', !/https?:\/\//i.test(all.replace('http://www.w3.org/1999/xhtml', '')))   // that one is a standard name inside three.js, never requested
   ok('Arena build has the same online play, through IU rooms only', js.includes('globalThis.NajmNet') && js.includes('iu.join(') && js.includes('Play with friends') && !/RTCPeerConnection|getUserMedia/.test(js))
   ok('no fetch/WebSocket/Worker/eval/Function/import', !/\bfetch\(|WebSocket|new Worker|\beval\(|new Function|^\s*import\s|\bimport\(/m.test(js))
   ok('no async/module script tags, iframes or forms in page', !/<script[^>]*(async|type="module")|<iframe|<form/i.test(html))

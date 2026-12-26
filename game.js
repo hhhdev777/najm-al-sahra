@@ -18,8 +18,8 @@ posFmt:'{p} / {n}',lapFmt:'Lap {a} of {b}',you:'You',
 up_speed:'Top speed',ud_speed:'Runs faster',up_start:'Quick start',ud_start:'Speeds up faster',up_stamina:'Stamina',ud_stamina:'Bigger Yalla! meter',up_recovery:'Recovery',ud_recovery:'Meter refills faster',
 up_turning:'Turning',ud_turning:'Takes corners more sharply',up_sand:'Sand grip',ud_sand:'Less slowdown in deep sand',up_draft:'Draft bonus',ud_draft:'Extra push right behind other camels',up_yalla:'Yalla! boost',ud_yalla:'Stronger, longer boost',
 lvlFmt:'Level {n} of 10',buyFmt:'Upgrade · {c}',maxed:'Maxed',
-language:'Language',difficulty:'Difficulty',easy:'Easy',normal:'Normal',pro:'Pro',chat:'Chat',chatKid:'Age {a}: friendly phrases only. Typed messages from other players are hidden.',chatFree:'Age {a}: free chat is on.',
-controls:'Controls',kb:'Keyboard',kbKeys:'W run · S slow down · A and D steer · Space Yalla! · E talk · Esc pause',pad:'Controller',padKeys:'RT or A run · LT or B slow down · stick steers · X Yalla! · Y talk · Start pause',touchName:'Touch',touchKeys:'Drag the round pad to ride · tap Yalla! to boost',
+view:'View',v2:'2D · from above',v3:'3D · from behind',viewSw2:'2D view',viewSw3:'3D view',no3d:'3D does not work on this device. Playing in 2D.',look3d:'Move the mouse to look around · Esc frees the mouse',language:'Language',difficulty:'Difficulty',easy:'Easy',normal:'Normal',pro:'Pro',chat:'Chat',chatKid:'Age {a}: friendly phrases only. Typed messages from other players are hidden.',chatFree:'Age {a}: free chat is on.',
+controls:'Controls',kb:'Keyboard',kbKeys:'W run · S slow down · A and D steer · Space Yalla! · E talk · V 2D or 3D · Esc pause · in 3D, click and move the mouse to look around',pad:'Controller',padKeys:'RT or A run · LT or B slow down · stick steers · X Yalla! · Y talk · Back 2D or 3D · right stick looks around in 3D · Start pause',touchName:'Touch',touchKeys:'Drag the round pad to ride · tap Yalla! to boost · in 3D, drag the picture to look around',
 reset:'Reset progress',resetQ:'Delete all points, upgrades and cards?',resetYes:'Yes, delete',cancel:'Cancel',
 resWin:'Najm Al Sahra! You won!',resFmt:'You finished {p}!',earnFmt:'+{n} upgrade points',thPlace:'Place',thCamel:'Camel',thPts:'Points',
 sayTitle:'Say something',send:'Send',freePh:'Type a message',again:'Race again',menu:'Menu',paused:'Paused',resume:'Resume',quit:'Quit to menu',
@@ -35,8 +35,8 @@ posFmt:'المركز {p} من {n}',lapFmt:'اللفة {a} من {b}',you:'أنت'
 up_speed:'السرعة القصوى',ud_speed:'يركض أسرع',up_start:'انطلاقة سريعة',ud_start:'يتسارع بسرعة أكبر',up_stamina:'التحمّل',ud_stamina:'عدّاد «يلا!» أكبر',up_recovery:'استعادة الطاقة',ud_recovery:'يمتلئ العدّاد أسرع',
 up_turning:'الانعطاف',ud_turning:'ينعطف في المنحنيات بسهولة',up_sand:'الثبات على الرمل',ud_sand:'يتباطأ أقل في الرمل العميق',up_draft:'الركض خلف المنافس',ud_draft:'دفعة إضافية خلف الهجن الأخرى',up_yalla:'دفعة «يلا!»',ud_yalla:'دفعة أقوى وأطول',
 lvlFmt:'المستوى {n} من ١٠',buyFmt:'طوّر – {c}',maxed:'مكتمل',
-language:'اللغة',difficulty:'الصعوبة',easy:'سهل',normal:'عادي',pro:'محترف',chat:'الدردشة',chatKid:'العمر {a}: عبارات ودّية فقط. رسائل اللاعبين المكتوبة مخفية.',chatFree:'العمر {a}: الدردشة الحرة مفعّلة.',
-controls:'التحكم',kb:'لوحة المفاتيح',kbKeys:'W للركض – S للإبطاء – A و D للتوجيه – المسافة لـ«يلا!» – E للتفاعل – Esc للإيقاف',pad:'وحدة التحكم',padKeys:'RT أو A للركض – LT أو B للإبطاء – العصا للتوجيه – X لـ«يلا!» – Y للتفاعل – Start للإيقاف',touchName:'اللمس',touchKeys:'اسحب الدائرة للتحرك – اضغط «يلا!» للدفعة',
+view:'طريقة العرض',v2:'2D – من الأعلى',v3:'3D – من الخلف',viewSw2:'عرض 2D',viewSw3:'عرض 3D',no3d:'العرض ثلاثي الأبعاد لا يعمل على هذا الجهاز. نلعب بعرض 2D.',look3d:'حرّك الفأرة لتنظر حولك – Esc لتحرير الفأرة',language:'اللغة',difficulty:'الصعوبة',easy:'سهل',normal:'عادي',pro:'محترف',chat:'الدردشة',chatKid:'العمر {a}: عبارات ودّية فقط. رسائل اللاعبين المكتوبة مخفية.',chatFree:'العمر {a}: الدردشة الحرة مفعّلة.',
+controls:'التحكم',kb:'لوحة المفاتيح',kbKeys:'W للركض – S للإبطاء – A و D للتوجيه – المسافة لـ«يلا!» – E للتفاعل – V للتبديل بين 2D و3D – Esc للإيقاف – في 3D انقر وحرّك الفأرة لتنظر حولك',pad:'وحدة التحكم',padKeys:'RT أو A للركض – LT أو B للإبطاء – العصا للتوجيه – X لـ«يلا!» – Y للتفاعل – Back للتبديل بين 2D و3D – العصا اليمنى للنظر حولك في 3D – Start للإيقاف',touchName:'اللمس',touchKeys:'اسحب الدائرة للتحرك – اضغط «يلا!» للدفعة – في 3D اسحب الصورة لتنظر حولك',
 reset:'مسح التقدّم',resetQ:'هل تريد حذف كل النقاط والتطويرات والبطاقات؟',resetYes:'نعم، احذف',cancel:'إلغاء',
 resWin:'نجم الصحراء! لقد فزت!',resFmt:'أنهيت في المركز {p}!',earnFmt:'+{n} نقطة تطوير',thPlace:'المركز',thCamel:'الجمل',thPts:'النقاط',
 sayTitle:'قل شيئًا',send:'إرسال',freePh:'اكتب رسالة',again:'سباق جديد',menu:'القائمة',paused:'إيقاف مؤقت',resume:'متابعة',quit:'العودة للقائمة',
@@ -93,7 +93,7 @@ const DIFF={easy:.86,normal:.97,pro:1.05};
 const upCost=lv=>40+30*lv;
 
 /* ---------- save ---------- */
-const DEF={lang:null,dob:null,ageSet:null,points:0,up:{},cards:[],diff:'normal',laps:2,sunset:false,track:'oval',rev:0};
+const DEF={lang:null,dob:null,ageSet:null,points:0,up:{},cards:[],diff:'normal',laps:2,sunset:false,track:'oval',view:'2d',rev:0};
 let S;
 /* Progress: IU Arena storage when the game runs on Arena (key progress.v1),
    otherwise the original browser save (localStorage key najm-v1), then memory. */
@@ -113,7 +113,7 @@ function sanitize(o){const c=fresh();if(!o||typeof o!=='object'||Array.isArray(o
   if(Array.isArray(o.cards))c.cards=[...new Set(o.cards.filter(id=>typeof id==='string'&&PLACES.some(p=>p.id===id)))];
   if(['easy','normal','pro'].includes(o.diff))c.diff=o.diff;
   if(isInt(o.laps,1,3))c.laps=o.laps;
-  c.sunset=o.sunset===true;if(TRACK_IDS.includes(o.track))c.track=o.track;if(isInt(o.rev,0,1e9))c.rev=o.rev;return c}
+  c.sunset=o.sunset===true;if(TRACK_IDS.includes(o.track))c.track=o.track;if(o.view==='3d')c.view='3d';if(isInt(o.rev,0,1e9))c.rev=o.rev;return c}
 async function load(d){let o=null;
   if(d&&d.save)o=d.save;
   else{try{const r=await rawRead(KEY);o=typeof r==='string'?JSON.parse(r):null}catch(e){o=null}}
@@ -123,7 +123,7 @@ async function load(d){let o=null;
 let base=null;const copyState=o=>JSON.parse(JSON.stringify(o));
 function readStored(){try{const r=rawRead(KEY);if(typeof r!=='string')return null;return sanitize(JSON.parse(r))}catch(e){return null}}
 function merged(st){const m=copyState(st),b=base||fresh();
-  for(const k of['lang','ageSet','dob','diff','laps','sunset','track'])if(JSON.stringify(S[k])!==JSON.stringify(b[k]))m[k]=copyState(S[k]);
+  for(const k of['lang','ageSet','dob','diff','laps','sunset','track','view'])if(JSON.stringify(S[k])!==JSON.stringify(b[k]))m[k]=copyState(S[k]);
   const added=S.cards.filter(c=>!b.cards.includes(c)),removed=b.cards.filter(c=>!S.cards.includes(c));
   const twice=added.filter(c=>st.cards.includes(c)).length; // a card collected in both windows pays only once
   m.cards=[...new Set([...st.cards,...added])].filter(c=>!removed.includes(c));
@@ -210,9 +210,14 @@ const EPALMS=[];for(let i=0;i<12;i++){const a=i/12*TAU;EPALMS.push([1300+Math.co
 for(let r=0;r<3;r++)for(let c=0;c<4;c++)EPALMS.push([900+c*80,960+r*90,.75]);
 EPALMS.push([2500,1900,1],[2900,1900,.9],[400,1500,.9],[1100,1400,.8],[2000,1100,.85],[1900,2100,1]);
 const DUNES=[];for(let i=0;i<9;i++)DUNES.push([250+rnd()*800,1820+rnd()*500,70+rnd()*80,rnd()*.6-.3]);
-const OBST=[{x:1300,y:1060,r:125},{x:2200,y:700,r:175},{x:1700,y:1640,r:95},{x:900,y:1650,r:30},{x:1420,y:2560,r:70},{x:1620,y:2640,r:60},{x:1905,y:1165,r:32}];
+const OBST=[{x:1300,y:1060,r:125},{x:1700,y:1640,r:95},{x:900,y:1650,r:30},{x:1420,y:2560,r:70},{x:1620,y:2640,r:60},{x:1905,y:1165,r:32},
+  // solid buildings (the same in 2D and 3D): fort towers, walls, stalls, workshop, farm fence, gate posts
+  {x:2050,y:550,r:50},{x:2350,y:550,r:50},{x:2050,y:850,r:50},{x:2350,y:850,r:50},{x:2620,y:1990,r:12},{x:2780,y:1990,r:12}];
+const WALLS=[[2050,550,300,300],[2145,1305,340,275],[1760,1150,180,110],[3080,1440,140,96],[476,586,348,8],[476,586,8,268],[816,586,8,268]];
 const RED=[];for(let i=0;i<14;i++)RED.push([1000+rnd()*1300,2480+rnd()*480,70+rnd()*90,rnd()*.6-.3]);
 const FRANK=[[230,1180,1],[380,1150,.8],[300,1320,.9],[450,1290,1.1],[180,1350,.85],[420,1420,.9]];
+// tree trunks are solid too, but only push the camel aside
+for(const[x,y]of EPALMS)OBST.push({x,y,r:9,soft:true});for(const[x,y]of FRANK)OBST.push({x,y,r:12,soft:true});
 const BABY=[0,1,2,3,4].map(i=>({y:2330+i*35,o:i*.21}));
 
 /* ---------- camels ---------- */
@@ -223,6 +228,13 @@ const cname=c=>c.isP?t('you'):NAMES[L_()][c.nameI];
 let mode='attract',camels=[],player=null,race={},cars=[],farm=[],cam={x:0,y:0},paused=false,cur='';
 /* Hooks for the optional online module of the website version. Unused when it is not loaded. */
 const net={others:[],onFrame:null,onMenu:null,onLang:null};
+/* The optional 3D view (view3d.js) registers itself here. It only draws: rules, input and saves stay in this file. */
+const gfx={v3:null,register(v3){gfx.v3=v3;bootP.then(()=>{if(S.view==='3d')failed3d=!v3.start();applyView()})}};let failed3d=false;
+const in3d=()=>S.view==='3d'&&!!gfx.v3&&!failed3d;
+function setView(v){S.view=v;failed3d=false;if(v==='3d'&&!(gfx.v3&&gfx.v3.start())){failed3d=true;S.view='2d';toast(t('no3d'))}save();applyView()}
+function toggleView(){setView(S.view==='3d'?'2d':'3d')}
+function applyView(){const on=in3d();$('cv3').hidden=!on;if(!on&&gfx.v3)gfx.v3.stop();document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.view==='3d')===on));
+  const b=$('bView');b.textContent=on?'2D':'3D';b.setAttribute('aria-label',t(on?'viewSw2':'viewSw3'))}
 const COST=40;
 
 function setupRace(attract){
@@ -253,6 +265,7 @@ addEventListener('keydown',e=>{
   if(playing&&['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();
   if(e.code==='Space')edge.boost=1;
   if(e.code==='KeyE'||e.code==='Enter'&&playing)edge.act=1;
+  if(e.code==='KeyV'&&playing)toggleView();
   if(e.code==='Escape'||e.code==='KeyP'){if(playing)pauseGame();else if(cur==='pause')resumeGame();else backBtn()}
 });
 addEventListener('keyup',e=>keys.delete(e.code));
@@ -271,23 +284,24 @@ const isTouch=matchMedia('(pointer:coarse)').matches||'ontouchstart' in window;
 if(isTouch)document.body.classList.add('has-touch');
 addEventListener('gamepadconnected',e=>{gpIdx=e.gamepad.index;toast(t('padOn'))});
 addEventListener('gamepaddisconnected',()=>{gpIdx=null});
-let gp={thr:0,brk:false,steer:0};
+let gp={thr:0,brk:false,steer:0,rx:0,ry:0};
 function pollPad(){
-  gp={thr:0,brk:false,steer:0};let pads=[];try{pads=navigator.getGamepads?navigator.getGamepads()||[]:[]}catch(e){pads=[]}let p=null;
+  gp={thr:0,brk:false,steer:0,rx:0,ry:0};let pads=[];try{pads=navigator.getGamepads?navigator.getGamepads()||[]:[]}catch(e){pads=[]}let p=null;
   for(const x of pads)if(x){p=x;break}
   if(!p)return;
   const b=i=>p.buttons[i]?p.buttons[i].value>.3||p.buttons[i].pressed:false;
   const ax=Math.abs(p.axes[0])>.2?p.axes[0]:0,ay=Math.abs(p.axes[1])>.5?p.axes[1]:0;
   gp.thr=Math.max(p.buttons[7]?p.buttons[7].value:0,b(0)?1:0);gp.brk=b(6)||b(1);gp.steer=ax+(b(15)?1:0)-(b(14)?1:0);
+  const dz=v=>Math.abs(v||0)>.18?v:0;gp.rx=dz(p.axes[2]);gp.ry=dz(p.axes[3]);
   const press=i=>{const now=b(i),was=gpPrev[i];gpPrev[i]=now;return now&&!was};
   const up=press(12)||(ay<0&&!gpPrev.ay),down=press(13)||(ay>0&&!gpPrev.ay);gpPrev.ay=ay!==0;
-  const A=press(0),B=press(1),X=press(2),Y=press(3),St=press(9);
+  const A=press(0),B=press(1),X=press(2),Y=press(3),St=press(9),Bk=press(8);
   if(cur){ // menu navigation
     const btns=[...document.querySelectorAll('.screen.on button:not(:disabled)')];
     if(up||down){let i=btns.indexOf(document.activeElement);i=i<0?0:(i+(down?1:-1)+btns.length)%btns.length;btns[i]&&btns[i].focus()}
     if(A&&document.activeElement&&btns.includes(document.activeElement))document.activeElement.click();
     if(B)backBtn();if(St&&cur==='pause')resumeGame();
-  }else{if(X)edge.boost=1;if(Y)edge.act=1;if(St)pauseGame()}
+  }else{if(X)edge.boost=1;if(Y)edge.act=1;if(St)pauseGame();if(Bk)toggleView()}
 }
 function readInput(){
   let thr=0,brk=false,steer=0,target=null;
@@ -296,7 +310,7 @@ function readInput(){
   if(keys.has('KeyA')||keys.has('ArrowLeft'))steer-=1;
   if(keys.has('KeyD')||keys.has('ArrowRight'))steer+=1;
   thr=Math.max(thr,gp.thr);brk=brk||gp.brk;steer=clamp(steer+gp.steer,-1,1);
-  if(joy.m>.15){target=Math.atan2(joy.y,joy.x);thr=Math.max(thr,Math.min(1,joy.m*1.35))}
+  if(joy.m>.15){target=in3d()?gfx.v3.yaw+Math.atan2(joy.x,-joy.y):Math.atan2(joy.y,joy.x);thr=Math.max(thr,Math.min(1,joy.m*1.35))}
   const r={thr,brk,steer,target,boost:!!edge.boost,act:!!edge.act};edge.boost=edge.act=0;return r}
 
 /* ---------- audio ---------- */
@@ -388,7 +402,10 @@ let nearPlace=null;
 function updExplore(dt,inp){
   step(player,inp,dt,false);
   player.x=clamp(player.x,60,SEA-70);player.y=clamp(player.y,330,EH-60);
-  for(const o of OBST){const dx=player.x-o.x,dy=player.y-o.y,d=Math.hypot(dx,dy);if(d<o.r+18){const k=(o.r+18)/(d||1);player.x=o.x+dx*k;player.y=o.y+dy*k;player.v*=.9}}
+  for(const o of OBST){const dx=player.x-o.x,dy=player.y-o.y,d=Math.hypot(dx,dy);if(d<o.r+18){const k=(o.r+18)/(d||1);player.x=o.x+dx*k;player.y=o.y+dy*k;if(!o.soft)player.v*=.9}}
+  for(const[wx,wy,ww,wh]of WALLS){const qx=clamp(player.x,wx,wx+ww),qy=clamp(player.y,wy,wy+wh),dx=player.x-qx,dy=player.y-qy,d=Math.hypot(dx,dy);if(d>=18)continue;player.v*=.9;
+    if(d>0){player.x=qx+dx*18/d;player.y=qy+dy*18/d}
+    else{const l=player.x-wx,r=wx+ww-player.x,u=player.y-wy,b=wy+wh-player.y,m=Math.min(l,r,u,b);if(m===l)player.x=wx-18;else if(m===r)player.x=wx+ww+18;else if(m===u)player.y=wy-18;else player.y=wy+wh+18}}
   for(const f of farm){f.ph+=dt*.4}
   let best=null,bd=1e9;for(const p of PLACES){const d=Math.hypot(player.x-p.x,player.y-p.y);if(d<p.r&&d<bd){bd=d;best=p}}
   if(best!==nearPlace){nearPlace=best;const pr=$('prompt');pr.hidden=!best;if(best)$('bPrompt').textContent=t('promptFmt',{p:PT[L_()][best.id][0]})}
@@ -566,6 +583,7 @@ function pill(x,y,txt,bg,fg,size=14){g.font=`700 ${size}px 'Baloo Bhaijaan 2',sy
 function render(){
   if(cv.width!==Math.round(cv.clientWidth*dpr))resize();
   g.setTransform(dpr,0,0,dpr,0,0);
+  if(in3d()){g.clearRect(0,0,VW,VH);if(gfx.v3.draw(frameDt)){drawMini();return}failed3d=true;applyView();toast(t('no3d'))}
   const base=clamp(Math.min(VW,VH)/720,.55,1.35);const z=base*(mode==='attract'?.8:mode==='explore'?.95:1)*(mode==='race'&&player?1-.14*clamp(player.v/420,0,1):1);
   const vb={x0:cam.x-VW/2/z,x1:cam.x+VW/2/z,y0:cam.y-VH/2/z,y1:cam.y+VH/2/z};
   g.save();g.translate(VW/2,VH/2);g.scale(z,z);g.translate(-cam.x,-cam.y);
@@ -601,9 +619,9 @@ function updHud(){
 function standings(){return[...camels].sort((a,b)=>(a.fin!=null&&b.fin!=null)?a.fin-b.fin:(a.fin!=null?-1:b.fin!=null?1:b.prog-a.prog))}
 
 /* ---------- loop ---------- */
-let last=performance.now();
+let last=performance.now(),frameDt=0;
 function loop(now){
-  const dt=Math.min(.05,(now-last)/1000);last=now;pollPad();
+  const dt=Math.min(.05,(now-last)/1000);last=now;frameDt=dt;pollPad();
   const inp=readInput();
   if(!paused){
     if(mode==='race'||mode==='attract')updRace(dt,inp);else if(mode==='explore')updExplore(dt,inp);
@@ -632,7 +650,7 @@ function show(name){cur=name||'';screens.forEach(s=>$('s-'+s).classList.toggle('
   const sc=name&&START[name]&&$('s-'+name).querySelector(START[name]);if(sc)sc.setAttribute('data-iu-start','');
   if(name){const b=document.querySelector('.screen.on button:not(:disabled)');const ua=navigator.userActivation;if(b&&!isTouch&&(!ua||ua.isActive))setTimeout(()=>b.focus({preventScroll:true}),30)}}
 function applyLang(){const l=L_();document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr';
-  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));$('freeIn').placeholder=t('freePh');buildAge();
+  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));$('freeIn').placeholder=t('freePh');buildAge();applyView();
   if(cur==='menu')renderMenu();if(cur==='shop')renderShop();if(cur==='set')renderSet();
   if(nearPlace)$('bPrompt').textContent=t('promptFmt',{p:PT[l][nearPlace.id][0]});if(net.onLang)net.onLang()}
 function buildAge(){const v=$('dA').value;$('dA').innerHTML='<option value="">\u2014</option>'+Array.from({length:99},(_,i)=>`<option value="${i+1}"${v===String(i+1)?' selected':''}>${num(i+1)}</option>`).join('')}
@@ -674,6 +692,7 @@ function closeCard(){paused=false;show('')}
 document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{S.lang=b.dataset.lang;save();applyLang();show('age')});
 document.querySelectorAll('[data-setlang]').forEach(b=>b.onclick=()=>{S.lang=b.dataset.setlang;save();applyLang()});
 document.querySelectorAll('[data-diff]').forEach(b=>b.onclick=()=>{S.diff=b.dataset.diff;save();renderSet()});
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>setView(b.dataset.view));$('bView').onclick=()=>{toggleView();$('bView').blur()};
 document.querySelectorAll('[data-back]').forEach(b=>b.onclick=backBtn);
 $('bAge').onclick=()=>{const a=+$('dA').value;const e=$('ageErr');
   if(!a){e.textContent=t('ageErrFull');return}
@@ -700,12 +719,15 @@ function route(){applyLang();if(!S.lang)return show('lang');if(!S.dob&&!S.ageSet
 
 let bootDone;const bootP=new Promise(r=>bootDone=r);
 async function boot(d){await load(d);window.claude?.hot?.snapshot?.(()=>({save:S}));resize();setupRace(true);const l=camels[0];cam.x=l.x;cam.y=l.y;route();bootDone();requestAnimationFrame(t=>{last=t;loop(t)})}
-globalThis.NajmGame={net,t,L_,num,age,toast,show,screens,startExplore,toMenu,makeCamel,COLORS,beep,isTouch,bootP,get player(){return player},get mode(){return mode},get cur(){return cur}};
+globalThis.NajmGame={net,t,L_,num,age,toast,show,screens,startExplore,toMenu,makeCamel,COLORS,beep,isTouch,bootP,get player(){return player},get mode(){return mode},get cur(){return cur},
+  // for view3d.js: read-only access to what the game draws
+  gfx,cname,ptAt,calm,pill,g,PLACES,PT,W,EW,EH,SEA,WADI,FALAJ,EPALMS,DUNES,RED,FRANK,BABY,TPALMS,CROWD,OBST,WALLS,buildTrack,
+  get S(){return S},get T(){return T},get S0(){return S0},get SAND(){return SAND},get DATES(){return DATES},get camels(){return camels},get farm(){return farm},get cars(){return cars},get parts(){return parts},get race(){return race},get gp(){return gp},get size(){return[VW,VH,dpr]}};
 /* Test hooks used by IU Arena's automatic checks. They only observe the real game. */
 globalThis.IUArenaTest={
-  async state(){await bootP;let s='screen:'+(cur||'play')+';mode:'+mode;if(mode==='race')s+=';race:'+race.state+';track:'+T.id;if(cur==='age'&&$('ageErr').textContent)s+=';ageError';return s},
+  async state(){await bootP;let s='screen:'+(cur||'play')+';mode:'+mode;if(in3d())s+=';view:3d';if(mode==='race')s+=';race:'+race.state+';track:'+T.id;if(cur==='age'&&$('ageErr').textContent)s+=';ageError';return s},
   async save(){await bootP;return await save()},
-  async progress(){await bootP;return JSON.stringify({lang:S.lang,age:S.ageSet?S.ageSet.a:null,points:S.points,up:UPS.map(k=>S.up[k]).join('.'),cards:S.cards.slice().sort().join('.'),diff:S.diff,laps:S.laps,sunset:S.sunset,track:S.track})}
+  async progress(){await bootP;return JSON.stringify({lang:S.lang,age:S.ageSet?S.ageSet.a:null,points:S.points,up:UPS.map(k=>S.up[k]).join('.'),cards:S.cards.slice().sort().join('.'),diff:S.diff,laps:S.laps,sunset:S.sunset,track:S.track,view:S.view})}
 };
 const H=window.claude?.hot;H&&H.ready?H.ready(boot):boot(window.claude?.hot?.data??{});
 }
