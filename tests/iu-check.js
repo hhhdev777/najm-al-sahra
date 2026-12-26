@@ -1,0 +1,140 @@
+// IU Arena build: online rooms and saves, using a LOCAL SIMULATION of IUArena (tests/iu-sim.js).
+// Run from the project folder:  node tests/iu-check.js   (needs Playwright with Chromium). Not part of the game.
+'use strict'
+const path = require('path')
+const { chromium } = require('playwright')
+const { IUSim } = require('./iu-sim')
+require('../tools/build-arena.js')
+const ARENA = 'file://' + path.join(__dirname, '..', 'arena', 'index.html')
+const results = []
+const ok = (name, pass, info = '') => { results.push({ name, pass, info }); console.log((pass ? 'PASS ' : 'FAIL ') + name + (info !== '' ? '  (' + info + ')' : '')) }
+const sleep = ms => new Promise(r => setTimeout(r, ms))
+const until = async (fn, ms = 6000) => { const end = Date.now() + ms; for (;;) { try { const v = await fn(); if (v) return v } catch {} if (Date.now() > end) return false; await sleep(100) } }
+
+async function open(browser, sim, account, opts = {}) {
+  const ctx = await browser.newContext({ viewport: opts.touch ? { width: 390, height: 844 } : { width: 1280, height: 720 }, hasTouch: !!opts.touch, isMobile: !!opts.touch })
+  const page = await ctx.newPage(), errors = []
+  page.on('pageerror', e => errors.push(e.message)); page.on('console', m => { if (m.type() === 'error') errors.push(m.text()) })
+  await ctx.route(/^https?:/, r => { errors.push('external request ' + r.request().url()); return r.abort() })
+  await sim.attach(page, account, opts.initial || {})
+  await page.goto(ARENA)
+  return { ctx, page, errors }
+}
+async function toMenu(p, age = 12) { await p.page.click('[data-lang=en]'); await p.page.selectOption('#dA', String(age)); await p.page.click('#bAge'); await p.page.waitForSelector('#s-menu.on') }
+const others = p => p.page.evaluate(() => NajmGame.net.others.map(c => ({ x: c.x, y: c.y, name: c.name, bub: c.bub && c.bub.txt })))
+const prog = p => p.page.evaluate(() => IUArenaTest.progress()).then(JSON.parse)
+async function createRoom(p) { await p.page.click('#bOnline'); await p.page.click('#oCreate'); await p.page.waitForSelector('#room:not([hidden])'); return p.page.textContent('#roomCodeBig') }
+async function joinRoom(p, code) { await p.page.click('#bOnline'); await p.page.fill('#oCode', code); await p.page.click('#oJoin') }
+async function collectFalaj(p) {   // ride north from the start to the falaj and collect its card
+  await p.page.click('#bExplore'); await p.page.keyboard.down('KeyW')
+  await until(async () => (await p.page.isVisible('#prompt')) && /Falaj/.test(await p.page.textContent('#bPrompt')), 7000)
+  await p.page.keyboard.up('KeyW'); await p.page.click('#bPrompt'); await p.page.click('#bCollect'); await p.page.click('#bCardClose')
+}
+
+async function rooms(browser) {
+  const sim = new IUSim(), all = []
+  const A = await open(browser, sim, 'a'), B = await open(browser, sim, 'b'); all.push(A, B)
+  try {
+    await toMenu(A); await toMenu(B)
+    const code = await createRoom(A)
+    ok('Arena: making a room uses an IU room code (12 hex digits)', /^[0-9a-f]{4} [0-9a-f]{4} [0-9a-f]{4}$/.test(code), code)
+    ok('Arena: in a room the game is in explore mode and counts as playing', await A.page.evaluate(() => NajmGame.mode + '/' + document.documentElement.dataset.iuPlaying) === 'explore/true')
+    await joinRoom(B, code.toUpperCase()); await B.page.waitForSelector('#room:not([hidden])')
+    ok('Arena: a friend joins by typing the code', !!await until(async () => (await others(A)).length === 1 && (await others(B)).length === 1))
+    ok('Arena: preset names and slots match the website (Falcon, Oryx)', (await others(B))[0]?.name === 'Falcon' && (await others(A))[0]?.name === 'Oryx')
+    const before = (await others(B))[0]
+    await A.page.keyboard.down('KeyW'); await sleep(1200); await A.page.keyboard.up('KeyW'); await sleep(500)
+    const after = (await others(B))[0], moved = Math.hypot(after.x - before.x, after.y - before.y)
+    ok('Arena: camel movement reaches the friend', moved > 60, Math.round(moved) + ' px')
+    await B.page.click('#roomChip'); await B.page.click('#oPhr button >> nth=1')
+    ok('Arena: a preset phrase shows over the camel for the friend', !!await until(async () => (await others(A)).some(o => o.bub === 'Follow me!')))
+    const heard1 = await A.page.evaluate(() => IUArenaTest.received())
+    await sim.repeatLastPhrase(B.page, A.page); await sleep(300)
+    ok('Arena: a repeated message is ignored', heard1 === 1 && await A.page.evaluate(() => IUArenaTest.received()) === 1, `${heard1} then ${await A.page.evaluate(() => IUArenaTest.received())}`)
+    // a different room stays separate
+    const C = await open(browser, sim, 'c'); all.push(C); await toMenu(C)
+    const code2 = await createRoom(C); await sleep(800)
+    ok('Arena: rooms with different codes are separate', code2 !== code && (await others(C)).length === 0 && (await others(A)).length === 1)
+    // full room
+    sim.addPhantoms(A.page, 6)
+    const D = await open(browser, sim, 'd'); all.push(D); await toMenu(D)
+    await joinRoom(D, code)
+    ok('Arena: a 9th player is told the room is full', !!await until(async () => /full/.test(await D.page.textContent('#oErr'))))
+    ok('Arena: players who never said hello are not shown', (await others(A)).length === 1)
+    // connection drop and IU reconnecting
+    await sim.goOffline(A.page, 800)
+    ok('Arena: after a dropped connection the player is back in the same room', !!await until(async () => (await others(A)).length === 1 && (await A.page.textContent('#roomCodeBig')) === code && await A.page.evaluate(() => NajmGame.mode) === 'explore', 8000))
+    ok('Arena: the friend sees the player come back with the same name', !!await until(async () => (await others(B)).length === 1 && (await others(B))[0].name === 'Falcon'))
+    // leaving
+    await B.page.click('#leaveBtn')
+    ok('Arena: Leave room goes back to the menu', await B.page.isVisible('#s-menu.on') && await B.page.evaluate(() => document.documentElement.dataset.iuPlaying) === 'false')
+    ok('Arena: the others see the player leave', !!await until(async () => (await others(A)).length === 0))
+    for (const [n, p] of [['A', A], ['B', B], ['C', C], ['D', D]]) ok(`Arena rooms, window ${n}: no errors`, p.errors.length === 0, p.errors.join(' | '))
+  } finally { for (const p of all) await p.ctx.close() }
+}
+
+async function hooks(browser) {
+  const sim = new IUSim()
+  const E = await open(browser, sim, 'e'), F = await open(browser, sim, 'f', { touch: true })
+  try {
+    ok('test hook join() never skips the age check', await E.page.evaluate(() => IUArenaTest.join()) === 'age screen first')
+    await toMenu(E); await toMenu(F)
+    const s0 = await E.page.evaluate(() => IUArenaTest.state())
+    ok('test hooks: join() connects both windows', await E.page.evaluate(() => IUArenaTest.join()) === 'joined' && await F.page.evaluate(() => IUArenaTest.join()) === 'joined')
+    ok('test hooks: state() changes after joining', await E.page.evaluate(() => IUArenaTest.state()) !== s0)
+    ok('test hooks: join() twice stays in one room', await E.page.evaluate(() => IUArenaTest.join()) === 'joined' && sim.rooms.size === 1)
+    await until(async () => (await others(F)).length === 1)
+    ok('test hooks: send() sends a phrase', await E.page.evaluate(() => IUArenaTest.send()) === 'sent')
+    ok('test hooks: received() counts it on the other window', !!await until(async () => await F.page.evaluate(() => IUArenaTest.received()) === 1))
+    ok('test hooks: no errors', E.errors.length === 0 && F.errors.length === 0, [...E.errors, ...F.errors].join(' | '))
+  } finally { await E.ctx.close(); await F.ctx.close() }
+}
+
+async function saves(browser) {
+  const sim = new IUSim()
+  // two accounts
+  const P1 = await open(browser, sim, 's1'); await toMenu(P1)
+  await P1.page.click('#bSet'); await P1.page.click('[data-diff=pro]'); await P1.page.evaluate(() => IUArenaTest.save())
+  const P2 = await open(browser, sim, 's2')
+  const p2 = await prog(P2)
+  ok('saves: a second account sees only its own progress', p2.diff === 'normal' && p2.lang === null && (await prog(P1)).diff === 'pro')
+  await P2.ctx.close()
+  // the same account on another device, and after an update
+  const P1b = await open(browser, sim, 's1')
+  ok('saves: the same player resumes on another device', (await prog(P1b)).diff === 'pro' && await P1b.page.evaluate(() => IUArenaTest.state()) === 'screen:menu;mode:attract')
+  await P1.ctx.close(); await P1b.ctx.close()
+  const old = JSON.stringify({ v: 1, lang: 'en', ageSet: { a: 11, t: Date.now() - 1000 }, points: 345, up: { speed: 2 }, cards: ['oasis'], diff: 'easy' })
+  const O = await open(browser, sim, 'old', { initial: { 'progress.v1': old } })
+  const po = await prog(O)
+  ok('saves: a save from an older version loads without losing progress', po.points === 345 && po.cards === 'oasis' && po.up.startsWith('2.') && po.diff === 'easy', JSON.stringify(po))
+  await O.ctx.close()
+  // stale tab: two windows of one player both collect the same card
+  const X = await open(browser, sim, 'st'); await toMenu(X)
+  const Y = await open(browser, sim, 'st')   // second window of the same player, opened now and left open
+  try {
+    await Y.page.waitForSelector('#s-menu.on')
+    await Y.page.click('#bSet'); await Y.page.click('[data-diff=pro]'); await Y.page.click('#s-set [data-back]')
+    await collectFalaj(X); await sleep(300)
+    ok('saves: first window collects the falaj card (+20)', (await prog(X)).points === 20)
+    await collectFalaj(Y); await sleep(300)
+    const Z = await open(browser, sim, 'st'), pz = await prog(Z)
+    ok('saves: an older window cannot overwrite the newer save', pz.cards === 'falaj' && pz.diff === 'pro', JSON.stringify(pz))
+    ok('saves: the same card reward is not collected twice', pz.points === 20, pz.points + ' points')
+    for (const [n, p] of [['X', X], ['Y', Y], ['Z', Z]]) ok(`saves, window ${n}: no errors`, p.errors.length === 0, p.errors.join(' | '))
+    await Z.ctx.close()
+  } finally { await X.ctx.close(); await Y.ctx.close() }
+}
+
+(async () => {
+  const browser = await chromium.launch()
+  const timed = (p, ms, n) => Promise.race([p, new Promise((_, r) => setTimeout(() => r(Error(n + ' timed out')), ms))])
+  try {
+    await timed(rooms(browser), 120000, 'rooms')
+    await timed(hooks(browser), 60000, 'hooks')
+    await timed(saves(browser), 120000, 'saves')
+  } catch (e) { ok('test run', false, e.message) }
+  finally { await browser.close() }
+  const failed = results.filter(r => !r.pass)
+  console.log(`\n${results.length - failed.length}/${results.length} IU checks passed (simulated IUArena)`)
+  process.exit(failed.length ? 1 : 0)
+})()

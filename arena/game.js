@@ -93,7 +93,7 @@ const DIFF={easy:.86,normal:.97,pro:1.05};
 const upCost=lv=>40+30*lv;
 
 /* ---------- save ---------- */
-const DEF={lang:null,dob:null,ageSet:null,points:0,up:{},cards:[],diff:'normal',laps:2,sunset:false,track:'oval'};
+const DEF={lang:null,dob:null,ageSet:null,points:0,up:{},cards:[],diff:'normal',laps:2,sunset:false,track:'oval',rev:0};
 let S;
 /* Progress: IU Arena storage when the game runs on Arena (key progress.v1),
    otherwise the original browser save (localStorage key najm-v1), then memory. */
@@ -113,12 +113,26 @@ function sanitize(o){const c=fresh();if(!o||typeof o!=='object'||Array.isArray(o
   if(Array.isArray(o.cards))c.cards=[...new Set(o.cards.filter(id=>typeof id==='string'&&PLACES.some(p=>p.id===id)))];
   if(['easy','normal','pro'].includes(o.diff))c.diff=o.diff;
   if(isInt(o.laps,1,3))c.laps=o.laps;
-  c.sunset=o.sunset===true;if(TRACK_IDS.includes(o.track))c.track=o.track;return c}
+  c.sunset=o.sunset===true;if(TRACK_IDS.includes(o.track))c.track=o.track;if(isInt(o.rev,0,1e9))c.rev=o.rev;return c}
 async function load(d){let o=null;
   if(d&&d.save)o=d.save;
   else{try{const r=await rawRead(KEY);o=typeof r==='string'?JSON.parse(r):null}catch(e){o=null}}
-  S=sanitize(o)}
-function save(){const data=JSON.stringify(Object.assign({v:1},S));
+  S=sanitize(o);base=copyState(S)}
+/* Another window or device may have saved newer progress since this one loaded ("stale tab").
+   Instead of overwriting it, keep its progress and add only what changed here since then. */
+let base=null;const copyState=o=>JSON.parse(JSON.stringify(o));
+function readStored(){try{const r=rawRead(KEY);if(typeof r!=='string')return null;return sanitize(JSON.parse(r))}catch(e){return null}}
+function merged(st){const m=copyState(st),b=base||fresh();
+  for(const k of['lang','ageSet','dob','diff','laps','sunset','track'])if(JSON.stringify(S[k])!==JSON.stringify(b[k]))m[k]=copyState(S[k]);
+  const added=S.cards.filter(c=>!b.cards.includes(c)),removed=b.cards.filter(c=>!S.cards.includes(c));
+  const twice=added.filter(c=>st.cards.includes(c)).length; // a card collected in both windows pays only once
+  m.cards=[...new Set([...st.cards,...added])].filter(c=>!removed.includes(c));
+  m.points=clamp(st.points+(S.points-b.points)-20*twice,0,1e7);
+  UPS.forEach(k=>m.up[k]=clamp(st.up[k]+(S.up[k]-b.up[k]),0,10));return m}
+function save(){const st=readStored();
+  if(st&&base&&st.rev>base.rev){const m=merged(st);for(const k of Object.keys(S))delete S[k];Object.assign(S,m)}
+  S.rev=Math.max(S.rev,st?st.rev:0,base?base.rev:0)+1;base=copyState(S);
+  const data=JSON.stringify(Object.assign({v:1},S));
   if(iu)return new Promise(res=>{saveWait.push(res);try{Promise.resolve(iu.storage.setItem(KEY,data)).catch(()=>res('error'))}catch(e){res('error')}setTimeout(()=>res('pending'),5000)});
   try{localStorage.setItem(KEY,data);return Promise.resolve('local')}catch(e){memory.set(KEY,data);return Promise.resolve('memory')}}
 const L_=()=>S.lang||'en';
@@ -567,7 +581,7 @@ function render(){
     if(mode==='race'&&!used.some(([ux,uy])=>Math.abs(ux-sx)<70&&Math.abs(uy-sy)<26)){used.push([sx,sy]);pill(sx,sy-40*z,cname(c),c.isP?'#d4202c':'rgba(58,20,16,.75)','#fff',c.isP?15:13)}
     if(c.isP&&mode==='race'){g.fillStyle='#d4202c';g.beginPath();g.moveTo(sx-7,sy-40*z+13);g.lineTo(sx+7,sy-40*z+13);g.lineTo(sx,sy-40*z+21);g.fill()}
     if(c.bub){const by=sy-70*z;pill(sx,by,c.bub.txt,'#fff','#d4202c',18)}}
-  if(mode==='explore')for(const c of net.others){const[sx,sy]=scr(c.x,c.y);pill(sx,sy-40*z,(c.talk?'\u{1F50A} ':'')+c.name,c.color,'#fff',14);if(c.bub)pill(sx,sy-70*z,c.bub.txt,'#fff','#d4202c',18)}
+  if(mode==='explore')for(const c of net.others){const[sx,sy]=scr(c.x,c.y);pill(sx,sy-40*z,c.name,c.color,'#fff',14);if(c.bub)pill(sx,sy-70*z,c.bub.txt,'#fff','#d4202c',18)}
   drawMini();
 }
 function drawMini(){
@@ -608,6 +622,7 @@ let prevScreen='menu';
 const START={lang:'[data-lang="en"]',age:'#bAge',menu:'#bRace',setup:'#bGo',res:'#bAgain',pause:'#bResume',card:'#bCardClose',shop:'[data-back]',set:'[data-back]',confirm:'#bResetNo'};
 function show(name){cur=name||'';screens.forEach(s=>$('s-'+s).classList.toggle('on',s===name));
   const playing=(mode==='race'||mode==='explore');
+  document.documentElement.dataset.iuPlaying=playing&&!name?'true':'false'; // active play time for IU Arena
   $('shade').classList.toggle('off',!name||(playing&&!name));
   $('hud').hidden=!playing||['menu','shop','set','confirm','res'].includes(name);
   $('touch').hidden=!(playing&&!name&&isTouch);$('tAct').style.display=mode==='explore'?'':'none';
@@ -693,4 +708,326 @@ globalThis.IUArenaTest={
   async progress(){await bootP;return JSON.stringify({lang:S.lang,age:S.ageSet?S.ageSet.a:null,points:S.points,up:UPS.map(k=>S.up[k]).join('.'),cards:S.cards.slice().sort().join('.'),diff:S.diff,laps:S.laps,sunset:S.sunset,track:S.track})}
 };
 const H=window.claude?.hot;H&&H.ready?H.ready(boot):boot(window.claude?.hot?.data??{});
+}
+
+/* Najm Al Sahra – connection through IU Arena rooms (IU Arena build).
+   Same game messages as the website's server; only the transport differs.
+   online.js uses globalThis.NajmNet; the website version uses net-ws.js instead. */
+{
+const iu = globalThis.IUArena
+if (iu && typeof iu.join === 'function' && typeof iu.on === 'function') {
+  const MODE = 'explore', LIMIT = 8
+  let h = null, code = '', active = false, joined = false, everJoined = false, self = null, mySlot = -1, wantSlot = -1, waitT = 0
+  let roster = []                      // ids in the IU room
+  const slots = new Map()              // id -> slot, learned from each player's "hi"
+  const okId = v => typeof v === 'string' || Number.isInteger(v)
+  const free = () => { const used = new Set(slots.values()); if (wantSlot >= 0 && !used.has(wantSlot)) return wantSlot; let s = 0; while (used.has(s)) s++; return s }
+
+  // Each player picks the lowest free slot (colour and preset name) and tells the others with "hi".
+  function finishJoin() {
+    clearTimeout(waitT); if (!active || joined) return
+    mySlot = free(); wantSlot = mySlot; joined = true
+    iu.send({ t: 'hi', slot: mySlot })
+    h.joined({ code, self, slot: mySlot, players: [...slots].map(([id, slot]) => ({ id, slot })), again: everJoined })
+    everJoined = true
+  }
+  iu.on('room', r => {
+    if (!active || !r || !Array.isArray(r.players)) return
+    self = r.self
+    const now = r.players.map(p => p && p.id).filter(okId)
+    for (const id of roster) if (!now.includes(id) && slots.has(id)) { slots.delete(id); if (joined) h.left(id) }
+    roster = now
+    if (!joined) {                     // ask the players already here which slots they use
+      iu.send({ t: 'hello' })
+      clearTimeout(waitT)
+      if (roster.filter(id => id !== self).every(id => slots.has(id))) finishJoin()
+      else waitT = setTimeout(finishJoin, 1500)
+    }
+  })
+  iu.on('message', e => {
+    if (!active || !e || !okId(e.from) || e.from === self || !roster.includes(e.from)) return
+    const d = e.data; if (!d || typeof d !== 'object' || typeof d.t !== 'string') return
+    if (d.t === 'hello') { if (joined && typeof iu.sendTo === 'function') iu.sendTo(e.from, { t: 'hi', slot: mySlot }); return }
+    if (d.t === 'hi') {
+      if (!Number.isInteger(d.slot) || d.slot < 0 || d.slot > 7) return
+      const had = slots.get(e.from); slots.set(e.from, d.slot)
+      if (!joined) { if (roster.filter(id => id !== self).every(id => slots.has(id))) finishJoin(); return }
+      if (had === undefined) h.player({ id: e.from, slot: d.slot })
+      else if (had !== d.slot) { h.left(e.from); h.player({ id: e.from, slot: d.slot }) }
+      if (d.slot === mySlot && String(e.from) < String(self)) {   // two players picked the same slot at once
+        mySlot = free(); wantSlot = mySlot; iu.send({ t: 'hi', slot: mySlot }); h.reslot(mySlot)
+      }
+      return
+    }
+    if ((d.t === 'pos' || d.t === 'phrase') && slots.has(e.from)) h.msg(e.from, d)
+  })
+  iu.on('offline', () => { if (!active || !joined) return; joined = false; slots.clear(); h.lost() })   // IU reconnects by itself
+  iu.on('roomError', e => {
+    if (!active) return
+    const fatal = everJoined; active = false; joined = false
+    const r = e && (e.reason || e.code)
+    h.error(r === 'full' ? 'full' : fatal ? 'failed' : 'noroom', fatal)
+  })
+
+  globalThis.NajmNet = {
+    ready: () => '',
+    pool: true,                        // can join the public pool of this game's explore rooms
+    codeLen: 12,
+    clean: v => String(v).toLowerCase().replace(/[^0-9a-f]/g, '').slice(0, 12),
+    show: c => c ? String(c).replace(/(.{4})(?=.)/g, '$1 ') : '—',
+    open(action, handlers) {           // action: {t:'create'}, {t:'join', code} or {t:'join', code:''} for the public pool
+      h = handlers; active = true; joined = false; everJoined = false; slots.clear(); roster = []; wantSlot = -1
+      code = action.t === 'create' ? iu.roomCode() : action.code
+      try { iu.join(code ? { mode: MODE, limit: LIMIT, code } : { mode: MODE, limit: LIMIT }) }
+      catch (e) { active = false; h.error('failed', false) }
+    },
+    send(data) { if (active && joined) iu.send(data) },
+    close() { if (!active) return; active = false; joined = false; slots.clear(); roster = []; clearTimeout(waitT); try { iu.leave() } catch (e) {} }
+  }
+}
+}
+
+/* Najm Al Sahra – online "explore with friends". Shared by both versions:
+   the website connects through net-ws.js (the game's own server), the IU Arena build through net-iu.js (IU rooms).
+   Players only see preset names and preset phrases; there is no free chat or voice in rooms. */
+{
+const G = globalThis.NajmGame, NET = globalThis.NajmNet
+if (G && NET) {
+const $ = i => document.getElementById(i)
+const TAU = Math.PI * 2
+const angDiff = (t, a) => { let d = (t - a) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return d }
+
+/* ---------- text ---------- */
+const OT = {
+  en: {
+    onlineSub: 'Explore with friends', title: 'Play with friends', back: 'Back',
+    intro: 'Make a room and give its code to your friends, or type a friend\'s code. Then explore the desert together.',
+    create: 'Make a room', joinT: 'Join a friend', codePh: 'Room code', join: 'Join',
+    connecting: 'Connecting…', noServer: 'Online play needs the game server, and this website doesn\'t have one yet.',
+    failed: 'Couldn\'t reach the game server. Try again later.', noroom: 'There is no room with that code.', full: 'That room is full (8 players).',
+    badCode: 'A room code has {n} letters and numbers.', wait: 'Too many wrong codes. Wait a minute and try again.', lost: 'Connection lost. Trying again…',
+    chatNote: 'In rooms, everyone talks with friendly phrases.',
+    room: 'Room', share: 'Give this code to your friends.', you: 'You', leave: 'Leave room',
+    joined: '{n} joined', left: '{n} left', say: 'Say:', inRoom: 'You are in a room with your friends',
+    proto: 'Prototype: online racing, team races and recorded voices are not built yet. Progress is saved on this device.'
+  },
+  ar: {
+    onlineSub: 'استكشف مع أصدقائك', title: 'العب مع أصدقائك', back: 'رجوع',
+    intro: 'أنشئ غرفة وأعطِ رمزها لأصدقائك، أو اكتب رمز غرفة صديقك. ثم استكشفوا الصحراء معًا.',
+    create: 'أنشئ غرفة', joinT: 'انضم إلى صديق', codePh: 'رمز الغرفة', join: 'انضمام',
+    connecting: 'جارٍ الاتصال…', noServer: 'اللعب عبر الإنترنت يحتاج إلى خادم اللعبة، وهذا الموقع ليس فيه خادم بعد.',
+    failed: 'تعذّر الوصول إلى خادم اللعبة. حاول لاحقًا.', noroom: 'لا توجد غرفة بهذا الرمز.', full: 'هذه الغرفة ممتلئة (٨ لاعبين).',
+    badCode: 'رمز الغرفة {n} حروف وأرقام.', wait: 'رموز خاطئة كثيرة. انتظر دقيقة ثم حاول مرة أخرى.', lost: 'انقطع الاتصال. نحاول مرة أخرى…',
+    chatNote: 'في الغرف يتحدث الجميع بعبارات ودّية.',
+    room: 'غرفة', share: 'أعطِ هذا الرمز لأصدقائك.', you: 'أنت', leave: 'مغادرة الغرفة',
+    joined: 'انضم {n}', left: 'غادر {n}', say: 'قل:', inRoom: 'أنت في غرفة مع أصدقائك',
+    proto: 'نموذج أولي: السباق عبر الإنترنت وسباقات الفرق والأصوات المسجّلة لم تُبنَ بعد. يُحفظ تقدّمك على هذا الجهاز.'
+  }
+}
+const tt = (k, v) => { let s = (OT[G.L_()] || OT.en)[k] ?? OT.en[k]; if (v) for (const x in v) s = s.replace('{' + x + '}', v[x]); return s }
+// Riders get preset names, so nobody shares a real name.
+const NAMES = { en: ['Falcon', 'Oryx', 'Gazelle', 'Sail', 'Palm', 'Star', 'Dune', 'Pearl'], ar: ['صقر', 'مها', 'غزال', 'شراع', 'نخلة', 'نجمة', 'كثيب', 'لؤلؤة'] }
+const PH = { en: ['Hala! (Hi!)', 'Follow me!', 'Yalla!', 'Wait for me!', 'Look here!', 'Mabrook!'], ar: ['هلا!', 'اتبعني!', 'يلا!', 'انتظرني!', 'شوف هنا!', 'مبروك!'] }
+const nm = slot => NAMES[G.L_()][slot % 8]
+
+/* ---------- interface ---------- */
+const st = document.createElement('style')
+st.textContent = `
+#oCodeRow{display:flex;gap:8px}#oCode{flex:1;min-width:0;min-height:52px;border-radius:14px;border:3px solid #d8b88a;padding:4px 14px;font:800 22px/1 'Baloo Bhaijaan 2',system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--deep);background:#fff;direction:ltr}
+#oCode:focus{outline:3px solid var(--teal)}
+#room{position:absolute;top:calc(max(12px,env(safe-area-inset-top)) + 84px);inset-inline-start:14px;z-index:5;max-width:min(320px,calc(100vw - 28px))}
+#room[hidden],#roomPanel[hidden]{display:none}
+.has-touch #room{top:calc(max(12px,env(safe-area-inset-top)) + 150px)}
+#roomChip{border:0;border-radius:999px;background:rgba(58,20,16,.88);color:#fff;font:800 16px 'Baloo Bhaijaan 2',system-ui,sans-serif;padding:6px 14px;cursor:pointer;min-height:40px}
+#roomPanel{margin-top:8px;background:var(--paper);color:var(--ink);border-radius:18px;padding:12px 14px;max-height:min(62vh,520px);overflow:auto;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+#roomPanel h3{margin:4px 0 6px;font-size:16px}
+#roomCodeBig{font-size:24px;font-weight:800;letter-spacing:.1em;color:var(--red);direction:ltr;display:inline-block;text-transform:uppercase}
+#roster{list-style:none;margin:6px 0 10px;padding:0}
+#roster li{display:flex;align-items:center;gap:8px;padding:4px 0;font-weight:700}
+#roster li i{width:14px;height:14px;border-radius:50%;flex:none}
+#roomPanel .btn{font-size:17px;min-height:46px;padding:6px 14px}
+#oPhr{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}#oPhr .btn{flex:1 1 40%;min-height:40px;font-size:15px}`
+document.head.append(st)
+
+const app = $('app')
+const scr = document.createElement('section')
+scr.className = 'screen'; scr.id = 's-online'
+scr.innerHTML = `<div class="panel"><div class="hdr"><h2 data-ot="title"></h2><button class="btn ghost" id="oBack" data-ot="back"></button></div>
+<p id="oInfo"></p>
+<div class="set-sec"><button class="btn" id="oCreate" style="width:100%" data-ot="create"></button></div>
+<div class="set-sec"><h3 data-ot="joinT"></h3><div id="oCodeRow"><input id="oCode" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label=""><button class="btn alt" id="oJoin" data-ot="join"></button></div></div>
+<p class="err" id="oErr" role="status"></p><p class="note" data-ot="chatNote"></p></div>`
+app.append(scr)
+G.screens.push('online')
+
+const roomEl = document.createElement('div')
+roomEl.id = 'room'; roomEl.hidden = true
+roomEl.innerHTML = `<button id="roomChip" aria-expanded="false" aria-controls="roomPanel"></button>
+<div id="roomPanel" hidden><div><span data-ot="codePh"></span><br><b id="roomCodeBig"></b><p id="roomShare" data-ot="share" style="font-size:14px;margin:2px 0 0"></p></div>
+<ul id="roster"></ul><h3 data-ot="say"></h3><div id="oPhr"></div><button class="btn ghost" id="leaveBtn" style="width:100%" data-ot="leave"></button></div>`
+app.append(roomEl)
+
+// The menu note no longer says online play is missing.
+const protoNote = document.querySelector('#s-menu [data-t="proto"]')
+if (protoNote) { protoNote.removeAttribute('data-t'); protoNote.dataset.ot = 'proto' }
+// The menu's "Online" button was "Coming soon"; it now opens this screen.
+const menuBtn = document.querySelector('#s-menu [data-t="online"]')?.closest('button')
+if (menuBtn) {
+  menuBtn.disabled = false; menuBtn.id = 'bOnline'
+  const sm = menuBtn.querySelector('small'); if (sm) { sm.removeAttribute('data-t'); sm.dataset.ot = 'onlineSub' }
+  menuBtn.onclick = openScreen
+}
+
+/* ---------- state ---------- */
+let room = null, busy = false, self = null, slot = 0, sendT = 0, heard = 0, seq = 0   // seq numbers our messages so repeats are ignored
+const others = new Map()      // id -> {id, slot, camel, tx, ty, ta, tv, seen}
+const syncOthers = () => { G.net.others.length = 0; for (const o of others.values()) G.net.others.push(o.camel) }
+
+function applyTexts() {
+  document.querySelectorAll('[data-ot]').forEach(e => { e.textContent = tt(e.dataset.ot) })
+  $('oCode').placeholder = tt('codePh'); $('oCode').setAttribute('aria-label', tt('codePh'))
+  for (const o of others.values()) o.camel.name = nm(o.slot)
+  if (G.cur === 'online') renderScreen()
+  renderRoom()
+}
+G.net.onLang = applyTexts
+
+function renderScreen() {
+  const why = NET.ready()
+  $('oInfo').textContent = why ? tt(why) : tt('intro')
+  $('oCreate').disabled = $('oJoin').disabled = !!why || busy
+}
+function openScreen() { $('oErr').textContent = ''; G.show('online'); renderScreen() }
+const err = k => { $('oErr').textContent = k ? tt(k, { n: G.num(NET.codeLen) }) : '' }
+
+/* ---------- room events from the transport ---------- */
+const handlers = {
+  joined(j) {
+    busy = false; room = j.code; self = j.self; slot = j.slot
+    others.clear(); for (const p of j.players) addOther(p)
+    if (!j.again) {
+      G.startExplore()
+      const pl = G.player; pl.x += (slot % 4) * 130 - 195; pl.y += (slot >> 2) * 110
+      G.toast(tt('inRoom'))
+    }
+    if (G.player) G.player.color = G.COLORS[slot % G.COLORS.length]
+    syncOthers(); renderRoom()
+  },
+  player(p) { addOther(p); syncOthers(); renderRoom(); G.toast(tt('joined', { n: nm(p.slot) })); G.beep(740, .08) },
+  left(id) { const o = others.get(id); if (!o) return; others.delete(id); syncOthers(); renderRoom(); G.toast(tt('left', { n: nm(o.slot) })) },
+  reslot(s) { slot = s; if (G.player) G.player.color = G.COLORS[slot % G.COLORS.length]; renderRoom() },
+  lost() { others.clear(); syncOthers(); renderRoom(); G.toast(tt('lost')) },
+  error(key, fatal) {
+    busy = false
+    if (fatal) { leaveRoom(); G.toMenu(); G.toast(tt(key)); return }
+    err(key); renderScreen()
+  },
+  msg(id, m) {
+    const o = others.get(id); if (!o) return
+    if (!Number.isInteger(m.n) || m.n <= o.lastN) return          // repeated or out-of-date message
+    o.lastN = m.n
+    if (m.t === 'pos') {
+      for (const k of ['x', 'y', 'a', 'v']) if (typeof m[k] !== 'number' || !Number.isFinite(m[k])) return
+      const x = Math.min(10000, Math.max(0, m.x)), y = Math.min(10000, Math.max(0, m.y)), v = Math.min(1000, Math.max(0, m.v))
+      if (!o.seen) { o.camel.x = x; o.camel.y = y; o.camel.a = m.a; o.seen = true }
+      o.tx = x; o.ty = y; o.ta = m.a; o.tv = v
+    } else if (m.t === 'phrase' && Number.isInteger(m.i) && m.i >= 0 && m.i < PH.en.length) {
+      o.camel.bub = { txt: PH[G.L_()][m.i], t: 2.5 }; heard++
+    }
+  }
+}
+function addOther(p) {
+  if (p.id === self || !Number.isInteger(p.slot) || p.slot < 0 || p.slot > 7) return
+  const lv = { speed: 0, start: 0, turning: 0, stamina: 0, recovery: 0, yalla: 0, sand: 0, draft: 0 }
+  const camel = G.makeCamel({ color: G.COLORS[p.slot % G.COLORS.length], rider: 'human', lv, x: 1305 + (p.slot % 4) * 130, y: 1330 + (p.slot >> 2) * 110, a: -Math.PI / 2 })
+  camel.name = nm(p.slot)
+  others.set(p.id, { id: p.id, slot: p.slot, camel, tx: camel.x, ty: camel.y, ta: camel.a, tv: 0, seen: false, lastN: 0 })
+}
+function openRoom(action) {
+  const why = NET.ready(); if (why) return err(why)
+  busy = true; $('oErr').textContent = tt('connecting'); renderScreen()
+  NET.open(action, handlers)
+}
+function leaveRoom() {
+  if (room === null && !busy) return
+  room = null; busy = false; NET.close()
+  others.clear(); syncOthers(); roomEl.hidden = true; $('roomPanel').hidden = true; $('roomChip').setAttribute('aria-expanded', 'false')
+}
+G.net.onMenu = leaveRoom
+
+/* ---------- room panel ---------- */
+function renderRoom() {
+  if (room === null) return
+  $('roomChip').textContent = `${tt('room')} · \u{1F465} ${G.num(others.size + 1)}`
+  $('roomCodeBig').textContent = NET.show(room)
+  $('oPhr').innerHTML = ''
+  PH[G.L_()].forEach((txt, i) => { const b = document.createElement('button'); b.className = 'btn ghost'; b.textContent = txt; b.onclick = () => sayPhrase(i); $('oPhr').append(b) })
+  const ul = $('roster'); ul.innerHTML = ''
+  const row = (color, label) => {
+    const li = document.createElement('li'), dot = document.createElement('i'), sp = document.createElement('span')
+    dot.style.background = color; sp.textContent = label; li.append(dot, sp); ul.append(li)
+  }
+  row(G.COLORS[slot % G.COLORS.length], `${tt('you')} – ${nm(slot)}`)
+  for (const o of [...others.values()].sort((a, b) => a.slot - b.slot)) row(o.camel.color, nm(o.slot))
+}
+function sayPhrase(i) {
+  if (room === null) return false
+  NET.send({ t: 'phrase', i, n: ++seq })
+  if (G.player) G.player.bub = { txt: PH[G.L_()][i], t: 2.5 }
+  return true
+}
+
+/* ---------- controls ---------- */
+$('oBack').onclick = () => G.show('menu')
+$('oCreate').onclick = () => { err(''); openRoom({ t: 'create' }) }
+const join = () => {
+  const code = NET.clean($('oCode').value)
+  if (code.length !== NET.codeLen) return err('badCode')
+  err(''); openRoom({ t: 'join', code })
+}
+$('oJoin').onclick = join
+$('oCode').maxLength = NET.codeLen + 4
+$('oCode').addEventListener('keydown', e => { if (e.key === 'Enter') join() })
+$('oCode').addEventListener('input', () => { const v = NET.clean($('oCode').value); if (v !== $('oCode').value.replace(/\s/g, '')) $('oCode').value = v })
+$('roomChip').onclick = () => { const p = $('roomPanel'); p.hidden = !p.hidden; $('roomChip').setAttribute('aria-expanded', String(!p.hidden)) }
+$('leaveBtn').onclick = () => G.toMenu()
+
+/* ---------- every frame ---------- */
+G.net.onFrame = dt => {
+  if (room === null) return
+  if (G.mode !== 'explore') { leaveRoom(); return }        // e.g. "Race now" from the racetrack card
+  const k = Math.min(1, dt * 10)
+  for (const o of others.values()) {
+    const c = o.camel
+    c.x += (o.tx - c.x) * k; c.y += (o.ty - c.y) * k; c.a += angDiff(o.ta, c.a) * k; c.v = o.tv
+    c.amp = Math.min(1, c.v / 140); c.ph += c.v * dt * .055
+    if (c.bub) { c.bub.t -= dt; if (c.bub.t <= 0) c.bub = null }
+  }
+  sendT -= dt
+  if (sendT <= 0 && G.player) { sendT = .1; const p = G.player; NET.send({ t: 'pos', x: Math.round(p.x), y: Math.round(p.y), a: Math.round(p.a * 100) / 100, v: Math.round(p.v), n: ++seq }) }
+  const show = !G.cur
+  if (roomEl.hidden === show) roomEl.hidden = !show
+}
+
+/* ---------- multiplayer test hooks for IU Arena's checks (they use the real room logic) ---------- */
+const T = globalThis.IUArenaTest
+if (T) {
+  // join(code): joins the room with that code; without a code, the shared public test pool (IU rooms) or a new room (own server).
+  T.join = async code => {
+    await G.bootP
+    if (room !== null) return 'joined'
+    if (['lang', 'age', 'blocked'].includes(G.cur)) return 'age screen first'   // never skips the age check
+    if (G.cur !== 'menu' && G.cur !== 'online') G.toMenu()
+    const c = code ? NET.clean(code) : ''
+    openRoom(c ? { t: 'join', code: c } : NET.pool ? { t: 'join', code: '' } : { t: 'create' })
+    const end = Date.now() + 8000
+    while (room === null && Date.now() < end) await new Promise(r => setTimeout(r, 100))
+    return room === null ? 'not joined' : 'joined'
+  }
+  T.send = async () => sayPhrase(0) ? 'sent' : 'not in a room'   // a preset phrase, a normal player action
+  T.received = async () => heard                                // phrases from other players handled here
+}
+
+G.bootP.then(applyTexts)   // after the save has loaded (the language comes from it)
+}
 }

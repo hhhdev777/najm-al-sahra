@@ -2,41 +2,55 @@
 
 *Star of the Desert*: a top-down camel racing game that teaches children aged 7 and up about camel racing and Omani and Gulf culture. English and Arabic.
 
+## One game, two packages
+
+The game code is shared. Only the packaging, the save storage and the online connection differ:
+
+| | Website version | IU Arena package |
+|---|---|---|
+| Entry | `index.html` | `arena/index.html` (built, don't edit by hand) |
+| Scripts | `game.js`, `net-ws.js`, `online.js` | `arena/game.js` = `game.js` + `net-iu.js` + `online.js` |
+| Online rooms | the game's own server (`server/`) | IU Arena rooms (`IUArena.join`) |
+| Saves | browser storage, key `najm-v1` | `IUArena.storage`, key `progress.v1` |
+
 ## Play
-
-Open `index.html` in a browser. The game is static HTML, CSS and JavaScript. There are two versions:
-
-- **Website version** (`index.html` in the project folder, for GitHub Pages or your own server): everything, including online explore with friends and voice chat. Online play needs the game server in `server/`.
-- **IU Arena version** (`arena/index.html`): the same game without online play, because IU Arena allows no network connections and blocks the microphone. It is built from the website files with `node tools/build-arena.js`.
 
 - **Race** against 7 computer camels on 4 tracks (Desert Oval, Wadi Bends, Fort Hairpin, Dune Twister), with 1 to 3 laps, by day or at sunset.
 - **Explore** a desert and coast world and collect 17 fact cards.
+- **Explore with friends online:** make a room, share its code (6 characters on the website, 12 on IU Arena), and explore together with up to 8 players. Riders get preset names (Falcon, Oryx, Gazelle…), never real names, and talk only with preset friendly phrases. There is no voice chat and no free chat in rooms.
 - **Upgrades** are bought with race points: 1st 100, 2nd 75, 3rd 50, 4th 25, 5th–8th 10 (3-lap races: 150, 110, 75, 40, 15).
 - **Controls:** WASD or arrow keys, Space for the "Yalla!" boost, E to interact, Esc to pause. Game controllers and touch screens are supported.
-- **Online explore with friends** (website version with the server): make a room, share its 6-character code, and explore together with up to 8 players. Riders get preset names (Falcon, Oryx, Gazelle…), never real names.
-- **Voice chat** (ages 10 and up): turn on the mic in the room panel, then hold **V**, **LB** on a controller, or the **Talk** button on a phone to talk. Anyone can mute another player. Voice goes directly between players (WebRTC) and is not recorded.
-- **Age rules:** players enter their age. Under 7 cannot play. Under 10 only see preset friendly phrases, and get no voice chat at all: they can't hear it, can't talk and can't see who is talking (the server enforces this too). Online racing and team races are not built yet.
+- **Age rules:** players enter their age. Under 7 cannot play. Under 10 only see preset friendly phrases after a race; from 10, a free-text box appears there (only the computer replies). Online racing and team races are not built yet.
 
 ## Files
 
 | File | What it is |
 |---|---|
-| `index.html` | Entry page (website version) |
-| `style.css` | Styles and the local font faces |
-| `game.js` | The whole game (shared by both versions) |
-| `online.js` | Online explore and voice chat (website version only) |
-| `server/` | The game server: rooms, positions, phrases and voice setup messages (Node.js) |
-| `arena/` | The IU Arena build, made by `tools/build-arena.js`; don't edit by hand |
+| `index.html`, `style.css`, `game.js` | The game (shared by both packages) |
+| `online.js` | Online explore with friends (shared by both packages) |
+| `net-ws.js` | Online connection to the game's own server (website) |
+| `net-iu.js` | Online connection through IU Arena rooms (Arena package) |
+| `server/` | The game server for the website: rooms, positions and phrases (Node.js) |
+| `arena/` | The IU Arena package, made by `tools/build-arena.js` |
 | `tools/build-arena.js` | Builds `arena/` |
 | `fonts/` | Baloo Bhaijaan 2 (Arabic and Latin), SIL Open Font License 1.1, see `fonts/OFL.txt` |
-| `tests/arena-check.js` | IU Arena checks (tests `arena/`), not part of the game |
-| `tests/online-check.js` | Online and voice chat checks, not part of the game |
+| `tests/` | Checks, not part of the game (see below) |
+
+## Releasing a change
+
+After changing any game file, run the release command and commit everything it rebuilt:
+
+```bash
+npm run release
+```
+
+It rebuilds `arena/`, runs all the checks, and fails if `arena/` differs from what is committed. **A plain push without it can leave an old Arena build**, because IU Arena reads the committed `arena/` folder.
 
 ## Progress
 
-On IU Arena, progress is saved with `globalThis.IUArena.storage` under the key `progress.v1`. Elsewhere it is saved in the browser (`localStorage`, key `najm-v1`). Saved data is validated when it is loaded. Points and upgrades are only stored on the player's side and are not checked by a server.
+On IU Arena, progress is saved with `globalThis.IUArena.storage` under `progress.v1`; elsewhere in browser storage (`najm-v1`). Saved data is validated when loaded, and older saves load without losing progress. Each save has a revision number: if another window or device saved newer progress, the game merges instead of overwriting (points earned in both count, cards are combined, and a card pays out only once). Points and upgrades are stored on the player's side only and are not checked by a server.
 
-## Online server
+## Online server (website version)
 
 ```bash
 cd server
@@ -44,18 +58,21 @@ npm install
 npm start
 ```
 
-Then open http://localhost:8080 on this computer. Friends on other devices need the server on the internet:
-
-- **Host it** on any service that runs Node.js and supports WebSockets. It must use **https**, because browsers only allow the microphone on secure pages. The server also serves the game page, so players just open its address.
-- **Using GitHub Pages for the page:** GitHub Pages can't run the server. Host the server elsewhere and put its address in `index.html`: `<meta name="najm-server" content="wss://your-server.example/ws">`.
-- **Voice between different networks** usually needs a STUN/TURN server. Set it with the `ICE_SERVERS` environment variable, for example `ICE_SERVERS='[{"urls":"turn:turn.example.org:3478","username":"u","credential":"p"}]'`. Without it, voice works when players are on the same network.
+Then open http://localhost:8080. For friends on other devices, host the server on any service that runs Node.js with WebSockets (https recommended); it also serves the game page. GitHub Pages can't run the server: host it elsewhere and put its address in `index.html` as `<meta name="najm-server" content="wss://your-server.example/ws">`. Behind a proxy, set `TRUST_PROXY=1`.
 
 ## Tests
 
 ```bash
 npm install --no-save playwright && npx playwright install chromium
-node tests/arena-check.js
-(cd server && npm install) && node tests/online-check.js
+(cd server && npm install)
+npm test
 ```
 
-The checks build an inlined offline copy in `tests/out/` (ignored by git), run IU Arena's launch test at 1280×720 and 390×844, play real races on both screen sizes, race each track, and check saving and loading. The IUArena object used in the tests is a local simulation. The online checks start the real server on this computer and use Chromium's fake microphone (a beeping tone).
+| Check | What it does |
+|---|---|
+| `tests/arena-check.js` | IU's launch test at 1280×720 and 390×844 in a sandboxed iframe, offline inlined copy, races on both sizes, every track, the `data-iu-playing` signal, saving and loading, the under-7 block |
+| `tests/iu-check.js` | Arena package: IU rooms (codes, joining, movement, phrases, repeated messages, full rooms, separate rooms, reconnecting, leaving), the multiplayer test hooks, two accounts, another device, older saves, stale windows |
+| `tests/parity-check.js` | The website version and the Arena package side by side in every scene at both sizes, with IU's `checkParity`, a 2D canvas check, and paired screenshots in `tests/out/parity/` |
+| `tests/online-check.js` | The website's server and its rooms with several browser windows, including a dropped connection |
+
+The IUArena object in the tests is a **local simulation** (`tests/iu-sim.js`); no real IU test environment was available.

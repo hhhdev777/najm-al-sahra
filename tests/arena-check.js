@@ -1,6 +1,6 @@
 // Repeatable IU Arena checks for Najm Al Sahra. Not part of the game build.
 // Run from the project folder:  node tests/arena-check.js
-// It first rebuilds arena/ (the IU Arena version, without online play) and tests that build.
+// It first rebuilds arena/ (the IU Arena package: the same game, online play through IU rooms) and tests that build.
 // Needs Playwright with Chromium (npm i -D playwright && npx playwright install chromium).
 const fs = require('fs'), path = require('path')
 const { chromium } = require('playwright')
@@ -29,7 +29,7 @@ function fileChecks() {
   ok('asset formats allowed', exts.every(e => ['.css', '.js', '.woff2', '.woff', '.png', '.jpg', '.jpeg', '.webp', '.gif', '.avif', '.mp3', '.wav', '.ogg'].includes(e)), exts.join(' '))
   const all = [html, css, js].join('\n')
   ok('no remote URLs in page, CSS or JS', !/https?:\/\//i.test(all))
-  ok('Arena build leaves out online play', !html.includes('online.js') && !/RTCPeerConnection|getUserMedia/.test(js))
+  ok('Arena build has the same online play, through IU rooms only', js.includes('globalThis.NajmNet') && js.includes('iu.join(') && js.includes('Play with friends') && !/RTCPeerConnection|getUserMedia/.test(js))
   ok('no fetch/WebSocket/Worker/eval/Function/import', !/\bfetch\(|WebSocket|new Worker|\beval\(|new Function|^\s*import\s|\bimport\(/m.test(js))
   ok('no async/module script tags, iframes or forms in page', !/<script[^>]*(async|type="module")|<iframe|<form/i.test(html))
   ok('no icons, manifest or preconnect links', !/rel="(icon|manifest|preconnect|apple-touch-icon)"/i.test(html))
@@ -65,7 +65,7 @@ async function checkLaunch(browser, html, touch) {
     page.on('pageerror', e => issues.push(e.name))
     page.on('dialog', d => { issues.push('dialog'); d.dismiss().catch(()=>{}) })
     await ctx.route('**/*', route => { issues.push('external'); return route.abort() })
-    await page.setContent('<meta name="viewport" content="width=device-width, initial-scale=1"><body style="margin:0"><iframe sandbox="allow-scripts" style="border:0;width:100vw;height:100vh"></iframe>')
+    await page.setContent('<meta name="viewport" content="width=device-width, initial-scale=1"><body style="margin:0"><iframe sandbox="allow-scripts allow-pointer-lock" style="border:0;width:100vw;height:100vh"></iframe>')
     const [f] = await Promise.all([
       page.waitForEvent('framenavigated', {predicate: frame => frame.url()==='about:srcdoc'}),
       page.locator('iframe').evaluate((f, code) => { f.srcdoc = code }, html)
@@ -98,7 +98,7 @@ async function openFrame(browser, html, touch) {
   const page = await ctx.newPage(), errors = []
   page.on('pageerror', e => errors.push(e.message)); page.on('console', m => { if (m.type() === 'error') errors.push(m.text()) })
   await ctx.route('**/*', r => { errors.push('external request'); return r.abort() })
-  await page.setContent('<meta name="viewport" content="width=device-width, initial-scale=1"><body style="margin:0"><iframe sandbox="allow-scripts" style="border:0;width:100vw;height:100vh"></iframe>')
+  await page.setContent('<meta name="viewport" content="width=device-width, initial-scale=1"><body style="margin:0"><iframe sandbox="allow-scripts allow-pointer-lock" style="border:0;width:100vw;height:100vh"></iframe>')
   const [f] = await Promise.all([page.waitForEvent('framenavigated', { predicate: fr => fr.url() === 'about:srcdoc' }), page.locator('iframe').evaluate((el, code) => { el.srcdoc = code }, html)])
   await f.waitForLoadState()
   return { ctx, page, f, errors, state: () => f.evaluate(() => IUArenaTest.state()), progress: () => f.evaluate(() => IUArenaTest.progress()) }
@@ -109,28 +109,38 @@ async function desktopPlay(browser, html) {
   try {
     await f.click('[data-lang=en]'); await f.selectOption('#dA', '9'); await f.click('#bAge')
     ok('desktop: age 9 reaches menu', (await w.state()).startsWith('screen:menu'))
+    const playing = () => f.evaluate(() => document.documentElement.dataset.iuPlaying)
+    ok('iuPlaying is false in the menu', await playing() === 'false')
     await f.click('#bSet'); await f.click('[data-diff=easy]'); await f.click('#s-set [data-back]')
     await f.click('#bRace'); await f.click('[data-laps="1"]'); await f.click('#bGo')
     ok('desktop: race starts with countdown', (await w.state()).includes('race:cd'))
+    ok('iuPlaying is true when the race starts', await playing() === 'true')
     await page.waitForTimeout(3000); await page.keyboard.down('KeyW')
     await page.waitForTimeout(1500); await page.keyboard.press('Space')
     const spd = await f.textContent('#spd'); ok('desktop: camel runs (speed readout)', /[1-9]/.test(spd), spd)
     const t0 = Date.now(); while (!(await f.isVisible('#s-res')) && Date.now() - t0 < 70000) await page.waitForTimeout(500)
     await page.keyboard.up('KeyW')
     ok('desktop: race reaches results screen', await f.isVisible('#s-res'), ((Date.now() - t0) / 1000).toFixed(0) + ' s')
+    ok('iuPlaying is false at the end of the race', await playing() === 'false')
     const earned = await f.textContent('#resEarn'), title = await f.textContent('#resTitle')
     ok('desktop: points awarded', /\+\d+/.test(earned), title + ' ' + earned)
     await f.click('[data-ph="1"]'); ok('desktop: preset phrase appears in chat', (await f.textContent('#chatLog')).includes('Mabrook'))
     ok('desktop: free-text box hidden for age 9', !(await f.isVisible('#freeIn')))
     await f.click('#bAgain'); ok('desktop: replay starts a new race', (await w.state()).includes('mode:race'))
+    ok('iuPlaying is true again on replay', await playing() === 'true')
     await page.keyboard.press('Escape'); ok('desktop: pause screen', (await w.state()).startsWith('screen:pause'))
-    await f.click('#bQuit'); await f.click('#bShop')
+    ok('iuPlaying is false on pause', await playing() === 'false')
+    await f.click('#bResume'); ok('iuPlaying is true on resume', await playing() === 'true')
+    await page.keyboard.press('Escape')
+    await f.click('#bQuit'); ok('iuPlaying is false after quitting to the menu', await playing() === 'false')
+    await f.click('#bShop')
     const pts = JSON.parse(await w.progress()).points, buy = f.locator('#shopGrid button:not(:disabled)').first()
     if (pts >= 40) { const k = await buy.getAttribute('data-up'); await buy.click(); const after = JSON.parse(await w.progress()); ok('desktop: upgrade bought with earned points', after.points === pts - 40 && after.up.split('.')[0] === (k === 'speed' ? '1' : '0'), `${pts} -> ${after.points}`) }
     else ok('desktop: shop blocks upgrades the player cannot afford', (await buy.count()) === 0, pts + ' points')
     await f.click('#s-shop [data-back]'); await f.click('#bExplore')
     await page.keyboard.down('KeyW'); await page.waitForTimeout(1200); await page.keyboard.up('KeyW')
     ok('desktop: explore mode runs', (await w.state()).includes('mode:explore'))
+    ok('iuPlaying is true while exploring', await playing() === 'true')
     const saved = await f.evaluate(() => IUArenaTest.save()); ok('progress: save() confirmed by saved event (simulated IUArena)', /^saved:\d+$/.test(saved), saved)
     const progA = await w.progress(); const store = await f.evaluate(() => Object.fromEntries(globalThis.__mockStore))
     ok('progress: stored under progress.v1 only', Object.keys(store).join() === 'progress.v1')

@@ -93,7 +93,7 @@ const DIFF={easy:.86,normal:.97,pro:1.05};
 const upCost=lv=>40+30*lv;
 
 /* ---------- save ---------- */
-const DEF={lang:null,dob:null,ageSet:null,points:0,up:{},cards:[],diff:'normal',laps:2,sunset:false,track:'oval'};
+const DEF={lang:null,dob:null,ageSet:null,points:0,up:{},cards:[],diff:'normal',laps:2,sunset:false,track:'oval',rev:0};
 let S;
 /* Progress: IU Arena storage when the game runs on Arena (key progress.v1),
    otherwise the original browser save (localStorage key najm-v1), then memory. */
@@ -113,12 +113,26 @@ function sanitize(o){const c=fresh();if(!o||typeof o!=='object'||Array.isArray(o
   if(Array.isArray(o.cards))c.cards=[...new Set(o.cards.filter(id=>typeof id==='string'&&PLACES.some(p=>p.id===id)))];
   if(['easy','normal','pro'].includes(o.diff))c.diff=o.diff;
   if(isInt(o.laps,1,3))c.laps=o.laps;
-  c.sunset=o.sunset===true;if(TRACK_IDS.includes(o.track))c.track=o.track;return c}
+  c.sunset=o.sunset===true;if(TRACK_IDS.includes(o.track))c.track=o.track;if(isInt(o.rev,0,1e9))c.rev=o.rev;return c}
 async function load(d){let o=null;
   if(d&&d.save)o=d.save;
   else{try{const r=await rawRead(KEY);o=typeof r==='string'?JSON.parse(r):null}catch(e){o=null}}
-  S=sanitize(o)}
-function save(){const data=JSON.stringify(Object.assign({v:1},S));
+  S=sanitize(o);base=copyState(S)}
+/* Another window or device may have saved newer progress since this one loaded ("stale tab").
+   Instead of overwriting it, keep its progress and add only what changed here since then. */
+let base=null;const copyState=o=>JSON.parse(JSON.stringify(o));
+function readStored(){try{const r=rawRead(KEY);if(typeof r!=='string')return null;return sanitize(JSON.parse(r))}catch(e){return null}}
+function merged(st){const m=copyState(st),b=base||fresh();
+  for(const k of['lang','ageSet','dob','diff','laps','sunset','track'])if(JSON.stringify(S[k])!==JSON.stringify(b[k]))m[k]=copyState(S[k]);
+  const added=S.cards.filter(c=>!b.cards.includes(c)),removed=b.cards.filter(c=>!S.cards.includes(c));
+  const twice=added.filter(c=>st.cards.includes(c)).length; // a card collected in both windows pays only once
+  m.cards=[...new Set([...st.cards,...added])].filter(c=>!removed.includes(c));
+  m.points=clamp(st.points+(S.points-b.points)-20*twice,0,1e7);
+  UPS.forEach(k=>m.up[k]=clamp(st.up[k]+(S.up[k]-b.up[k]),0,10));return m}
+function save(){const st=readStored();
+  if(st&&base&&st.rev>base.rev){const m=merged(st);for(const k of Object.keys(S))delete S[k];Object.assign(S,m)}
+  S.rev=Math.max(S.rev,st?st.rev:0,base?base.rev:0)+1;base=copyState(S);
+  const data=JSON.stringify(Object.assign({v:1},S));
   if(iu)return new Promise(res=>{saveWait.push(res);try{Promise.resolve(iu.storage.setItem(KEY,data)).catch(()=>res('error'))}catch(e){res('error')}setTimeout(()=>res('pending'),5000)});
   try{localStorage.setItem(KEY,data);return Promise.resolve('local')}catch(e){memory.set(KEY,data);return Promise.resolve('memory')}}
 const L_=()=>S.lang||'en';
@@ -567,7 +581,7 @@ function render(){
     if(mode==='race'&&!used.some(([ux,uy])=>Math.abs(ux-sx)<70&&Math.abs(uy-sy)<26)){used.push([sx,sy]);pill(sx,sy-40*z,cname(c),c.isP?'#d4202c':'rgba(58,20,16,.75)','#fff',c.isP?15:13)}
     if(c.isP&&mode==='race'){g.fillStyle='#d4202c';g.beginPath();g.moveTo(sx-7,sy-40*z+13);g.lineTo(sx+7,sy-40*z+13);g.lineTo(sx,sy-40*z+21);g.fill()}
     if(c.bub){const by=sy-70*z;pill(sx,by,c.bub.txt,'#fff','#d4202c',18)}}
-  if(mode==='explore')for(const c of net.others){const[sx,sy]=scr(c.x,c.y);pill(sx,sy-40*z,(c.talk?'\u{1F50A} ':'')+c.name,c.color,'#fff',14);if(c.bub)pill(sx,sy-70*z,c.bub.txt,'#fff','#d4202c',18)}
+  if(mode==='explore')for(const c of net.others){const[sx,sy]=scr(c.x,c.y);pill(sx,sy-40*z,c.name,c.color,'#fff',14);if(c.bub)pill(sx,sy-70*z,c.bub.txt,'#fff','#d4202c',18)}
   drawMini();
 }
 function drawMini(){
@@ -608,6 +622,7 @@ let prevScreen='menu';
 const START={lang:'[data-lang="en"]',age:'#bAge',menu:'#bRace',setup:'#bGo',res:'#bAgain',pause:'#bResume',card:'#bCardClose',shop:'[data-back]',set:'[data-back]',confirm:'#bResetNo'};
 function show(name){cur=name||'';screens.forEach(s=>$('s-'+s).classList.toggle('on',s===name));
   const playing=(mode==='race'||mode==='explore');
+  document.documentElement.dataset.iuPlaying=playing&&!name?'true':'false'; // active play time for IU Arena
   $('shade').classList.toggle('off',!name||(playing&&!name));
   $('hud').hidden=!playing||['menu','shop','set','confirm','res'].includes(name);
   $('touch').hidden=!(playing&&!name&&isTouch);$('tAct').style.display=mode==='explore'?'':'none';
