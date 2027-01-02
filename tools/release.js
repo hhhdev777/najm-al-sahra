@@ -11,7 +11,7 @@ const run = f => new Promise(done => {
 })
 ;(async () => {
   if (!process.argv.includes('--no-tests'))   // side by side in small groups, so the computer is not overloaded
-    for (const group of [['tests/arena-check.js', 'tests/iu-check.js', 'tests/online-check.js'], ['tests/lang-check.js'], ['tests/parity-check.js'], ['tests/view3d-check.js'], ['tests/team-check.js']]) {
+    for (const group of [['tests/arena-check.js', 'tests/iu-check.js', 'tests/online-check.js'], ['tests/lang-check.js'], ['tests/parity-check.js'], ['tests/view3d-check.js'], ['tests/team-check.js'], ['tests/demo-check.js']]) {
       const good = await Promise.all(group.map(run)), bad = group.filter((_, i) => !good[i])
       if (bad.length) { console.error(`\nStopped: ${bad.join(', ')} failed.`); process.exit(1) }
     }

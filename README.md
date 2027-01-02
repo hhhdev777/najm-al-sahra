@@ -9,7 +9,7 @@ The game code is shared. Only the packaging, the save storage and the online con
 | | Website version | IU Arena package |
 |---|---|---|
 | Entry | `index.html` | `arena/index.html` (built, don't edit by hand) |
-| Scripts | `vendor/three.min.js`, `sprites2d.js`, `lang/*.js`, `game.js`, `models3d.js`, `camel3d.js`, `view3d.js`, `net-ws.js`, `online.js`, `team.js` | `arena/game.js` = `vendor/three.min.js` + `sprites2d.js` + `lang/*.js` + `game.js` + `models3d.js` + `camel3d.js` + `view3d.js` + `net-iu.js` + `online.js` + `team.js` |
+| Scripts | `vendor/three.min.js`, `sprites2d.js`, `lang/*.js`, `game.js`, `models3d.js`, `camel3d.js`, `view3d.js`, `net-ws.js`, `online.js`, `team.js`, `demo.js` | `arena/game.js` = `vendor/three.min.js` + `sprites2d.js` + `lang/*.js` + `game.js` + `models3d.js` + `camel3d.js` + `view3d.js` + `net-iu.js` + `online.js` + `team.js` + `demo.js` |
 | Online rooms | the game's own server (`server/`) | IU Arena rooms (`IUArena.join`) |
 | Saves | browser storage, key `najm-v1` | `IUArena.storage`, key `progress.v1` |
 
@@ -36,6 +36,7 @@ The game code is shared. Only the packaging, the save storage and the online con
 | `lang/en.js`, `ru.js`, `ar.js`, `es.js` | Every word of the game, one file per language with the same keys |
 | `online.js` | Online explore with friends (shared by both packages) |
 | `team.js` | Online team race: rooms, teams and the shared race (shared by both packages) |
+| `demo.js` | The 29-second trailer for IU Arena's recorder, played by the real game. Off in normal play; see `IU-VIDEO.md` |
 | `view3d.js` | The 3D view (shared by both packages). It only draws; the rules stay in `game.js` |
 | `camel3d.js` | Camels, riders and people in 3D: fur, wool and linen, the bones, and the way a camel paces and gallops |
 | `models3d.js` | The shapes of the camel, tack, rider, robot jockey and people. Made by `tools/sculpt/build.js`, don't edit by hand |
@@ -112,6 +113,7 @@ npm test
 | `tests/view3d-check.js` | The 3D view on the Arena package: camera, steering, mouse, touch, switching, solid walls, a full race, a sandboxed frame, two friends in a room, and a browser without WebGL |
 | `tests/team-check.js` | Team race: a full race with the computer, then with friends and random players on the real server and in simulated IU rooms, including leaving, reconnecting, a hidden page, late players and false messages |
 | `tests/lang-check.js` | Languages: the four dictionaries compared without fallback, every screen, a race and the results in each language at both sizes (clipped, overlapping or untranslated text), Auto, switching during play, storage, and IU's `setLanguage` hook. Pictures in `tests/out/lang/` |
+| `tests/demo-check.js` | The trailer: IU's format, the same pictures in two recordings and in any order, full-size opaque pictures, no saves, points or connections, and nothing of it in normal play |
 | `tests/online-check.js` | The website's server and its rooms with several browser windows, including a dropped connection |
 
 The IUArena object in the tests is a **local simulation** (`tests/iu-sim.js`); no real IU test environment was available.

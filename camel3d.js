@@ -23,7 +23,7 @@ function geo(name) {
 const canvas = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); return c }
 let fur = null, weave = null, linen = null, curls = null
 // turns a grey picture into slopes (red, green) and height (blue)
-function relief(c, k) { const w = c.width, x = c.getContext('2d'), im = x.getImageData(0, 0, w, w), d = im.data, h = new Float32Array(w * w), m = w - 1; for (let i = 0; i < h.length; i++) h[i] = d[i * 4]; for (let y = 0; y < w; y++) for (let q = 0; q < w; q++) { const i = y * w + q; d[i * 4] = clamp(128 + (h[y * w + (q + 1 & m)] - h[y * w + (q + m & m)]) * k, 0, 255); d[i * 4 + 1] = clamp(128 + (h[(y + 1 & m) * w + q] - h[(y + m & m) * w + q]) * k, 0, 255); d[i * 4 + 2] = h[i] } x.putImageData(im, 0, 0); const t = new X.CanvasTexture(c); t.flipY = false; t.wrapS = t.wrapT = X.RepeatWrapping; t.anisotropy = 4; return t }
+function relief(c, k) { const w = c.width, x = c.getContext('2d'), im = x.getImageData(0, 0, w, w), d = im.data, h = new Float32Array(w * w), m = w - 1; for (let i = 0; i < h.length; i++) h[i] = d[i * 4]; for (let y = 0; y < w; y++) for (let q = 0; q < w; q++) { const i = y * w + q; d[i * 4] = clamp(128 + (h[y * w + (q + 1 & m)] - h[y * w + (q + m & m)]) * k, 0, 255); d[i * 4 + 1] = clamp(128 + (h[(y + 1 & m) * w + q] - h[(y + m & m) * w + q]) * k, 0, 255); d[i * 4 + 2] = h[i] } x.putImageData(im, 0, 0); const t = new X.CanvasTexture(c); t.flipY = false; t.wrapS = t.wrapT = X.RepeatWrapping; t.anisotropy = 2; return t }
 function textures() {
   fur = relief(canvas(512, 512, (c, w, h) => {            // strands run down the picture, in locks; it repeats without a seam
     c.fillStyle = '#6e6e6e'; c.fillRect(0, 0, w, h); c.lineCap = 'round'
@@ -71,7 +71,7 @@ function material(coat, tint, lite = false) {
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aC,aM;attribute vec2 aU;varying vec4 vC,vM;varying vec2 vU;varying vec3 vP,vR;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvC=aC;vM=aM;vU=aU;vP=position;vR=normal;')
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
 varying vec4 vC,vM;varying vec2 vU;varying vec3 vP,vR;uniform sampler2D uFur,uWv,uLin,uCur;uniform vec3 uCoat,uTint;float hF,gA;
-vec2 dH;float smp(sampler2D s,vec2 u,vec2 a,vec2 b,float w,float k){vec3 t=textureGrad(s,u,a,b).rgb;vec2 g=(t.rg-.502)*w*k;dH+=vec2(dot(g,a),dot(g,b));return t.b*w;}
+vec2 dH;float smp(sampler2D s,vec2 u,vec2 a,vec2 b,float w,float k){if(w<.06)return .5*w;vec3 t=textureGrad(s,u,a,b).rgb;vec2 g=(t.rg-.502)*w*k;dH+=vec2(dot(g,a),dot(g,b));return t.b*w;}
 float tri(sampler2D s,vec3 q,vec3 a,vec3 b,vec3 w,float k){return smp(s,q.xy,a.xy,b.xy,w.z,k)+smp(s,q.zx,a.zx,b.zx,w.y,k)+smp(s,q.zy,a.zy,b.zy,w.x,k);}
 vec3 bump(vec3 n,float k){vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition),r1=cross(py,n),r2=cross(n,px);float dt=dot(px,r1);vec3 g=sign(dt)*(dH.x*r1+dH.y*r2);return normalize(abs(dt)*n-k*g);}`)
       .replace('#include <color_fragment>', `

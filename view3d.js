@@ -304,7 +304,8 @@ function start() {
   if (R) return !lost
   try {
     const gl = cv3.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' }); if (!gl) return false
-    R = new X.WebGLRenderer({ canvas: cv3, context: gl, antialias: true }); R.shadowMap.enabled = true; R.shadowMap.type = X.PCFShadowMap
+    R = new X.WebGLRenderer({ canvas: cv3, context: gl, antialias: true }); R.shadowMap.enabled = true; if (G.REC) R.setOpaqueSort((a, b) => a.renderOrder - b.renderOrder || a.z - b.z)   // not by age, so that recordings are the same in any order
+    R.shadowMap.type = X.PCFShadowMap
     cv3.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true }); cv3.addEventListener('webglcontextrestored', () => { lost = false })
     materials(); scene = new X.Scene(); cam = new X.PerspectiveCamera(60, 1, 5, 16000)
     hemi = new X.HemisphereLight('#cfe8ff', '#d9a566', 1.7); sun = new X.DirectionalLight('#fff3dc', 2.6); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048)
@@ -333,7 +334,7 @@ function useWorld() {
   const ex = G.mode === 'explore', key = ex ? 'explore' : G.T.id
   if (key !== worldKey) {
     if (world) { if (world === explore) scene.remove(world); else dropWorld(world) }
-    if (ex) world = explore = explore || buildExplore(); else world = buildRace(G.T)
+    sd = 7; if (ex) world = explore = explore || buildExplore(); else world = buildRace(G.T)
     scene.add(world); worldKey = key; view.fresh = true; redrawBanner(world)
   }
   const lk = G.mode === 'race' && G.sunNow(); if (lk !== lightKey) { light(lk); lightKey = lk }
@@ -342,6 +343,7 @@ function useWorld() {
 /* ---------- picture quality follows the speed of the device (the same rule everywhere) ---------- */
 const Q = { lvl: 0, t: 0, n: 0, last: 0, slow: 0, steps: [2, 1.4, 1, .75] }
 function quality(now) {
+  if (G.REC) return                                  // a recording always has the finest picture
   const d = now - Q.last; Q.last = now; if (d > 0 && d < 400) { Q.t += d; Q.n++ }
   Q.slow = d > 140 && d < 8000 ? Q.slow + 1 : 0; if (Q.slow > 3) { if (Q.lvl < 3) { Q.lvl = Math.min(3, Q.lvl + 2); view.w = 0 } Q.slow = Q.t = Q.n = 0 }   // a very slow device: don't make the player wait
   if (Q.n >= 50 || Q.t > 2500 && Q.n > 7) { if (Q.t / Q.n > 31 && Q.lvl < 3) { Q.lvl++; view.w = 0 } Q.t = Q.n = 0 }
@@ -388,6 +390,7 @@ function moveCamera(dt, now) {
   const [x, y, z] = at(view.d); cam.position.set(x, Math.max(y, hAt(x, z) + 16), z); cam.lookAt(tx + ca * 46, ty + 58, tz + sa * 46)
   const fov = G.mode === 'attract' ? 52 : view.fov, vf = portrait ? clamp(2 * Math.atan(Math.tan(fov / 2 * Math.PI / 180) * .62 / cam.aspect) * 180 / Math.PI, fov, 84) : fov; if (Math.abs(cam.fov - vf) > .05) { cam.fov = vf; cam.updateProjectionMatrix() }
   api.yaw = view.yaw + view.ox
+  if (api.cine) { const q = api.cine(hAt); cam.position.set(...q.from); cam.lookAt(...q.at); tx = q.at[0]; tz = q.at[2]; if (Math.abs(cam.fov - q.fov) > .01) { cam.fov = q.fov; cam.updateProjectionMatrix() } }   // demo.js: a film camera
   sun.target.position.set(tx + ca * 230, ty, tz + sa * 230); sun.position.copy(sun.target.position).addScaledVector(sunDir, 1200); sky.position.copy(cam.position)
 }
 
@@ -428,7 +431,7 @@ function labels() {
 }
 function draw(dt) {
   if (!R || lost) return false
-  const ms = performance.now(), now = ms / 1000, [VW, VH, dpr] = G.size; quality(ms)
+  const ms = G.clock(), now = ms / 1000, [VW, VH, dpr] = G.size; quality(ms)
   if (view.w !== VW || view.h !== VH) { view.w = VW; view.h = VH; R.setPixelRatio(Math.min(dpr, Q.steps[Q.lvl])); R.setSize(VW, VH, false); cam.aspect = VW / Math.max(1, VH); cam.updateProjectionMatrix() }
   if (G.cur) unlock()
   useWorld(); if (G.player !== view.who) { view.who = G.player; view.fresh = true }
@@ -438,7 +441,7 @@ function draw(dt) {
   if (u.cars) { G.cars.forEach((c, i) => { const p = G.ptAt(c.s, W / 2 + 50 + (c.k % 2) * 30); u.cars[i].position.set(p.x, .8, p.y); u.cars[i].rotation.y = -p.a }); G.DATES.forEach((d, i) => { const k = u.dates[i]; if (!k) return; k.visible = d.on; k.position.set(d.x, 12 + Math.sin(now * 3 + d.x) * 2.5, d.y); k.rotation.y = now * 1.6 }); u.crowd.position.y = G.calm ? 0 : Math.abs(Math.sin(now * (G.race.won ? 9 : 3))) * (G.race.won ? 5 : 1.2) }
   cam.updateMatrixWorld(); R.render(scene, cam); labels(); return true
 }
-const api = { start, draw, stop: unlock, yaw: 0, get info() { return { calls: R?.info.render.calls, triangles: R?.info.render.triangles, quality: Q.lvl, camels: actors.size, ox: view.ox, oy: view.oy, camera: cam && cam.position.toArray(), locked: document.pointerLockElement === cv } } }
+const api = { start, draw, stop: unlock, yaw: 0, cine: null, reset() { Object.assign(view, { yaw: 0, ox: 0, oy: 0, idle: 9, d: 1, fresh: true, fov: 60, spin: 0 }); for (const [c, a] of actors) { scene.remove(a.root); actors.delete(c) } }, get info() { return { calls: R?.info.render.calls, triangles: R?.info.render.triangles, quality: Q.lvl, camels: actors.size, ox: view.ox, oy: view.oy, camera: cam && cam.position.toArray(), locked: document.pointerLockElement === cv } } }
 G.gfx.register(api)
 }
 }

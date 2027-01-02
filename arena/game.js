@@ -5415,6 +5415,10 @@ globalThis.NajmLang.es = {
 const $=i=>document.getElementById(i);
 const cv=$('cv'),g=cv.getContext('2d'),mm=$('mm'),mg=mm.getContext('2d');
 const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v;
+/* IU Arena's trailer recorder sets IUArenaRecording before the page starts. Only then does demo.js drive the game, picture by picture,
+   with its own clock and its own dice, so every recording is the same. No loop, sound, saves or points. In normal play this is off. */
+const REC=globalThis.IUArenaRecording===true;let recMs=0,recSeed=1;
+const clock=()=>REC?recMs:performance.now(),rand=()=>REC?(recSeed=recSeed*16807%2147483647)/2147483647:Math.random();
 let seed=11;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
 const rint=(a,b)=>a+Math.floor(rnd()*(b-a+1));
 const angDiff=(t,a)=>{let d=(t-a)%TAU;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;return d};
@@ -5426,7 +5430,7 @@ const LANGS=globalThis.NajmLang,CODES=['en','ru','ar','es'],LNAME={auto:'Auto',e
 const dict=k=>Object.fromEntries(CODES.map(c=>[c,LANGS[c][k]]));
 const TX=dict('ui'),ORD=dict('ord'),NAMES=dict('camels'),PHRASES=dict('phrases'),RACEFACTS=dict('raceFacts'),PT=dict('places');
 const isCode=c=>CODES.includes(c);
-function autoLang(){const base=v=>String(v||'').toLowerCase().split(/[-_]/)[0],a=base(globalThis.IUArena?.language);if(isCode(a))return a;
+function autoLang(){if(REC)return'en';const base=v=>String(v||'').toLowerCase().split(/[-_]/)[0],a=base(globalThis.IUArena?.language);if(isCode(a))return a;
   for(const v of navigator.languages?.length?navigator.languages:[navigator.language])if(isCode(base(v)))return base(v);return'en'}
 let choice='auto',lng=autoLang();                          // choice: 'auto' or a language the player picked
 document.documentElement.lang=lng;document.documentElement.dir=lng==='ar'?'rtl':'ltr';
@@ -5460,7 +5464,7 @@ function rawRead(k){if(iu)return iu.storage.getItem(k);try{const v=localStorage.
 const LKEY=iu?'settings.v1':'najm-settings';
 async function loadChoice(){let c=null;try{const r=await rawRead(LKEY),o=typeof r==='string'?JSON.parse(r):null;if(o&&o.v===1&&(o.lang==='auto'||isCode(o.lang)))c=o.lang}catch(e){}
   chosen=!!(c||S.lang);choice=c||S.lang||'auto';lng=choice==='auto'?autoLang():choice}
-function saveChoice(){const d=JSON.stringify({v:1,lang:choice});if(iu){try{Promise.resolve(iu.storage.setItem(LKEY,d)).catch(()=>{})}catch(e){}return}try{localStorage.setItem(LKEY,d)}catch(e){memory.set(LKEY,d)}}
+function saveChoice(){if(REC)return;const d=JSON.stringify({v:1,lang:choice});if(iu){try{Promise.resolve(iu.storage.setItem(LKEY,d)).catch(()=>{})}catch(e){}return}try{localStorage.setItem(LKEY,d)}catch(e){memory.set(LKEY,d)}}
 let chosen=false,tryOut=false;                             // tryOut: IU's language check switches without storing anything
 function setLang(c){choice=c==='auto'||isCode(c)?c:'auto';lng=choice==='auto'?autoLang():choice;if(!tryOut){chosen=true;saveChoice()}applyLang()}
 let saveWait=[],lastRev=null;
@@ -5478,7 +5482,7 @@ function sanitize(o){const c=fresh();if(!o||typeof o!=='object'||Array.isArray(o
   if(['easy','normal','pro'].includes(o.diff))c.diff=o.diff;
   if(isInt(o.laps,1,3))c.laps=o.laps;
   c.sunset=o.sunset===true;if(TRACK_IDS.includes(o.track))c.track=o.track;if(o.view==='3d')c.view='3d';if(isInt(o.team,0,1))c.team=o.team;if(isInt(o.rev,0,1e9))c.rev=o.rev;return c}
-async function load(d){let o=null;
+async function load(d){let o=null;if(REC){S=fresh();base=copyState(S);return}
   if(d&&d.save)o=d.save;
   else{try{const r=await rawRead(KEY);o=typeof r==='string'?JSON.parse(r):null}catch(e){o=null}}
   S=sanitize(o);base=copyState(S);await loadChoice()}
@@ -5493,7 +5497,7 @@ function merged(st){const m=copyState(st),b=base||fresh();
   m.cards=[...new Set([...st.cards,...added])].filter(c=>!removed.includes(c));
   m.points=clamp(st.points+(S.points-b.points)-20*twice,0,1e7);
   UPS.forEach(k=>m.up[k]=clamp(st.up[k]+(S.up[k]-b.up[k]),0,10));return m}
-function save(){const st=readStored();
+function save(){if(REC)return Promise.resolve('recording');const st=readStored();
   if(st&&base&&st.rev>base.rev){const m=merged(st);for(const k of Object.keys(S))delete S[k];Object.assign(S,m)}
   S.rev=Math.max(S.rev,st?st.rev:0,base?base.rev:0)+1;base=copyState(S);
   const data=JSON.stringify(Object.assign({v:1},S));
@@ -5584,7 +5588,7 @@ const BABY=[0,1,2,3,4].map(i=>({y:2330+i*35,o:i*.21}));
 
 /* ---------- camels ---------- */
 function stats(lv){return{top:300*(1+.035*lv.speed),acc:150*(1+.1*lv.start),turn:2.3*(1+.06*lv.turning),smax:100+12*lv.stamina,regen:9*(1+.12*lv.recovery),bm:1.3+.02*lv.yalla,bd:1.2+.1*lv.yalla,sand:Math.min(.9,.58+.03*lv.sand),draft:.05+.012*lv.draft}}
-function makeCamel(o){const c=Object.assign({x:0,y:0,a:0,v:0,prog:0,lastS:0,boostT:0,ph:Math.random()*6,amp:0,bub:null,wallCd:0,fin:null,mult:1,lane:0},o);c.st=stats(c.lv);c.stam=c.st.smax;return c}
+function makeCamel(o){const c=Object.assign({x:0,y:0,a:0,v:0,prog:0,lastS:0,boostT:0,ph:rand()*6,amp:0,bub:null,wallCd:0,fin:null,mult:1,lane:0},o);c.st=stats(c.lv);c.stam=c.st.smax;return c}
 const cname=c=>c.isP?t('you'):c.name||NAMES[L_()][c.nameI];
 // name label: text and colour (team races show the team's mark and colour)
 const short=n=>{const a=[...n];return a.length>16?a.slice(0,15).join('')+'\u2026':n};   // long nicknames, above the camels only
@@ -5608,7 +5612,7 @@ let teamRace=false;
 const sunNow=()=>race.net?race.sun:S.sunset;
 // tm: a team race; tm.net: an online one, where the room decides the grid and every camel is equally strong
 function setupRace(attract,tm){
-  setTrack(tm&&tm.net?tm.track:S.track);camels=[];player=null;seed=(Date.now()%99991)+1;
+  setTrack(tm&&tm.net?tm.track:S.track);camels=[];player=null;seed=REC?recSeed%99991+1:(Date.now()%99991)+1;
   const avg=UPS.reduce((s,k)=>s+S.up[k],0)/UPS.length;
   const grid=tm?tm.grid||TEAMGRID.map(team=>({team})):null,used=[0,0],pSlot=attract?-1:tm?(tm.net?tm.me:S.team?4:5):5;let ni=0;
   for(let i=0;i<8;i++){const row=i>>2,lane=[-78,-26,26,78][i&3];const p=ptAt(S0-70-row*80,lane);let c;
@@ -5688,7 +5692,7 @@ function readInput(){
 
 /* ---------- audio ---------- */
 let ac=null;
-function beep(f,d){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),v=ac.createGain();o.frequency.value=f;o.type='triangle';v.gain.setValueAtTime(.12,ac.currentTime);v.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(v).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+function beep(f,d){if(REC)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),v=ac.createGain();o.frequency.value=f;o.type='triangle';v.gain.setValueAtTime(.12,ac.currentTime);v.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(v).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
 
 /* ---------- simulation ---------- */
 function bubble(c,txt,t=1.6){c.bub={get txt(){return say1(txt)},t}}
@@ -5724,7 +5728,7 @@ function ai(c){
   if(player&&!race.net&&!c.fin&&race.state!=='cd'){const d=c.prog-player.prog;if(d<-380)rub=1.07;else if(d>520)rub=S.diff==='easy'?.9:S.diff==='normal'?.96:1}
   c.mult=(c.skill||1)*(race.net?DIFF.normal:player?DIFF[S.diff]:1)*rub;
   const da=turnAhead(s,60,320),straight=da<.25,thr=da>.7?Math.max(.6,1-(da-.7)*.45):1;
-  return{thr,brk:false,steer:0,target:Math.atan2(p.y-c.y,p.x-c.x),boost:straight&&c.stam>=c.st.smax*.95&&Math.random()<.012}
+  return{thr,brk:false,steer:0,target:Math.atan2(p.y-c.y,p.x-c.x),boost:straight&&c.stam>=c.st.smax*.95&&rand()<.012}
 }
 function separate(){for(let i=0;i<camels.length;i++)for(let j=i+1;j<camels.length;j++){const a=camels[i],b=camels[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d>0&&d<32){const p=a.remote===b.remote?(32-d)/2:32-d,nx=dx/d,ny=dy/d;if(!a.remote){a.x-=nx*p;a.y-=ny*p}if(!b.remote){b.x+=nx*p;b.y+=ny*p}}}}
 function updRace(dt,inp){
@@ -5772,14 +5776,14 @@ function commentary(dt){
   if(!player.fin&&player.v>40&&player.ds<0)race.ww+=dt;else race.ww=0;
   if(race.ww>.8&&race.t-race.lastWW>2.5){race.lastWW=race.t;com(()=>t('wrong'))}
 }
-let comT=0,comM='';function com(m){const e=$('com');comM=m;e.textContent=say1(m);e.classList.add('on');clearTimeout(comT);comT=setTimeout(()=>e.classList.remove('on'),2200)}
-function cheer(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const n=Math.floor(ac.sampleRate*1.6),b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/n);
+let comT=0,comM='',comAt=-1e9,toastAt=-1e9;function com(m){const e=$('com');comM=m;comAt=clock();e.textContent=say1(m);e.classList.add('on');clearTimeout(comT);comT=setTimeout(()=>e.classList.remove('on'),2200)}
+function cheer(){if(REC)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const n=Math.floor(ac.sampleRate*1.6),b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/n);
   const src=ac.createBufferSource(),f=ac.createBiquadFilter(),v=ac.createGain();f.type='bandpass';f.frequency.value=1100;f.Q.value=.5;v.gain.value=.3;src.buffer=b;src.connect(f).connect(v).connect(ac.destination);src.start()}catch(e){}}
-let parts=[];const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
-function dust(dt){if(!calm)for(const c of camels){if(c.v>110&&parts.length<360&&Math.random()<c.v/300*dt*38)parts.push({x:c.x-Math.cos(c.a)*26+(Math.random()-.5)*14,y:c.y-Math.sin(c.a)*26+(Math.random()-.5)*14,vx:-Math.cos(c.a)*30+(Math.random()-.5)*30,vy:-Math.sin(c.a)*30+(Math.random()-.5)*30,l:0,m:.6+Math.random()*.5,r:5+Math.random()*6})}
+let parts=[];const calm=!REC&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+function dust(dt){if(!calm)for(const c of camels){if(c.v>110&&parts.length<360&&rand()<c.v/300*dt*38)parts.push({x:c.x-Math.cos(c.a)*26+(rand()-.5)*14,y:c.y-Math.sin(c.a)*26+(rand()-.5)*14,vx:-Math.cos(c.a)*30+(rand()-.5)*30,vy:-Math.sin(c.a)*30+(rand()-.5)*30,l:0,m:.6+rand()*.5,r:5+rand()*6})}
   for(const p of parts){p.l+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=dt*14}parts=parts.filter(p=>p.l<p.m)}
 function drawDust(){for(const p of parts){g.fillStyle=`rgba(214,168,104,${((1-p.l/p.m)*.5).toFixed(3)})`;g.beginPath();g.arc(p.x,p.y,p.r,0,TAU);g.fill()}}
-function drawDates(){const now=performance.now()/1000;for(const d of DATES){if(!d.on)continue;const k=1+Math.sin(now*4+d.x)*.08;g.save();g.translate(d.x,d.y);g.scale(k,k);
+function drawDates(){const now=clock()/1000;for(const d of DATES){if(!d.on)continue;const k=1+Math.sin(now*4+d.x)*.08;g.save();g.translate(d.x,d.y);g.scale(k,k);
   g.fillStyle='rgba(90,50,20,.25)';g.beginPath();g.ellipse(4,6,18,9,0,0,TAU);g.fill();g.fillStyle='#3fa34a';g.beginPath();g.ellipse(0,0,20,8,.5,0,TAU);g.fill();
   for(const[x,y]of[[-6,-2],[4,-5],[2,5]]){g.fillStyle='#6b2f14';g.beginPath();g.ellipse(x,y,6,8.5,.3,0,TAU);g.fill();g.fillStyle='rgba(255,220,180,.6)';g.beginPath();g.ellipse(x-2,y-3,1.8,3,.3,0,TAU);g.fill()}g.restore()}}
 let nearPlace=null;
@@ -5798,7 +5802,7 @@ function updExplore(dt,inp){
 
 /* ---------- drawing ---------- */
 let dpr=1,VW=0,VH=0;
-function resize(){dpr=Math.min(2,devicePixelRatio||1);VW=cv.clientWidth;VH=cv.clientHeight;cv.width=Math.round(VW*dpr);cv.height=Math.round(VH*dpr)}
+function resize(){if(REC){dpr=1;VW=cv.width=1280;VH=cv.height=720;return}dpr=Math.min(2,devicePixelRatio||1);VW=cv.clientWidth;VH=cv.clientHeight;cv.width=Math.round(VW*dpr);cv.height=Math.round(VH*dpr)}
 addEventListener('resize',resize);
 function stadium(rad){g.beginPath();g.moveTo(-L/2,rad);g.lineTo(L/2,rad);g.arc(L/2,0,rad,Math.PI/2,-Math.PI/2,true);g.lineTo(-L/2,-rad);g.arc(-L/2,0,rad,-Math.PI/2,Math.PI/2,true);g.closePath()}
 function ripples(list,vb){g.lineWidth=3;g.lineCap='round';
@@ -5872,7 +5876,7 @@ function drawExplore(vb){
   g.lineCap='round';g.lineJoin='round';g.beginPath();WADI.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.strokeStyle='#d8b07a';g.lineWidth=96;g.stroke();g.strokeStyle='#cfa36a';g.lineWidth=60;g.stroke();
   g.fillStyle='#a99a8a';for(let i=0;i<60;i++){const k=i/60*(WADI.length-1),a=WADI[Math.floor(k)],b=WADI[Math.min(WADI.length-1,Math.floor(k)+1)],f=k%1;g.beginPath();g.arc(a[0]+(b[0]-a[0])*f+Math.sin(i*7)*30,a[1]+(b[1]-a[1])*f+Math.cos(i*5)*14,5,0,TAU);g.fill()}
   // falaj
-  g.beginPath();FALAJ.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.strokeStyle='#b9a48a';g.lineWidth=28;g.stroke();g.strokeStyle='#3fb6d0';g.lineWidth=14;g.stroke();g.setLineDash([10,26]);g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=3;g.lineDashOffset=-performance.now()/40;g.stroke();g.setLineDash([]);
+  g.beginPath();FALAJ.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.strokeStyle='#b9a48a';g.lineWidth=28;g.stroke();g.strokeStyle='#3fb6d0';g.lineWidth=14;g.stroke();g.setLineDash([10,26]);g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=3;g.lineDashOffset=-clock()/40;g.stroke();g.setLineDash([]);
   // oasis
   g.fillStyle='#8cc764';g.beginPath();g.ellipse(1300,1060,170,120,0,0,TAU);g.fill();
   const og=g.createRadialGradient(1280,1040,10,1300,1060,130);og.addColorStop(0,'#5fd0e6');og.addColorStop(1,'#1d84aa');g.fillStyle=og;g.beginPath();g.ellipse(1300,1060,125,85,0,0,TAU);g.fill();
@@ -5891,7 +5895,7 @@ function drawExplore(vb){
   // falcon perch
   g.save();g.translate(900,1650);g.fillStyle='rgba(90,50,20,.25)';g.beginPath();g.ellipse(10,12,60,26,0,0,TAU);g.fill();
   g.fillStyle='#8a5a2e';g.beginPath();g.arc(0,0,16,0,TAU);g.fill();g.fillStyle='#d9a066';g.beginPath();g.arc(0,0,10,0,TAU);g.fill();
-  const fl=Math.sin(performance.now()/300)*.12;g.fillStyle='#7b5230';for(const s of[-1,1]){g.save();g.scale(s,1);g.rotate(fl);g.beginPath();g.moveTo(4,-4);g.quadraticCurveTo(40,-30,62,-6);g.quadraticCurveTo(40,-8,6,6);g.fill();g.restore()}
+  const fl=Math.sin(clock()/300)*.12;g.fillStyle='#7b5230';for(const s of[-1,1]){g.save();g.scale(s,1);g.rotate(fl);g.beginPath();g.moveTo(4,-4);g.quadraticCurveTo(40,-30,62,-6);g.quadraticCurveTo(40,-8,6,6);g.fill();g.restore()}
   g.fillStyle='#6a4426';g.beginPath();g.ellipse(0,0,9,16,0,0,TAU);g.fill();g.fillStyle='#f3e3c3';g.beginPath();g.arc(0,-12,6,0,TAU);g.fill();g.fillStyle='#f2b632';g.beginPath();g.moveTo(-3,-17);g.lineTo(3,-17);g.lineTo(0,-23);g.fill();g.restore();
   // camel farm
   g.strokeStyle='#8a5a2e';g.lineWidth=6;g.setLineDash([14,10]);g.strokeRect(480,590,340,260);g.setLineDash([]);
@@ -5909,7 +5913,7 @@ function drawExplore(vb){
 function tent(x,y,w,h){g.fillStyle='rgba(30,20,15,.3)';g.fillRect(x-w/2+8,y-h/2+8,w,h);g.fillStyle='#2b211d';g.fillRect(x-w/2,y-h/2,w,h);
   for(let k=0;k*16<w;k++){g.fillStyle=k%2?'#d4202c':'#fff';g.fillRect(x-w/2+k*16,y+h/2-9,Math.min(16,w-k*16),9)}g.strokeStyle='rgba(255,255,255,.18)';g.lineWidth=2;for(let k=1;k<4;k++){g.beginPath();g.moveTo(x-w/2,y-h/2+k*h/4);g.lineTo(x+w/2,y-h/2+k*h/4);g.stroke()}}
 function drawNew(){
-  const now=performance.now()/1000;
+  const now=clock()/1000;
   // rose terraces on the mountain
   for(let i=0;i<5;i++){const y=150+i*44;g.fillStyle=i%2?'#6a9c43':'#7cae4f';g.beginPath();g.roundRect(600+i*12,y,460-i*24,34,14);g.fill();g.fillStyle='#a88866';g.fillRect(604+i*12,y+30,452-i*24,5);
     g.fillStyle='#ff6fa3';for(let k=0;k<12;k++){g.beginPath();g.arc(625+i*12+k*(410-i*24)/11,y+16+Math.sin(k*3+i)*6,5,0,TAU);g.fill()}}
@@ -5975,7 +5979,7 @@ function labels(){const s=[...drawn].join(' \u00b7 ');if(s===drawnText)return;dr
   cv.toggleAttribute('data-iu-i18n',new Set(s.match(/\p{L}{2,}/gu)).size>1)}
 function render(){drawn.clear();draw();labels()}
 function draw(){
-  if(cv.width!==Math.round(cv.clientWidth*dpr))resize();
+  if(!REC&&cv.width!==Math.round(cv.clientWidth*dpr))resize();
   g.setTransform(dpr,0,0,dpr,0,0);
   if(in3d()){g.clearRect(0,0,VW,VH);if(gfx.v3.draw(frameDt)){drawMini();return}failed3d=true;applyView();toast(()=>t('no3d'))}
   const base=clamp(Math.min(VW,VH)/720,.55,1.35);const z=base*(mode==='attract'?.8:mode==='explore'?.95:1)*(mode==='race'&&player?1-.14*clamp(player.v/420,0,1):1);
@@ -6015,12 +6019,15 @@ function updHud(){
 function standings(){return race.order?race.order.map(i=>camels[i]):[...camels].sort((a,b)=>(a.fin!=null&&b.fin!=null)?a.fin-b.fin:(a.fin!=null?-1:b.fin!=null?1:b.prog-a.prog))}
 
 /* ---------- loop ---------- */
-let last=performance.now(),frameDt=0;
+let last=clock(),frameDt=0;
 function loop(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;frameDt=dt;pollPad();
   const inp=readInput();
   // an online race goes on for the others while this player looks at the pause screen; it stops only without a connection
-  const online=mode==='race'&&race.net;
+  tick(dt,inp);
+  if(net.onFrame)net.onFrame(dt);
+  render();requestAnimationFrame(loop)}
+function tick(dt,inp){const online=mode==='race'&&race.net;
   if(online?!race.hold:!paused){
     if(mode==='race'||mode==='attract')updRace(dt,online&&paused?{thr:0,brk:true,steer:0,target:null,boost:false,act:false}:inp);else if(mode==='explore')updExplore(dt,inp);
     dust(dt);
@@ -6028,9 +6035,7 @@ function loop(now){
     if(mode==='attract'){const lead=camels.reduce((a,b)=>b.prog>a.prog?b:a);tx=lead.x;ty=lead.y}
     else{tx=player.x+Math.cos(player.a)*player.v*.35;ty=player.y+Math.sin(player.a)*player.v*.35}
     const k=Math.min(1,dt*4);cam.x+=(tx-cam.x)*k;cam.y+=(ty-cam.y)*k;
-    updHud()}
-  if(net.onFrame)net.onFrame(dt);
-  render();requestAnimationFrame(loop)}
+    updHud()}}
 
 /* ---------- UI ---------- */
 const screens=['lang','age','blocked','menu','setup','team','shop','set','confirm','res','pause','card'];
@@ -6062,7 +6067,7 @@ function renderShop(){$('shopPts').textContent=t('ptsFmt',{n:num(S.points),count
   $('shopGrid').innerHTML=UPS.map(k=>{const lv=S.up[k],c=upCost(lv),mx=lv>=10;return`<div class="up"><h3>${t('up_'+k)}</h3><p>${t('ud_'+k)}</p><div class="pips">${Array.from({length:10},(_,i)=>`<i class="${i<lv?'on':''}"></i>`).join('')}</div><p>${t('lvlFmt',{n:num(lv)})}</p><button class="btn" data-up="${k}" ${mx||S.points<c?'disabled':''}>${mx?t('maxed'):t('buyFmt',{c:num(c)})}</button></div>`}).join('')}
 function renderSet(){document.querySelectorAll('[data-diff]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.diff===S.diff));
   const a=age();$('chatInfo').textContent=a>=10?t('chatFree',{a:num(a)}):t('chatKid',{a:num(a)})}
-let toastT=0,toastM='';function toast(m){const e=$('toast');toastM=m;e.textContent=say1(m);e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),1500)}
+let toastT=0,toastM='';function toast(m){const e=$('toast');toastM=m;toastAt=clock();e.textContent=say1(m);e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),1500)}
 function drawPreview(id){const cv2=$('trkPrev'),c2=cv2.getContext('2d'),t2=buildTrack(id),w=cv2.width,h=cv2.height;c2.setTransform(1,0,0,1,0,0);c2.clearRect(0,0,w,h);
   const sc=Math.min((w-40)/(t2.x1-t2.x0+W),(h-30)/(t2.y1-t2.y0+W));c2.setTransform(sc,0,0,sc,w/2-(t2.x0+t2.x1)/2*sc,h/2-(t2.y0+t2.y1)/2*sc);c2.lineJoin='round';
   c2.strokeStyle='#c98f4a';c2.lineWidth=W+60;c2.stroke(t2.paths.c);c2.strokeStyle='#fff6e3';c2.lineWidth=W;c2.stroke(t2.paths.c);
@@ -6134,12 +6139,23 @@ $('bCardClose').onclick=closeCard;$('bRaceNow').onclick=()=>{teamRace=false;star
 function route(){applyLang();if(!chosen)return show('lang');if(!S.dob&&!S.ageSet)return show('age');if(age()<7)return show('blocked');toMenu()}
 
 let bootDone;const bootP=new Promise(r=>bootDone=r);
-async function boot(d){await load(d);window.claude?.hot?.snapshot?.(()=>({save:S}));resize();setupRace(true);const l=camels[0];cam.x=l.x;cam.y=l.y;route();bootDone();requestAnimationFrame(t=>{last=t;loop(t)})}
-globalThis.NajmGame={net,t,L_,fill,dict,num,age,toast,show,screens,startExplore,toMenu,makeCamel,COLORS,beep,isTouch,bootP,get player(){return player},get mode(){return mode},get cur(){return cur},
+async function boot(d){await load(d);window.claude?.hot?.snapshot?.(()=>({save:S}));resize();setupRace(true);const l=camels[0];cam.x=l.x;cam.y=l.y;route();bootDone();if(REC)return;requestAnimationFrame(t=>{last=t;loop(t)})}
+globalThis.NajmGame={REC,clock,net,t,L_,fill,dict,num,age,toast,show,screens,startExplore,toMenu,makeCamel,COLORS,beep,isTouch,bootP,get player(){return player},get mode(){return mode},get cur(){return cur},
   // for view3d.js: read-only access to what the game draws
   langRow,startNetRace,backdrop,chatMsg,renderSetup,tag,sunNow,near,TRACK_IDS,PHRASES,TEAMGRID,TEAMC,TEAMMARK,bubble,short,
   FORT,gfx,cname,ptAt,calm,pill,g,PLACES,PT,W,EW,EH,SEA,WADI,FALAJ,EPALMS,DUNES,RED,FRANK,BABY,TPALMS,CROWD,OBST,WALLS,buildTrack,
   get S(){return S},get T(){return T},get S0(){return S0},get SAND(){return SAND},get DATES(){return DATES},get camels(){return camels},get farm(){return farm},get cars(){return cars},get parts(){return parts},get race(){return race},get gp(){return gp},get size(){return[VW,VH,dpr]}};
+if(REC)globalThis.NajmGame.rec={           // for demo.js only
+  // start a scene from the same point every time. o: explore, track, laps, sun, team, view, lv (upgrades), s (dice)
+  scene(o){recMs=1e6;recSeed=o.s||1;S=fresh();S.view=o.view||'3d';S.track=o.track||'oval';S.sunset=!!o.sun;S.laps=o.laps||1;S.team=o.team||0;UPS.forEach(k=>S.up[k]=o.lv??5);comAt=toastAt=-1e9;failed3d=false;
+    if(S.view==='3d'&&!(gfx.v3&&gfx.v3.start()))failed3d=true;if(o.explore)startExplore();else{teamRace=o.team!=null;startRace();race.shown=true}gfx.v3?.reset();applyView()},
+  // put a camel on the track: s along it, off sideways, v speed, lap number for the distance
+  put(c,s,off,v,lap=0){const p=ptAt(s,off);Object.assign(c,{x:p.x,y:p.y,a:p.a,v,ti:-1,ph:rand()*6,lane:off,amp:Math.min(1,v/140)});c.lastS=sOfC(c);c.prog=((c.lastS-S0+P/2)%P+P)%P-P/2+lap*P},
+  go(t=5){race.state='run';race.t=t;race.pp=standings().indexOf(player);race.leader=standings()[0];race.lastLead=t;race.lastUp=t;race.lastTurn=t},
+  tick(dt,inp){recMs+=dt*1000;tick(dt,{thr:1,brk:false,steer:0,target:null,boost:false,act:false,...inp})},
+  render(dt){frameDt=dt;render()},near,cam,standings,teamScore,turnAhead,
+  get now(){return recMs},get P(){return P},get LAPS(){return LAPS},
+  get banner(){const k=(clock()-comAt)/1000;return k<2.2?[say1(comM),k]:null},get toast(){const k=(clock()-toastAt)/1000;return k<1.5?[say1(toastM),k]:null}};
 /* Test hooks used by IU Arena's automatic checks. They only observe the real game. */
 globalThis.IUArenaTest={
   /* Opens the real pause screen (during play) or the real menu, presses the language button there and waits until it is drawn.
@@ -6186,7 +6202,7 @@ function geo(name) {
 const canvas = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); return c }
 let fur = null, weave = null, linen = null, curls = null
 // turns a grey picture into slopes (red, green) and height (blue)
-function relief(c, k) { const w = c.width, x = c.getContext('2d'), im = x.getImageData(0, 0, w, w), d = im.data, h = new Float32Array(w * w), m = w - 1; for (let i = 0; i < h.length; i++) h[i] = d[i * 4]; for (let y = 0; y < w; y++) for (let q = 0; q < w; q++) { const i = y * w + q; d[i * 4] = clamp(128 + (h[y * w + (q + 1 & m)] - h[y * w + (q + m & m)]) * k, 0, 255); d[i * 4 + 1] = clamp(128 + (h[(y + 1 & m) * w + q] - h[(y + m & m) * w + q]) * k, 0, 255); d[i * 4 + 2] = h[i] } x.putImageData(im, 0, 0); const t = new X.CanvasTexture(c); t.flipY = false; t.wrapS = t.wrapT = X.RepeatWrapping; t.anisotropy = 4; return t }
+function relief(c, k) { const w = c.width, x = c.getContext('2d'), im = x.getImageData(0, 0, w, w), d = im.data, h = new Float32Array(w * w), m = w - 1; for (let i = 0; i < h.length; i++) h[i] = d[i * 4]; for (let y = 0; y < w; y++) for (let q = 0; q < w; q++) { const i = y * w + q; d[i * 4] = clamp(128 + (h[y * w + (q + 1 & m)] - h[y * w + (q + m & m)]) * k, 0, 255); d[i * 4 + 1] = clamp(128 + (h[(y + 1 & m) * w + q] - h[(y + m & m) * w + q]) * k, 0, 255); d[i * 4 + 2] = h[i] } x.putImageData(im, 0, 0); const t = new X.CanvasTexture(c); t.flipY = false; t.wrapS = t.wrapT = X.RepeatWrapping; t.anisotropy = 2; return t }
 function textures() {
   fur = relief(canvas(512, 512, (c, w, h) => {            // strands run down the picture, in locks; it repeats without a seam
     c.fillStyle = '#6e6e6e'; c.fillRect(0, 0, w, h); c.lineCap = 'round'
@@ -6234,7 +6250,7 @@ function material(coat, tint, lite = false) {
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aC,aM;attribute vec2 aU;varying vec4 vC,vM;varying vec2 vU;varying vec3 vP,vR;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvC=aC;vM=aM;vU=aU;vP=position;vR=normal;')
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
 varying vec4 vC,vM;varying vec2 vU;varying vec3 vP,vR;uniform sampler2D uFur,uWv,uLin,uCur;uniform vec3 uCoat,uTint;float hF,gA;
-vec2 dH;float smp(sampler2D s,vec2 u,vec2 a,vec2 b,float w,float k){vec3 t=textureGrad(s,u,a,b).rgb;vec2 g=(t.rg-.502)*w*k;dH+=vec2(dot(g,a),dot(g,b));return t.b*w;}
+vec2 dH;float smp(sampler2D s,vec2 u,vec2 a,vec2 b,float w,float k){if(w<.06)return .5*w;vec3 t=textureGrad(s,u,a,b).rgb;vec2 g=(t.rg-.502)*w*k;dH+=vec2(dot(g,a),dot(g,b));return t.b*w;}
 float tri(sampler2D s,vec3 q,vec3 a,vec3 b,vec3 w,float k){return smp(s,q.xy,a.xy,b.xy,w.z,k)+smp(s,q.zx,a.zx,b.zx,w.y,k)+smp(s,q.zy,a.zy,b.zy,w.x,k);}
 vec3 bump(vec3 n,float k){vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition),r1=cross(py,n),r2=cross(n,px);float dt=dot(px,r1);vec3 g=sign(dt)*(dH.x*r1+dH.y*r2);return normalize(abs(dt)*n-k*g);}`)
       .replace('#include <color_fragment>', `
@@ -6627,7 +6643,8 @@ function start() {
   if (R) return !lost
   try {
     const gl = cv3.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' }); if (!gl) return false
-    R = new X.WebGLRenderer({ canvas: cv3, context: gl, antialias: true }); R.shadowMap.enabled = true; R.shadowMap.type = X.PCFShadowMap
+    R = new X.WebGLRenderer({ canvas: cv3, context: gl, antialias: true }); R.shadowMap.enabled = true; if (G.REC) R.setOpaqueSort((a, b) => a.renderOrder - b.renderOrder || a.z - b.z)   // not by age, so that recordings are the same in any order
+    R.shadowMap.type = X.PCFShadowMap
     cv3.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true }); cv3.addEventListener('webglcontextrestored', () => { lost = false })
     materials(); scene = new X.Scene(); cam = new X.PerspectiveCamera(60, 1, 5, 16000)
     hemi = new X.HemisphereLight('#cfe8ff', '#d9a566', 1.7); sun = new X.DirectionalLight('#fff3dc', 2.6); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048)
@@ -6656,7 +6673,7 @@ function useWorld() {
   const ex = G.mode === 'explore', key = ex ? 'explore' : G.T.id
   if (key !== worldKey) {
     if (world) { if (world === explore) scene.remove(world); else dropWorld(world) }
-    if (ex) world = explore = explore || buildExplore(); else world = buildRace(G.T)
+    sd = 7; if (ex) world = explore = explore || buildExplore(); else world = buildRace(G.T)
     scene.add(world); worldKey = key; view.fresh = true; redrawBanner(world)
   }
   const lk = G.mode === 'race' && G.sunNow(); if (lk !== lightKey) { light(lk); lightKey = lk }
@@ -6665,6 +6682,7 @@ function useWorld() {
 /* ---------- picture quality follows the speed of the device (the same rule everywhere) ---------- */
 const Q = { lvl: 0, t: 0, n: 0, last: 0, slow: 0, steps: [2, 1.4, 1, .75] }
 function quality(now) {
+  if (G.REC) return                                  // a recording always has the finest picture
   const d = now - Q.last; Q.last = now; if (d > 0 && d < 400) { Q.t += d; Q.n++ }
   Q.slow = d > 140 && d < 8000 ? Q.slow + 1 : 0; if (Q.slow > 3) { if (Q.lvl < 3) { Q.lvl = Math.min(3, Q.lvl + 2); view.w = 0 } Q.slow = Q.t = Q.n = 0 }   // a very slow device: don't make the player wait
   if (Q.n >= 50 || Q.t > 2500 && Q.n > 7) { if (Q.t / Q.n > 31 && Q.lvl < 3) { Q.lvl++; view.w = 0 } Q.t = Q.n = 0 }
@@ -6711,6 +6729,7 @@ function moveCamera(dt, now) {
   const [x, y, z] = at(view.d); cam.position.set(x, Math.max(y, hAt(x, z) + 16), z); cam.lookAt(tx + ca * 46, ty + 58, tz + sa * 46)
   const fov = G.mode === 'attract' ? 52 : view.fov, vf = portrait ? clamp(2 * Math.atan(Math.tan(fov / 2 * Math.PI / 180) * .62 / cam.aspect) * 180 / Math.PI, fov, 84) : fov; if (Math.abs(cam.fov - vf) > .05) { cam.fov = vf; cam.updateProjectionMatrix() }
   api.yaw = view.yaw + view.ox
+  if (api.cine) { const q = api.cine(hAt); cam.position.set(...q.from); cam.lookAt(...q.at); tx = q.at[0]; tz = q.at[2]; if (Math.abs(cam.fov - q.fov) > .01) { cam.fov = q.fov; cam.updateProjectionMatrix() } }   // demo.js: a film camera
   sun.target.position.set(tx + ca * 230, ty, tz + sa * 230); sun.position.copy(sun.target.position).addScaledVector(sunDir, 1200); sky.position.copy(cam.position)
 }
 
@@ -6751,7 +6770,7 @@ function labels() {
 }
 function draw(dt) {
   if (!R || lost) return false
-  const ms = performance.now(), now = ms / 1000, [VW, VH, dpr] = G.size; quality(ms)
+  const ms = G.clock(), now = ms / 1000, [VW, VH, dpr] = G.size; quality(ms)
   if (view.w !== VW || view.h !== VH) { view.w = VW; view.h = VH; R.setPixelRatio(Math.min(dpr, Q.steps[Q.lvl])); R.setSize(VW, VH, false); cam.aspect = VW / Math.max(1, VH); cam.updateProjectionMatrix() }
   if (G.cur) unlock()
   useWorld(); if (G.player !== view.who) { view.who = G.player; view.fresh = true }
@@ -6761,7 +6780,7 @@ function draw(dt) {
   if (u.cars) { G.cars.forEach((c, i) => { const p = G.ptAt(c.s, W / 2 + 50 + (c.k % 2) * 30); u.cars[i].position.set(p.x, .8, p.y); u.cars[i].rotation.y = -p.a }); G.DATES.forEach((d, i) => { const k = u.dates[i]; if (!k) return; k.visible = d.on; k.position.set(d.x, 12 + Math.sin(now * 3 + d.x) * 2.5, d.y); k.rotation.y = now * 1.6 }); u.crowd.position.y = G.calm ? 0 : Math.abs(Math.sin(now * (G.race.won ? 9 : 3))) * (G.race.won ? 5 : 1.2) }
   cam.updateMatrixWorld(); R.render(scene, cam); labels(); return true
 }
-const api = { start, draw, stop: unlock, yaw: 0, get info() { return { calls: R?.info.render.calls, triangles: R?.info.render.triangles, quality: Q.lvl, camels: actors.size, ox: view.ox, oy: view.oy, camera: cam && cam.position.toArray(), locked: document.pointerLockElement === cv } } }
+const api = { start, draw, stop: unlock, yaw: 0, cine: null, reset() { Object.assign(view, { yaw: 0, ox: 0, oy: 0, idle: 9, d: 1, fresh: true, fov: 60, spin: 0 }); for (const [c, a] of actors) { scene.remove(a.root); actors.delete(c) } }, get info() { return { calls: R?.info.render.calls, triangles: R?.info.render.triangles, quality: Q.lvl, camels: actors.size, ox: view.ox, oy: view.oy, camera: cam && cam.position.toArray(), locked: document.pointerLockElement === cv } } }
 G.gfx.register(api)
 }
 }
@@ -7470,5 +7489,131 @@ chain('onFrame', dt => {
 
 G.net.team = { get lob() { return lob }, get slot() { return slot }, get leading() { return leading() }, get known() { return known }, get heard() { return heardPhrases }, get others() { return others.size }, get code() { return code } }   // for tests: read only
 G.bootP.then(texts)
+}
+}
+
+/* Najm Al Sahra: the trailer, for IU Arena's recorder. Does nothing unless IUArenaRecording is true before the page starts.
+   It plays the real game (the same race, team race and world, rivals, speeds and both views) with a simulated player and film cameras,
+   one picture at a time. No page clock, loop, network, saves or points. The shots are described in IU-VIDEO.md: change both together. */
+{
+const G = globalThis.NajmGame
+if (G && G.REC && G.rec) {
+const R = G.rec, TAU = Math.PI * 2, W = 1280, H = 720, FONT = "'Baloo Bhaijaan 2',system-ui,sans-serif", clamp = (v, a, b) => v < a ? a : v > b ? b : v, mix = (a, b, t) => a + (b - a) * t, ease = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t) }
+const out = document.createElement('canvas'); out.width = W; out.height = H; const g = out.getContext('2d', { alpha: false })
+const BPM = 120
+
+/* ---------- the simulated player ---------- */
+const me = () => G.player, rivals = () => G.camels.filter(c => !c.isP)
+const ride = (lane, more) => { const c = me(), p = G.ptAt(c.lastS + 150, lane); return { target: Math.atan2(p.y - c.y, p.x - c.x), ...more } }          // W held, steering along a lane
+const go = (x, y, more) => { const c = me(); return { target: Math.atan2(y - c.y, x - c.x), ...more } }
+const press = (t, dt, at) => t <= at && at < t + dt                                                                                                    // a button pressed once, at this second
+// rivals on the track: [distance in front of the player, lane, speed, strength]
+const pack = (s, list, lap = 0) => rivals().forEach((c, i) => { const [d, off, v, k] = list[i % list.length]; R.put(c, s + d - Math.floor(i / list.length) * 420, off, v, lap); c.skill = k })
+const onTrack = (s, off, h) => { const p = G.ptAt(s, off); return [p.x, h, p.y] }
+const noDates = () => G.DATES.forEach(d => { d.on = false; d.t = 99 })                                      // keeps the lens free
+// a camera that travels with the player: [forwards, sideways, height] for where it is and where it looks
+const travel = (from, at, fov) => { const s = me().lastS; return { from: onTrack(s + from[0], from[1], from[2]), at: onTrack(s + at[0], at[1], at[2]), fov } }
+
+/* ---------- the shots ---------- */
+const scenes = [
+  { tag: 'yalla-pass', act: 0, beats: 4, action: 'The player shouts Yalla! and charges past rival camels at the grandstand', cues: [[1, 'boost'], [2, 'pass'], [3, 'pass']], hud: 1,
+    set() { R.scene({ s: 11 }); R.go(20); noDates(); R.put(me(), 330, -52, 345); pack(330, [[48, 4, 325, .88], [95, 44, 325, .88], [135, 2, 322, .88], [-60, 20, 335, .93], [-95, 62, 335, .93], [30, 66, 325, .9], [-140, -20, 330, .93]]); for (const c of rivals()) c.stam = 10 },
+    input: (t, dt) => ride(-54, { boost: press(t, dt, .5) }),
+    cam: t => travel([mix(165, 128, ease(t / 2)), mix(-112, -128, t / 2), 50], [16, -22, 58], 50) },
+  { tag: 'rock-valley', act: 0, beats: 4, action: 'Eight camels gallop side by side through the bends of Wadi Bends', cues: [[0, 'skid'], [2, 'pass']], hud: 0,
+    set() { R.scene({ s: 23, track: 'wadi' }); R.go(20); noDates(); const s = 2650; R.put(me(), s, 20, 340); pack(s, [[70, -50, 325, 1], [30, 62, 330, 1], [-45, -15, 335, 1], [110, 15, 325, 1], [-90, 48, 335, 1], [150, -30, 325, 1], [-130, -40, 335, 1]]) },
+    input: (t, dt) => ride(10, { boost: press(t, dt, .9) }),
+    cam: t => travel([mix(40, 10, t / 2), -215, 88], [32, 10, 48], 52) },
+  { tag: 'start-line', act: 1, beats: 4, action: 'One, Yalla! Eight camels leap off the start line', cues: [[0, 'ring'], [2, 'switch'], [2, 'boost']], hud: 1,
+    set() { R.scene({ s: 5 }); G.race.cd = 1.6 },
+    input: t => ride(20, { thr: t > .62 ? 1 : 0 }),
+    cam: t => { const s = 700; return { from: onTrack(s + mix(165, 215, ease(t / 2)), mix(-70, -92, t / 2), mix(104, 92, t / 2)), at: onTrack(s - 90 + ease((t - 1) / 1) * 90, 0, 55), fov: 52 } } },
+  { tag: 'dates-power', act: 1, beats: 6, action: 'The player steers over dates, the Yalla! meter fills, and the boost is ready', cues: [[2, 'ring'], [4, 'boost'], [5, 'pass']], hud: 1,
+    set() { R.scene({ s: 31 }); R.go(20); const d = G.DATES[0], q = R.near(d.x, d.y, -1), s = q.s - 322; R.put(me(), s, q.off + 60, 318); me().stam = 18; pack(s, [[130, 58, 318, .93], [185, 20, 318, .93], [330, 50, 318, .93], [-120, 50, 320, .95], [-180, -50, 320, .95], [420, -20, 320, .95], [-240, 0, 320, .95]]); for (const c of rivals()) c.stam = 20 },
+    input(t, dt) { const d = G.DATES[0]; return t < 1.02 ? go(d.x, d.y) : ride(mix(-50, -30, ease(t - 1)), { boost: press(t, dt, 2) }) }, cam: null },
+  { tag: 'from-above', act: 1, beats: 4, action: 'The same race from the eagle view: the player weaves through the pack', cues: [[0, 'switch'], [1, 'boost'], [3, 'pass']], hud: 1,
+    set() { R.scene({ s: 41, view: '2d' }); R.go(20); const s = 3050; R.put(me(), s, -20, 345); pack(s, [[75, -35, 325, .92], [120, 30, 322, .92], [180, -20, 322, .92], [-60, 45, 335, .95], [-110, -40, 335, .95], [245, 45, 325, .93], [-170, 10, 335, .95]]); R.cam.x = me().x - 110; R.cam.y = me().y },
+    input: (t, dt) => ride(t < .7 ? 10 : t < 1.4 ? -4 : 8, { boost: press(t, dt, .5) }) },
+  { tag: 'ride-to-the-fort', act: 1, beats: 4, action: 'In Explore the player rides towards a great Omani fort', cues: [[0, 'switch'], [2, 'lift']], hud: 2,
+    set() { R.scene({ s: 3, explore: true }); const c = me(); Object.assign(c, { x: 2640, y: 1400, a: -2.35, v: 290, amp: 1 }) },
+    input: () => go(2236, 1030),
+    cam: t => { const c = me(), k = ease(t / 2); return { from: [c.x + mix(205, 165, k), mix(150, 92, k), c.y + mix(190, 210, k)], at: [mix(c.x - 130, 2225, .55), mix(120, 150, k), mix(c.y - 130, 850, .55)], fov: 58 } } },
+  { tag: 'fact-card', act: 1, beats: 6, action: 'At the gate the player opens the fort\'s fact card', cues: [[1, 'ring']], hud: 2, card: 'fort',
+    set() { R.scene({ s: 4, explore: true }); const c = me(); Object.assign(c, { x: 2262, y: 1092, a: -2.15, v: 60, amp: .4 }) },
+    input: t => t < .3 ? go(2236, 1050, { thr: .2 }) : { thr: 0, brk: true },
+    cam: t => ({ from: [2120 - t * 4, 78, 1245], at: [2392, 96, 1030], fov: 52 }) },
+  { tag: 'fort-hairpin', act: 2, beats: 6, action: 'The pack brakes into the hairpin beside the fort, leans through the turn and races out', cues: [[1, 'skid'], [3, 'skid'], [5, 'boost']], hud: 1,
+    set() { R.scene({ s: 61, track: 'fort' }); R.go(20); const s = R.near(60, 40, -1).s - 560; this.s = s; R.put(me(), s, 30, 320); pack(s, [[70, -30, 315, .95], [130, 30, 315, .95], [-60, -50, 320, .95], [200, -10, 315, .96], [-110, 40, 320, .95], [265, 40, 318, .97], [-170, -20, 320, .95]]) },
+    input(t, dt) { const k = clamp(R.turnAhead(me().lastS, 60, 300), 0, 1.5); return ride(mix(20, -62, ease(t / 1.1)), { thr: k > .8 ? .82 : 1, boost: press(t, dt, 2.5) }) }, cam: null },
+  { tag: 'team-draft', act: 2, beats: 6, action: 'Two teammates ride in line: the one behind fills Yalla! twice as fast, then both overtake the other team', cues: [[1, 'lift'], [3, 'boost'], [4, 'pass'], [5, 'pass']], hud: 1,
+    set() { R.scene({ s: 71, team: 0 }); R.go(20); const s = 2900; R.put(me(), s, 8, 325); me().stam = 30; const A = rivals().filter(c => c.team === 0), B = rivals().filter(c => c.team === 1); this.mate = A[0]; R.put(A[0], s + 66, 8, 325); A[0].skill = 1; A[0].stam = 60
+      ;[[190, 50], [245, 62], [330, 46], [-190, 30]].forEach(([d, o], i) => { R.put(B[i], s + d, o, 300); B[i].skill = .84; B[i].stam = 10 }); [[-250, 40], [-330, 20]].forEach(([d, o], i) => { R.put(A[i + 1], s + d, o, 320); A[i + 1].skill = .95 }) },
+    input(t, dt) { const m = this.mate; if (press(t, dt, 1.5)) { m.boostT = m.st.bd; m.stam -= 40; G.bubble(m, () => G.PHRASES.en[0]) } m.lane = -2; return t < 1.5 ? go(m.x, m.y, { thr: .97 }) : ride(t < 2 ? 2 : -4, { boost: press(t, dt, 1.58) }) },
+    cam: t => travel([mix(-150, -96, ease(t / 3)), mix(-118, -96, ease(t / 3)), mix(112, 92, ease(t / 3))], [92, 10, 44], 54) },
+  { tag: 'sunset-dunes', act: 2, beats: 4, action: 'At sunset two rivals block the way on Dune Twister and the player dives between them', cues: [[1, 'boost'], [3, 'pass']], hud: 1,
+    set() { R.scene({ s: 83, track: 'dunes', sun: true }); R.go(20); noDates(); const s = 1250; R.put(me(), s, 0, 345); pack(s, [[92, -38, 312, .86], [98, 38, 312, .86], [-230, 0, 330, .93], [-80, 40, 335, .95], [-120, -40, 335, .95], [-290, 30, 325, .93], [-180, 0, 335, .93]]); for (const c of rivals()) c.stam = 10 },
+    input: (t, dt) => ride(0, { boost: press(t, dt, .5) }),
+    cam: t => travel([mix(300, 235, ease(t / 2)), mix(18, 6, t / 2), mix(84, 76, t / 2)], [20, 0, 54], 40) },
+  { tag: 'last-straight', act: 3, beats: 4, action: 'Neck and neck on the last straight, the player saves one Yalla! for the end', cues: [[2, 'boost'], [3, 'pass']], hud: 1,
+    set() { R.scene({ s: 97 }); R.go(60); const s = 5501 - 330; R.put(me(), s, -14, 350, 1); me().stam = 62; pack(s, [[26, 26, 346, 1.0], [70, 60, 340, .97], [-44, 54, 346, 1], [-90, 14, 340, .97], [-130, 50, 340, .97], [-190, 0, 340, .97], [-240, 40, 340, .97]], 1); for (const c of rivals()) c.stam = 15 },
+    input: (t, dt) => ride(-22, { boost: press(t, dt, 1) }),
+    cam: t => travel([mix(150, 120, t / 2), -150, 58], [14, 6, 56], 46) },
+  { tag: 'first-home', act: 3, beats: 6, action: 'First across the line! The rider raises both arms and the crowd jumps', cues: [[1, 'finish'], [2, 'jump'], [4, 'ring']], hud: 1,
+    set() { R.scene({ s: 101 }); R.go(60); noDates(); const s = 700 - 215; R.put(me(), s, -10, 430, 1); me().boostT = .8; me().stam = 30; pack(s, [[-70, 48, 345, .92], [-115, 22, 340, .9], [-160, 60, 335, .9], [-215, 34, 330, .9], [-265, 62, 330, .9], [-320, 20, 330, .9], [-370, 50, 330, .9]], 1); for (const c of rivals()) c.stam = 10 },
+    input: () => ride(-24),
+    cam: t => { const k = ease((t - .7) / 2), s = me().lastS, a = mix(0, .95, k); return { from: onTrack(s + mix(190, 122, k) * Math.cos(a), -12 - mix(70, 128, k) * Math.sin(a) - 30, mix(50, 66, k)), at: onTrack(s - 6, 6, mix(60, 68, k)), fov: mix(50, 46, k) } } }]
+
+/* ---------- what the page shows around the picture, drawn on the picture ---------- */
+const box = (x, y, w, h, r, c) => { g.fillStyle = c; g.beginPath(); g.roundRect(x, y, w, h, r); g.fill() }
+const text = (s, x, y, size, c, align = 'left', weight = 800) => { g.font = `${weight} ${size}px ${FONT}`; g.fillStyle = c; g.textAlign = align; g.textBaseline = 'middle'; g.fillText(s, x, y); return g.measureText(s).width }
+const DARK = 'rgba(58,20,16,.84)', GOLD = '#ffd25a'
+function hud(sc) {
+  const t = G.t, race = G.race, p = me()
+  if (sc.hud === 1) {
+    const ord = R.standings(), score = race.team ? R.teamScore(ord) : null; box(28, 24, 190, score ? 118 : 84, 20, DARK); text(t('posFmt', { p: ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th'][ord.indexOf(p)], n: 8 }), 48, 52, 36, GOLD); text(t('lapFmt', { a: clamp(Math.floor(p.prog / R.P) + 1, 1, R.LAPS), b: R.LAPS }), 48, 86, 20, '#fff', 'left', 700)
+    if (score) score.forEach((v, i) => { box(48 + i * 78, 102, 70, 28, 14, G.TEAMC[i]); text(G.TEAMMARK[i] + ' ' + v, 83 + i * 78, 117, 19, '#fff', 'center') })
+  } else { box(28, 24, 200, 84, 20, DARK); text(t('exploreHud'), 48, 52, 36, GOLD); text(t('cardsHud', { a: 0, b: G.PLACES.length }), 48, 86, 20, '#fff', 'left', 700) }
+  const mm = document.getElementById('mm'); box(W - 228, 24, 200, 125, 20, DARK); g.drawImage(mm, W - 228, 24, 200, 125)
+  const mw = 400, mx = (W - mw) / 2, my = H - 84, k = clamp(p.stam / p.st.smax, 0, 1); box(mx, my, mw, 62, 20, DARK); g.font = `800 21px ${FONT}`; const a = t('yalla') + '  ', b = t('kmh', { n: Math.round(p.v * 40 / 300) }), wa = g.measureText(a).width, wb = g.measureText(b).width, x0 = W / 2 - (wa + wb) / 2; text(a, x0, my + 20, 21, '#fff'); text(b, x0 + wa, my + 20, 21, GOLD)
+  box(mx + 16, my + 36, mw - 32, 16, 8, '#5d2a22'); if (k > .03) { const gr = g.createLinearGradient(mx, 0, mx + mw, 0); gr.addColorStop(0, p.boostT > 0 ? '#d4202c' : '#ff8a1f'); gr.addColorStop(1, p.boostT > 0 ? '#ff6b6b' : GOLD); box(mx + 16, my + 36, (mw - 32) * k, 16, 8, gr) }
+  const say = (q, y, size, fg, line) => { if (!q) return; g.font = `800 ${size}px ${FONT}`; const w = g.measureText(q[0]).width + 56; g.globalAlpha = clamp(q[1] / .2, 0, 1); box(W / 2 - w / 2, y, w, size * 1.75, 20, 'rgba(58,20,16,.92)'); if (line) { g.strokeStyle = GOLD; g.lineWidth = 4; g.stroke() } text(q[0], W / 2, y + size * .92, size, fg, 'center'); g.globalAlpha = 1 }
+  const big = race.state === 'cd' || sc.tag === 'start-line' && race.t < .8
+  if (!big) say(R.banner, 150, 34, '#fff', true); if (!big && !R.banner) say(R.toast, 168, 27, GOLD)
+  if (big) { const s = race.state === 'cd' ? String(Math.max(1, Math.ceil(race.cd - .6))) : t('go'); g.font = `800 150px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#d4202c'; g.fillText(s, W / 2, H / 2 - 172); g.fillStyle = '#fff'; g.fillText(s, W / 2, H / 2 - 180) }
+}
+let falcon = null
+function card(id, k) {                                    // the game's fact card, with the game's own text
+  if (k <= 0) return; const e = ease(k), [name, fact] = G.PT.en[id], w = 560, x = W - 60 - w + (1 - e) * 120, y = 150; g.globalAlpha = e
+  box(x, y + 12, w, 372, 26, 'rgba(58,20,16,.4)'); box(x, y, w, 372, 26, '#fff6e3'); if (falcon) g.drawImage(falcon, x + 26, y + 22, 92, 92); text(G.t('factCard'), x + 134, y + 48, 22, '#0e7f86', 'left', 700); text(name, x + 134, y + 86, 44, '#3a1410')
+  g.font = `500 25px ${FONT}`; const lines = []; let l = ''; for (const word of fact.split(' ')) { if (g.measureText(l + ' ' + word).width > w - 60) { lines.push(l); l = word } else l = l ? l + ' ' + word : word } lines.push(l); lines.forEach((s, i) => text(s, x + 30, y + 150 + i * 34, 25, '#5b2f24', 'left', 500))
+  box(x + 30, y + 296, w - 60, 54, 16, '#8d0f18'); box(x + 30, y + 291, w - 60, 54, 16, '#d4202c'); text(G.t('collectFmt'), x + w / 2, y + 320, 24, '#fff', 'center', 700); g.globalAlpha = 1
+}
+
+/* ---------- one picture at a time ---------- */
+let ready = null, scene = -1, frame = -1
+function prepare() {
+  return ready ??= (async () => {
+    await G.bootP; const S = globalThis.NajmSprites, loads = [500, 700, 800].map(w => document.fonts.load(`${w} 30px 'Baloo Bhaijaan 2'`, 'Yalla نجم'))
+    const svg = new Image(); svg.src = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 100 100">' + document.getElementById('falc').innerHTML + '</svg>')
+    const pics = Object.values(S).flatMap(d => [d.img, d.tint]).map(src => { const im = new Image(); im.src = src; return im.decode() }); await Promise.all([...loads, svg.decode(), ...pics]); falcon = svg
+    while (!Object.values(S).every(d => d.imgI && d.tintI)) await new Promise(r => setTimeout(r, 5))          // the game's own copies for the 2D view
+  })()
+}
+function picture(sc, f) {
+  const dt = 1 / 30, half = dt / 2, t = f * dt; G.gfx.v3.cine = sc.cam ? () => sc.cam(t) : null
+  if (f) for (let i = 0; i < 2; i++) { const u = (f - 1) * dt + i * half; R.tick(half, sc.input(u, half)) }
+  if (!f) R.render(0)                                     // what is near enough to draw depends on where the camera stood: start from this shot, not the last one
+  R.render(f ? dt : 0); if (!document.getElementById('cv3').hidden) g.drawImage(document.getElementById('cv3'), 0, 0, W, H); g.drawImage(document.getElementById('cv'), 0, 0, W, H)
+  if (sc.card) card(sc.card, (t - .5) / .3); if (sc.hud) hud(sc)
+}
+globalThis.IUArenaDemo = {
+  bpm: BPM, music: 'Original instrumental, 120 BPM, D minor: frame drums and hand claps with oud and ney; bright hook, steady ride, tense middle, full-drum finish with one last hit',
+  scenes: scenes.map(({ tag, act, beats, action, cues }) => ({ tag, act, beats, action, cues })),
+  async draw(i, f, count) {
+    await prepare(); const sc = scenes[i]; if (!sc || !Number.isInteger(f) || f < 0 || f >= count) throw Error('no such picture')
+    if (i !== scene || f !== frame + 1) { sc.set(); scene = i; frame = -1; for (let k = 0; k < f; k++) picture(sc, k) }      // also right when asked out of order
+    picture(sc, f); frame = f; return out
+  }
+}
 }
 }

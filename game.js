@@ -2,6 +2,10 @@
 const $=i=>document.getElementById(i);
 const cv=$('cv'),g=cv.getContext('2d'),mm=$('mm'),mg=mm.getContext('2d');
 const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v;
+/* IU Arena's trailer recorder sets IUArenaRecording before the page starts. Only then does demo.js drive the game, picture by picture,
+   with its own clock and its own dice, so every recording is the same. No loop, sound, saves or points. In normal play this is off. */
+const REC=globalThis.IUArenaRecording===true;let recMs=0,recSeed=1;
+const clock=()=>REC?recMs:performance.now(),rand=()=>REC?(recSeed=recSeed*16807%2147483647)/2147483647:Math.random();
 let seed=11;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
 const rint=(a,b)=>a+Math.floor(rnd()*(b-a+1));
 const angDiff=(t,a)=>{let d=(t-a)%TAU;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;return d};
@@ -13,7 +17,7 @@ const LANGS=globalThis.NajmLang,CODES=['en','ru','ar','es'],LNAME={auto:'Auto',e
 const dict=k=>Object.fromEntries(CODES.map(c=>[c,LANGS[c][k]]));
 const TX=dict('ui'),ORD=dict('ord'),NAMES=dict('camels'),PHRASES=dict('phrases'),RACEFACTS=dict('raceFacts'),PT=dict('places');
 const isCode=c=>CODES.includes(c);
-function autoLang(){const base=v=>String(v||'').toLowerCase().split(/[-_]/)[0],a=base(globalThis.IUArena?.language);if(isCode(a))return a;
+function autoLang(){if(REC)return'en';const base=v=>String(v||'').toLowerCase().split(/[-_]/)[0],a=base(globalThis.IUArena?.language);if(isCode(a))return a;
   for(const v of navigator.languages?.length?navigator.languages:[navigator.language])if(isCode(base(v)))return base(v);return'en'}
 let choice='auto',lng=autoLang();                          // choice: 'auto' or a language the player picked
 document.documentElement.lang=lng;document.documentElement.dir=lng==='ar'?'rtl':'ltr';
@@ -47,7 +51,7 @@ function rawRead(k){if(iu)return iu.storage.getItem(k);try{const v=localStorage.
 const LKEY=iu?'settings.v1':'najm-settings';
 async function loadChoice(){let c=null;try{const r=await rawRead(LKEY),o=typeof r==='string'?JSON.parse(r):null;if(o&&o.v===1&&(o.lang==='auto'||isCode(o.lang)))c=o.lang}catch(e){}
   chosen=!!(c||S.lang);choice=c||S.lang||'auto';lng=choice==='auto'?autoLang():choice}
-function saveChoice(){const d=JSON.stringify({v:1,lang:choice});if(iu){try{Promise.resolve(iu.storage.setItem(LKEY,d)).catch(()=>{})}catch(e){}return}try{localStorage.setItem(LKEY,d)}catch(e){memory.set(LKEY,d)}}
+function saveChoice(){if(REC)return;const d=JSON.stringify({v:1,lang:choice});if(iu){try{Promise.resolve(iu.storage.setItem(LKEY,d)).catch(()=>{})}catch(e){}return}try{localStorage.setItem(LKEY,d)}catch(e){memory.set(LKEY,d)}}
 let chosen=false,tryOut=false;                             // tryOut: IU's language check switches without storing anything
 function setLang(c){choice=c==='auto'||isCode(c)?c:'auto';lng=choice==='auto'?autoLang():choice;if(!tryOut){chosen=true;saveChoice()}applyLang()}
 let saveWait=[],lastRev=null;
@@ -65,7 +69,7 @@ function sanitize(o){const c=fresh();if(!o||typeof o!=='object'||Array.isArray(o
   if(['easy','normal','pro'].includes(o.diff))c.diff=o.diff;
   if(isInt(o.laps,1,3))c.laps=o.laps;
   c.sunset=o.sunset===true;if(TRACK_IDS.includes(o.track))c.track=o.track;if(o.view==='3d')c.view='3d';if(isInt(o.team,0,1))c.team=o.team;if(isInt(o.rev,0,1e9))c.rev=o.rev;return c}
-async function load(d){let o=null;
+async function load(d){let o=null;if(REC){S=fresh();base=copyState(S);return}
   if(d&&d.save)o=d.save;
   else{try{const r=await rawRead(KEY);o=typeof r==='string'?JSON.parse(r):null}catch(e){o=null}}
   S=sanitize(o);base=copyState(S);await loadChoice()}
@@ -80,7 +84,7 @@ function merged(st){const m=copyState(st),b=base||fresh();
   m.cards=[...new Set([...st.cards,...added])].filter(c=>!removed.includes(c));
   m.points=clamp(st.points+(S.points-b.points)-20*twice,0,1e7);
   UPS.forEach(k=>m.up[k]=clamp(st.up[k]+(S.up[k]-b.up[k]),0,10));return m}
-function save(){const st=readStored();
+function save(){if(REC)return Promise.resolve('recording');const st=readStored();
   if(st&&base&&st.rev>base.rev){const m=merged(st);for(const k of Object.keys(S))delete S[k];Object.assign(S,m)}
   S.rev=Math.max(S.rev,st?st.rev:0,base?base.rev:0)+1;base=copyState(S);
   const data=JSON.stringify(Object.assign({v:1},S));
@@ -171,7 +175,7 @@ const BABY=[0,1,2,3,4].map(i=>({y:2330+i*35,o:i*.21}));
 
 /* ---------- camels ---------- */
 function stats(lv){return{top:300*(1+.035*lv.speed),acc:150*(1+.1*lv.start),turn:2.3*(1+.06*lv.turning),smax:100+12*lv.stamina,regen:9*(1+.12*lv.recovery),bm:1.3+.02*lv.yalla,bd:1.2+.1*lv.yalla,sand:Math.min(.9,.58+.03*lv.sand),draft:.05+.012*lv.draft}}
-function makeCamel(o){const c=Object.assign({x:0,y:0,a:0,v:0,prog:0,lastS:0,boostT:0,ph:Math.random()*6,amp:0,bub:null,wallCd:0,fin:null,mult:1,lane:0},o);c.st=stats(c.lv);c.stam=c.st.smax;return c}
+function makeCamel(o){const c=Object.assign({x:0,y:0,a:0,v:0,prog:0,lastS:0,boostT:0,ph:rand()*6,amp:0,bub:null,wallCd:0,fin:null,mult:1,lane:0},o);c.st=stats(c.lv);c.stam=c.st.smax;return c}
 const cname=c=>c.isP?t('you'):c.name||NAMES[L_()][c.nameI];
 // name label: text and colour (team races show the team's mark and colour)
 const short=n=>{const a=[...n];return a.length>16?a.slice(0,15).join('')+'\u2026':n};   // long nicknames, above the camels only
@@ -195,7 +199,7 @@ let teamRace=false;
 const sunNow=()=>race.net?race.sun:S.sunset;
 // tm: a team race; tm.net: an online one, where the room decides the grid and every camel is equally strong
 function setupRace(attract,tm){
-  setTrack(tm&&tm.net?tm.track:S.track);camels=[];player=null;seed=(Date.now()%99991)+1;
+  setTrack(tm&&tm.net?tm.track:S.track);camels=[];player=null;seed=REC?recSeed%99991+1:(Date.now()%99991)+1;
   const avg=UPS.reduce((s,k)=>s+S.up[k],0)/UPS.length;
   const grid=tm?tm.grid||TEAMGRID.map(team=>({team})):null,used=[0,0],pSlot=attract?-1:tm?(tm.net?tm.me:S.team?4:5):5;let ni=0;
   for(let i=0;i<8;i++){const row=i>>2,lane=[-78,-26,26,78][i&3];const p=ptAt(S0-70-row*80,lane);let c;
@@ -275,7 +279,7 @@ function readInput(){
 
 /* ---------- audio ---------- */
 let ac=null;
-function beep(f,d){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),v=ac.createGain();o.frequency.value=f;o.type='triangle';v.gain.setValueAtTime(.12,ac.currentTime);v.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(v).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+function beep(f,d){if(REC)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),v=ac.createGain();o.frequency.value=f;o.type='triangle';v.gain.setValueAtTime(.12,ac.currentTime);v.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(v).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
 
 /* ---------- simulation ---------- */
 function bubble(c,txt,t=1.6){c.bub={get txt(){return say1(txt)},t}}
@@ -311,7 +315,7 @@ function ai(c){
   if(player&&!race.net&&!c.fin&&race.state!=='cd'){const d=c.prog-player.prog;if(d<-380)rub=1.07;else if(d>520)rub=S.diff==='easy'?.9:S.diff==='normal'?.96:1}
   c.mult=(c.skill||1)*(race.net?DIFF.normal:player?DIFF[S.diff]:1)*rub;
   const da=turnAhead(s,60,320),straight=da<.25,thr=da>.7?Math.max(.6,1-(da-.7)*.45):1;
-  return{thr,brk:false,steer:0,target:Math.atan2(p.y-c.y,p.x-c.x),boost:straight&&c.stam>=c.st.smax*.95&&Math.random()<.012}
+  return{thr,brk:false,steer:0,target:Math.atan2(p.y-c.y,p.x-c.x),boost:straight&&c.stam>=c.st.smax*.95&&rand()<.012}
 }
 function separate(){for(let i=0;i<camels.length;i++)for(let j=i+1;j<camels.length;j++){const a=camels[i],b=camels[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d>0&&d<32){const p=a.remote===b.remote?(32-d)/2:32-d,nx=dx/d,ny=dy/d;if(!a.remote){a.x-=nx*p;a.y-=ny*p}if(!b.remote){b.x+=nx*p;b.y+=ny*p}}}}
 function updRace(dt,inp){
@@ -359,14 +363,14 @@ function commentary(dt){
   if(!player.fin&&player.v>40&&player.ds<0)race.ww+=dt;else race.ww=0;
   if(race.ww>.8&&race.t-race.lastWW>2.5){race.lastWW=race.t;com(()=>t('wrong'))}
 }
-let comT=0,comM='';function com(m){const e=$('com');comM=m;e.textContent=say1(m);e.classList.add('on');clearTimeout(comT);comT=setTimeout(()=>e.classList.remove('on'),2200)}
-function cheer(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const n=Math.floor(ac.sampleRate*1.6),b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/n);
+let comT=0,comM='',comAt=-1e9,toastAt=-1e9;function com(m){const e=$('com');comM=m;comAt=clock();e.textContent=say1(m);e.classList.add('on');clearTimeout(comT);comT=setTimeout(()=>e.classList.remove('on'),2200)}
+function cheer(){if(REC)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const n=Math.floor(ac.sampleRate*1.6),b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/n);
   const src=ac.createBufferSource(),f=ac.createBiquadFilter(),v=ac.createGain();f.type='bandpass';f.frequency.value=1100;f.Q.value=.5;v.gain.value=.3;src.buffer=b;src.connect(f).connect(v).connect(ac.destination);src.start()}catch(e){}}
-let parts=[];const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
-function dust(dt){if(!calm)for(const c of camels){if(c.v>110&&parts.length<360&&Math.random()<c.v/300*dt*38)parts.push({x:c.x-Math.cos(c.a)*26+(Math.random()-.5)*14,y:c.y-Math.sin(c.a)*26+(Math.random()-.5)*14,vx:-Math.cos(c.a)*30+(Math.random()-.5)*30,vy:-Math.sin(c.a)*30+(Math.random()-.5)*30,l:0,m:.6+Math.random()*.5,r:5+Math.random()*6})}
+let parts=[];const calm=!REC&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+function dust(dt){if(!calm)for(const c of camels){if(c.v>110&&parts.length<360&&rand()<c.v/300*dt*38)parts.push({x:c.x-Math.cos(c.a)*26+(rand()-.5)*14,y:c.y-Math.sin(c.a)*26+(rand()-.5)*14,vx:-Math.cos(c.a)*30+(rand()-.5)*30,vy:-Math.sin(c.a)*30+(rand()-.5)*30,l:0,m:.6+rand()*.5,r:5+rand()*6})}
   for(const p of parts){p.l+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=dt*14}parts=parts.filter(p=>p.l<p.m)}
 function drawDust(){for(const p of parts){g.fillStyle=`rgba(214,168,104,${((1-p.l/p.m)*.5).toFixed(3)})`;g.beginPath();g.arc(p.x,p.y,p.r,0,TAU);g.fill()}}
-function drawDates(){const now=performance.now()/1000;for(const d of DATES){if(!d.on)continue;const k=1+Math.sin(now*4+d.x)*.08;g.save();g.translate(d.x,d.y);g.scale(k,k);
+function drawDates(){const now=clock()/1000;for(const d of DATES){if(!d.on)continue;const k=1+Math.sin(now*4+d.x)*.08;g.save();g.translate(d.x,d.y);g.scale(k,k);
   g.fillStyle='rgba(90,50,20,.25)';g.beginPath();g.ellipse(4,6,18,9,0,0,TAU);g.fill();g.fillStyle='#3fa34a';g.beginPath();g.ellipse(0,0,20,8,.5,0,TAU);g.fill();
   for(const[x,y]of[[-6,-2],[4,-5],[2,5]]){g.fillStyle='#6b2f14';g.beginPath();g.ellipse(x,y,6,8.5,.3,0,TAU);g.fill();g.fillStyle='rgba(255,220,180,.6)';g.beginPath();g.ellipse(x-2,y-3,1.8,3,.3,0,TAU);g.fill()}g.restore()}}
 let nearPlace=null;
@@ -385,7 +389,7 @@ function updExplore(dt,inp){
 
 /* ---------- drawing ---------- */
 let dpr=1,VW=0,VH=0;
-function resize(){dpr=Math.min(2,devicePixelRatio||1);VW=cv.clientWidth;VH=cv.clientHeight;cv.width=Math.round(VW*dpr);cv.height=Math.round(VH*dpr)}
+function resize(){if(REC){dpr=1;VW=cv.width=1280;VH=cv.height=720;return}dpr=Math.min(2,devicePixelRatio||1);VW=cv.clientWidth;VH=cv.clientHeight;cv.width=Math.round(VW*dpr);cv.height=Math.round(VH*dpr)}
 addEventListener('resize',resize);
 function stadium(rad){g.beginPath();g.moveTo(-L/2,rad);g.lineTo(L/2,rad);g.arc(L/2,0,rad,Math.PI/2,-Math.PI/2,true);g.lineTo(-L/2,-rad);g.arc(-L/2,0,rad,-Math.PI/2,Math.PI/2,true);g.closePath()}
 function ripples(list,vb){g.lineWidth=3;g.lineCap='round';
@@ -459,7 +463,7 @@ function drawExplore(vb){
   g.lineCap='round';g.lineJoin='round';g.beginPath();WADI.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.strokeStyle='#d8b07a';g.lineWidth=96;g.stroke();g.strokeStyle='#cfa36a';g.lineWidth=60;g.stroke();
   g.fillStyle='#a99a8a';for(let i=0;i<60;i++){const k=i/60*(WADI.length-1),a=WADI[Math.floor(k)],b=WADI[Math.min(WADI.length-1,Math.floor(k)+1)],f=k%1;g.beginPath();g.arc(a[0]+(b[0]-a[0])*f+Math.sin(i*7)*30,a[1]+(b[1]-a[1])*f+Math.cos(i*5)*14,5,0,TAU);g.fill()}
   // falaj
-  g.beginPath();FALAJ.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.strokeStyle='#b9a48a';g.lineWidth=28;g.stroke();g.strokeStyle='#3fb6d0';g.lineWidth=14;g.stroke();g.setLineDash([10,26]);g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=3;g.lineDashOffset=-performance.now()/40;g.stroke();g.setLineDash([]);
+  g.beginPath();FALAJ.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.strokeStyle='#b9a48a';g.lineWidth=28;g.stroke();g.strokeStyle='#3fb6d0';g.lineWidth=14;g.stroke();g.setLineDash([10,26]);g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=3;g.lineDashOffset=-clock()/40;g.stroke();g.setLineDash([]);
   // oasis
   g.fillStyle='#8cc764';g.beginPath();g.ellipse(1300,1060,170,120,0,0,TAU);g.fill();
   const og=g.createRadialGradient(1280,1040,10,1300,1060,130);og.addColorStop(0,'#5fd0e6');og.addColorStop(1,'#1d84aa');g.fillStyle=og;g.beginPath();g.ellipse(1300,1060,125,85,0,0,TAU);g.fill();
@@ -478,7 +482,7 @@ function drawExplore(vb){
   // falcon perch
   g.save();g.translate(900,1650);g.fillStyle='rgba(90,50,20,.25)';g.beginPath();g.ellipse(10,12,60,26,0,0,TAU);g.fill();
   g.fillStyle='#8a5a2e';g.beginPath();g.arc(0,0,16,0,TAU);g.fill();g.fillStyle='#d9a066';g.beginPath();g.arc(0,0,10,0,TAU);g.fill();
-  const fl=Math.sin(performance.now()/300)*.12;g.fillStyle='#7b5230';for(const s of[-1,1]){g.save();g.scale(s,1);g.rotate(fl);g.beginPath();g.moveTo(4,-4);g.quadraticCurveTo(40,-30,62,-6);g.quadraticCurveTo(40,-8,6,6);g.fill();g.restore()}
+  const fl=Math.sin(clock()/300)*.12;g.fillStyle='#7b5230';for(const s of[-1,1]){g.save();g.scale(s,1);g.rotate(fl);g.beginPath();g.moveTo(4,-4);g.quadraticCurveTo(40,-30,62,-6);g.quadraticCurveTo(40,-8,6,6);g.fill();g.restore()}
   g.fillStyle='#6a4426';g.beginPath();g.ellipse(0,0,9,16,0,0,TAU);g.fill();g.fillStyle='#f3e3c3';g.beginPath();g.arc(0,-12,6,0,TAU);g.fill();g.fillStyle='#f2b632';g.beginPath();g.moveTo(-3,-17);g.lineTo(3,-17);g.lineTo(0,-23);g.fill();g.restore();
   // camel farm
   g.strokeStyle='#8a5a2e';g.lineWidth=6;g.setLineDash([14,10]);g.strokeRect(480,590,340,260);g.setLineDash([]);
@@ -496,7 +500,7 @@ function drawExplore(vb){
 function tent(x,y,w,h){g.fillStyle='rgba(30,20,15,.3)';g.fillRect(x-w/2+8,y-h/2+8,w,h);g.fillStyle='#2b211d';g.fillRect(x-w/2,y-h/2,w,h);
   for(let k=0;k*16<w;k++){g.fillStyle=k%2?'#d4202c':'#fff';g.fillRect(x-w/2+k*16,y+h/2-9,Math.min(16,w-k*16),9)}g.strokeStyle='rgba(255,255,255,.18)';g.lineWidth=2;for(let k=1;k<4;k++){g.beginPath();g.moveTo(x-w/2,y-h/2+k*h/4);g.lineTo(x+w/2,y-h/2+k*h/4);g.stroke()}}
 function drawNew(){
-  const now=performance.now()/1000;
+  const now=clock()/1000;
   // rose terraces on the mountain
   for(let i=0;i<5;i++){const y=150+i*44;g.fillStyle=i%2?'#6a9c43':'#7cae4f';g.beginPath();g.roundRect(600+i*12,y,460-i*24,34,14);g.fill();g.fillStyle='#a88866';g.fillRect(604+i*12,y+30,452-i*24,5);
     g.fillStyle='#ff6fa3';for(let k=0;k<12;k++){g.beginPath();g.arc(625+i*12+k*(410-i*24)/11,y+16+Math.sin(k*3+i)*6,5,0,TAU);g.fill()}}
@@ -562,7 +566,7 @@ function labels(){const s=[...drawn].join(' \u00b7 ');if(s===drawnText)return;dr
   cv.toggleAttribute('data-iu-i18n',new Set(s.match(/\p{L}{2,}/gu)).size>1)}
 function render(){drawn.clear();draw();labels()}
 function draw(){
-  if(cv.width!==Math.round(cv.clientWidth*dpr))resize();
+  if(!REC&&cv.width!==Math.round(cv.clientWidth*dpr))resize();
   g.setTransform(dpr,0,0,dpr,0,0);
   if(in3d()){g.clearRect(0,0,VW,VH);if(gfx.v3.draw(frameDt)){drawMini();return}failed3d=true;applyView();toast(()=>t('no3d'))}
   const base=clamp(Math.min(VW,VH)/720,.55,1.35);const z=base*(mode==='attract'?.8:mode==='explore'?.95:1)*(mode==='race'&&player?1-.14*clamp(player.v/420,0,1):1);
@@ -602,12 +606,15 @@ function updHud(){
 function standings(){return race.order?race.order.map(i=>camels[i]):[...camels].sort((a,b)=>(a.fin!=null&&b.fin!=null)?a.fin-b.fin:(a.fin!=null?-1:b.fin!=null?1:b.prog-a.prog))}
 
 /* ---------- loop ---------- */
-let last=performance.now(),frameDt=0;
+let last=clock(),frameDt=0;
 function loop(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;frameDt=dt;pollPad();
   const inp=readInput();
   // an online race goes on for the others while this player looks at the pause screen; it stops only without a connection
-  const online=mode==='race'&&race.net;
+  tick(dt,inp);
+  if(net.onFrame)net.onFrame(dt);
+  render();requestAnimationFrame(loop)}
+function tick(dt,inp){const online=mode==='race'&&race.net;
   if(online?!race.hold:!paused){
     if(mode==='race'||mode==='attract')updRace(dt,online&&paused?{thr:0,brk:true,steer:0,target:null,boost:false,act:false}:inp);else if(mode==='explore')updExplore(dt,inp);
     dust(dt);
@@ -615,9 +622,7 @@ function loop(now){
     if(mode==='attract'){const lead=camels.reduce((a,b)=>b.prog>a.prog?b:a);tx=lead.x;ty=lead.y}
     else{tx=player.x+Math.cos(player.a)*player.v*.35;ty=player.y+Math.sin(player.a)*player.v*.35}
     const k=Math.min(1,dt*4);cam.x+=(tx-cam.x)*k;cam.y+=(ty-cam.y)*k;
-    updHud()}
-  if(net.onFrame)net.onFrame(dt);
-  render();requestAnimationFrame(loop)}
+    updHud()}}
 
 /* ---------- UI ---------- */
 const screens=['lang','age','blocked','menu','setup','team','shop','set','confirm','res','pause','card'];
@@ -649,7 +654,7 @@ function renderShop(){$('shopPts').textContent=t('ptsFmt',{n:num(S.points),count
   $('shopGrid').innerHTML=UPS.map(k=>{const lv=S.up[k],c=upCost(lv),mx=lv>=10;return`<div class="up"><h3>${t('up_'+k)}</h3><p>${t('ud_'+k)}</p><div class="pips">${Array.from({length:10},(_,i)=>`<i class="${i<lv?'on':''}"></i>`).join('')}</div><p>${t('lvlFmt',{n:num(lv)})}</p><button class="btn" data-up="${k}" ${mx||S.points<c?'disabled':''}>${mx?t('maxed'):t('buyFmt',{c:num(c)})}</button></div>`}).join('')}
 function renderSet(){document.querySelectorAll('[data-diff]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.diff===S.diff));
   const a=age();$('chatInfo').textContent=a>=10?t('chatFree',{a:num(a)}):t('chatKid',{a:num(a)})}
-let toastT=0,toastM='';function toast(m){const e=$('toast');toastM=m;e.textContent=say1(m);e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),1500)}
+let toastT=0,toastM='';function toast(m){const e=$('toast');toastM=m;toastAt=clock();e.textContent=say1(m);e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),1500)}
 function drawPreview(id){const cv2=$('trkPrev'),c2=cv2.getContext('2d'),t2=buildTrack(id),w=cv2.width,h=cv2.height;c2.setTransform(1,0,0,1,0,0);c2.clearRect(0,0,w,h);
   const sc=Math.min((w-40)/(t2.x1-t2.x0+W),(h-30)/(t2.y1-t2.y0+W));c2.setTransform(sc,0,0,sc,w/2-(t2.x0+t2.x1)/2*sc,h/2-(t2.y0+t2.y1)/2*sc);c2.lineJoin='round';
   c2.strokeStyle='#c98f4a';c2.lineWidth=W+60;c2.stroke(t2.paths.c);c2.strokeStyle='#fff6e3';c2.lineWidth=W;c2.stroke(t2.paths.c);
@@ -721,12 +726,23 @@ $('bCardClose').onclick=closeCard;$('bRaceNow').onclick=()=>{teamRace=false;star
 function route(){applyLang();if(!chosen)return show('lang');if(!S.dob&&!S.ageSet)return show('age');if(age()<7)return show('blocked');toMenu()}
 
 let bootDone;const bootP=new Promise(r=>bootDone=r);
-async function boot(d){await load(d);window.claude?.hot?.snapshot?.(()=>({save:S}));resize();setupRace(true);const l=camels[0];cam.x=l.x;cam.y=l.y;route();bootDone();requestAnimationFrame(t=>{last=t;loop(t)})}
-globalThis.NajmGame={net,t,L_,fill,dict,num,age,toast,show,screens,startExplore,toMenu,makeCamel,COLORS,beep,isTouch,bootP,get player(){return player},get mode(){return mode},get cur(){return cur},
+async function boot(d){await load(d);window.claude?.hot?.snapshot?.(()=>({save:S}));resize();setupRace(true);const l=camels[0];cam.x=l.x;cam.y=l.y;route();bootDone();if(REC)return;requestAnimationFrame(t=>{last=t;loop(t)})}
+globalThis.NajmGame={REC,clock,net,t,L_,fill,dict,num,age,toast,show,screens,startExplore,toMenu,makeCamel,COLORS,beep,isTouch,bootP,get player(){return player},get mode(){return mode},get cur(){return cur},
   // for view3d.js: read-only access to what the game draws
   langRow,startNetRace,backdrop,chatMsg,renderSetup,tag,sunNow,near,TRACK_IDS,PHRASES,TEAMGRID,TEAMC,TEAMMARK,bubble,short,
   FORT,gfx,cname,ptAt,calm,pill,g,PLACES,PT,W,EW,EH,SEA,WADI,FALAJ,EPALMS,DUNES,RED,FRANK,BABY,TPALMS,CROWD,OBST,WALLS,buildTrack,
   get S(){return S},get T(){return T},get S0(){return S0},get SAND(){return SAND},get DATES(){return DATES},get camels(){return camels},get farm(){return farm},get cars(){return cars},get parts(){return parts},get race(){return race},get gp(){return gp},get size(){return[VW,VH,dpr]}};
+if(REC)globalThis.NajmGame.rec={           // for demo.js only
+  // start a scene from the same point every time. o: explore, track, laps, sun, team, view, lv (upgrades), s (dice)
+  scene(o){recMs=1e6;recSeed=o.s||1;S=fresh();S.view=o.view||'3d';S.track=o.track||'oval';S.sunset=!!o.sun;S.laps=o.laps||1;S.team=o.team||0;UPS.forEach(k=>S.up[k]=o.lv??5);comAt=toastAt=-1e9;failed3d=false;
+    if(S.view==='3d'&&!(gfx.v3&&gfx.v3.start()))failed3d=true;if(o.explore)startExplore();else{teamRace=o.team!=null;startRace();race.shown=true}gfx.v3?.reset();applyView()},
+  // put a camel on the track: s along it, off sideways, v speed, lap number for the distance
+  put(c,s,off,v,lap=0){const p=ptAt(s,off);Object.assign(c,{x:p.x,y:p.y,a:p.a,v,ti:-1,ph:rand()*6,lane:off,amp:Math.min(1,v/140)});c.lastS=sOfC(c);c.prog=((c.lastS-S0+P/2)%P+P)%P-P/2+lap*P},
+  go(t=5){race.state='run';race.t=t;race.pp=standings().indexOf(player);race.leader=standings()[0];race.lastLead=t;race.lastUp=t;race.lastTurn=t},
+  tick(dt,inp){recMs+=dt*1000;tick(dt,{thr:1,brk:false,steer:0,target:null,boost:false,act:false,...inp})},
+  render(dt){frameDt=dt;render()},near,cam,standings,teamScore,turnAhead,
+  get now(){return recMs},get P(){return P},get LAPS(){return LAPS},
+  get banner(){const k=(clock()-comAt)/1000;return k<2.2?[say1(comM),k]:null},get toast(){const k=(clock()-toastAt)/1000;return k<1.5?[say1(toastM),k]:null}};
 /* Test hooks used by IU Arena's automatic checks. They only observe the real game. */
 globalThis.IUArenaTest={
   /* Opens the real pause screen (during play) or the real menu, presses the language button there and waits until it is drawn.
