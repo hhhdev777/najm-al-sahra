@@ -78,6 +78,7 @@ async function scene(name, w, O, A, opts = {}) {
   ok(`canvas ${w}: ${name}`, same, same ? `${co.mode}/${co.cur || 'play'}` : JSON.stringify({ original: co, arena: ca }))
 }
 
+let turn3d = Promise.resolve()
 async function pair(browser, sim, touch, account) {
   const mk = async url => {
     const ctx = await browser.newContext({ viewport: touch ? { width: 390, height: 844 } : { width: 1280, height: 720 }, hasTouch: touch, isMobile: touch })
@@ -138,6 +139,7 @@ async function run(browser, touch) {
     ok(`parity ${w}: team race without errors in either version`, OT.errors.length === 0 && AT.errors.length === 0, [...OT.errors, ...AT.errors].join(' | '))
   } catch (e) { ok(`parity ${w}: team run`, false, e.message) } finally { await OT.ctx.close(); await AT.ctx.close() }
   // the same scenes in the 3D view (checkParity also compares the live WebGL picture here)
+  const before = turn3d; let done3d; turn3d = new Promise(r => { done3d = r }); await before   // one size after the other: four 3D windows starting at once overload a computer without a graphics card
   const [O3, A3] = await pair(browser, sim, touch, 'view3d' + w)
   try {
     await both(O3, A3, async p => { await p.click('[data-lang=en]'); await p.selectOption('#dA', '12'); await p.click('#bAge'); await p.waitForSelector('#s-menu.on'); await p.click('#s-menu [data-view="3d"]') }); await scene('3d-menu', w, O3, A3)
@@ -147,7 +149,7 @@ async function run(browser, touch) {
     await both(O3, A3, async p => { await p.click('#bPause'); await p.click('#bQuit'); await p.click('#bOnline'); await p.click('#oCreate'); await p.waitForSelector('#room:not([hidden])') }); await scene('3d-online-room', w, O3, A3)
     await both(O3, A3, p => p.click('#bView')); await scene('3d-back-to-2d', w, O3, A3)
     ok(`parity ${w}: 3D without errors in either version`, O3.errors.length === 0 && A3.errors.length === 0, [...O3.errors, ...A3.errors].join(' | '))
-  } catch (e) { ok(`parity ${w}: 3D run`, false, e.message) } finally { await O3.ctx.close(); await A3.ctx.close() }
+  } catch (e) { ok(`parity ${w}: 3D run`, false, e.message) } finally { await O3.ctx.close(); await A3.ctx.close(); done3d() }
   // under 7
   const [O2, A2] = await pair(browser, sim, touch, 'young' + w)
   try {
