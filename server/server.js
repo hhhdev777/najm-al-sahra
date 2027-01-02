@@ -19,13 +19,13 @@ const MAX_WRONG = 10          // wrong room codes per address per minute, so cod
 const TRUST_PROXY = process.env.TRUST_PROXY === '1'
 
 // ---------- static files: only the game itself ----------
-const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8' }
-const PUBLIC = new Set(['index.html', 'style.css', 'game.js', 'online.js', 'net-ws.js', 'team.js', 'demo.js', 'view3d.js', 'camel3d.js', 'models3d.js', 'sprites2d.js', 'lang/en.js', 'lang/ru.js', 'lang/ar.js', 'lang/es.js', 'vendor/three.min.js'])
+const TYPES = { '.jpg': 'image/jpeg', '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8' }
+const PUBLIC = new Set(['index.html', 'style.css', 'game.js', 'online.js', 'net-ws.js', 'team.js', 'demo.js', 'view3d.js', 'camel3d.js', 'gfx3d.js', 'models3d.js', 'sprites2d.js', 'lang/en.js', 'lang/ru.js', 'lang/ar.js', 'lang/es.js', 'vendor/three.min.js'])
 function staticFile(req, res) {
   let p = decodeURIComponent((req.url || '/').split('?')[0])
   if (p === '/') p = '/index.html'
   const rel = p.replace(/^\/+/, '')
-  const okPath = PUBLIC.has(rel) || /^fonts\/[A-Za-z0-9._-]+\.(woff2|txt)$/.test(rel)
+  const okPath = PUBLIC.has(rel) || /^photos\/[a-z]+\.jpg$/.test(rel) || /^fonts\/[A-Za-z0-9._-]+\.(woff2|txt)$/.test(rel)
   if (!okPath || rel.includes('..')) { res.writeHead(404, { 'content-type': 'text/plain' }); return res.end('Not found') }
   fs.readFile(path.join(GAME, rel), (err, buf) => {
     if (err) { res.writeHead(404, { 'content-type': 'text/plain' }); return res.end('Not found') }
@@ -74,7 +74,7 @@ const num = (v, lo, hi) => typeof v === 'number' && Number.isFinite(v) ? Math.mi
 // ---------- team race messages: checked field by field, never passed on as they came ----------
 const TRACKS = ['oval', 'wadi', 'fort', 'dunes']
 const int = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi
-const state = (c, extra) => {        // one camel: [index, x, y, angle, speed, boost, finish time, ...]
+const state = (c, extra) => {        // one camel: [index, x, y, angle, speed, boost (1) + in the air (2), finish time, ...]
   if (!Array.isArray(c) || c.length !== 7 + extra || !int(c[0], 0, 7) || c.some(v => typeof v !== 'number' || !Number.isFinite(v))) return null
   return c.map((v, i) => i === 0 ? v : Math.min(20000, Math.max(-20000, v)))
 }
@@ -125,7 +125,7 @@ function handle(p, m) {
       const x = num(m.x, 0, 10000), y = num(m.y, 0, 10000), a = num(m.a, -10, 10), v = num(m.v, 0, 1000)
       if (x === null || y === null || a === null || v === null) return
       const n = Number.isInteger(m.n) && m.n > 0 ? m.n : 0
-      return others(p, q => send(q, { t: 'pos', id: p.id, x, y, a, v, n }))
+      return others(p, q => send(q, { t: 'pos', id: p.id, x, y, a, v, ...(m.j === 1 ? { j: 1 } : {}), n }))
     }
     case 'phrase': {
       if (!Number.isInteger(m.i) || m.i < 0 || m.i >= PHRASES) return

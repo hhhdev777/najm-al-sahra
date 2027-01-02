@@ -28,7 +28,7 @@ function fileChecks() {
   const exts = deps.map(d => path.extname(d).toLowerCase())
   ok('asset formats allowed', exts.every(e => ['.css', '.js', '.woff2', '.woff', '.png', '.jpg', '.jpeg', '.webp', '.gif', '.avif', '.mp3', '.wav', '.ogg'].includes(e)), exts.join(' '))
   const all = [html, css, js].join('\n')
-  ok('no remote URLs in page, CSS or JS', !/https?:\/\//i.test(all.replace('http://www.w3.org/1999/xhtml', '')))   // that one is a standard name inside three.js, never requested
+  ok('no remote URLs in page, CSS or JS', !/https?:\/\//i.test(all.replace('http://www.w3.org/1999/xhtml', '').replace('http://www.w3.org/2000/svg', '')))   // two standard names, never requested
   ok('Arena build has the same online play, through IU rooms only', js.includes('globalThis.NajmNet') && js.includes('iu.join(') && js.includes('Play with friends') && !/RTCPeerConnection|getUserMedia/.test(js))
   ok('no fetch/WebSocket/Worker/eval/Function/import', !/\bfetch\(|WebSocket|new Worker|\beval\(|new Function|^\s*import\s|\bimport\(/m.test(js))
   ok('no async/module script tags, iframes or forms in page', !/<script[^>]*(async|type="module")|<iframe|<form/i.test(html))
@@ -46,7 +46,7 @@ function inline({ html, css, js }) {
     const f = p.replace(/["']/g, ''); const b = fs.readFileSync(path.join(ROOT, f)).toString('base64')
     return `url(data:font/woff2;base64,${b})`
   })
-  const out = html.replace('<link rel="stylesheet" href="style.css">', () => '<style>' + css2 + '</style>')
+  const out = html.replace(/src="(photos\/[a-z]+\.jpg)"/g, (m, p) => `src="data:image/jpeg;base64,${fs.readFileSync(path.join(ROOT, p)).toString('base64')}"`).replace('<link rel="stylesheet" href="style.css">', () => '<style>' + css2 + '</style>')
     .replace('<script src="game.js"></script>', () => '<script>' + js + '</script>')
   fs.mkdirSync(OUT, { recursive: true }); fs.writeFileSync(path.join(OUT, 'inline.html'), out)
   ok('inlined size <= 16 MiB', out.length <= 16 * 1024 * 1024, (out.length / 1024).toFixed(0) + ' KiB')
@@ -116,7 +116,9 @@ async function desktopPlay(browser, html) {
     ok('desktop: race starts with countdown', (await w.state()).includes('race:cd'))
     ok('iuPlaying is true when the race starts', await playing() === 'true')
     await page.waitForTimeout(3000); await page.keyboard.down('KeyW')
-    await page.waitForTimeout(1500); await page.keyboard.press('Space')
+    await page.waitForTimeout(1500); await page.keyboard.press('Space'); await page.waitForTimeout(250)
+    const hop = await f.evaluate(() => [NajmGame.player.h, NajmGame.player.stam, NajmGame.player.st.smax]); ok('Space makes the camel jump and costs no Yalla!', hop[0] > 8 && hop[1] === hop[2], Math.round(hop[0]) + ' high')
+    await page.waitForTimeout(900); ok('and it lands again', await f.evaluate(() => NajmGame.player.h) === 0); await page.keyboard.press('KeyF'); await page.waitForTimeout(120); ok('F is the Yalla! boost', await f.evaluate(() => NajmGame.player.boostT > 0))
     const spd = await f.textContent('#spd'); ok('desktop: camel runs (speed readout)', /[1-9]/.test(spd), spd)
     const t0 = Date.now(); while (!(await f.isVisible('#s-res')) && Date.now() - t0 < 70000) await page.waitForTimeout(500)
     await page.keyboard.up('KeyW')

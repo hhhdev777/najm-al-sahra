@@ -130,9 +130,10 @@ const int = (v, a, b) => Number.isInteger(v) && v >= a && v <= b
 const fin = v => typeof v === 'number' && Number.isFinite(v)
 const okRace = m => G.TRACK_IDS.includes(m.track) && int(m.laps, 1, 3) && int(m.sun, 0, 1)
 const okCamel = (c, len) => Array.isArray(c) && c.length === len && c.every(fin) && int(c[0], 0, 7) && Math.abs(c[1]) < 2e4 && Math.abs(c[2]) < 2e4 && c[4] >= 0 && c[4] <= 1000
-function moveTo(c, d) {                    // d: [index, x, y, angle, speed, boost, finish time]
+function moveTo(c, d) {                    // d: [index, x, y, angle, speed, boost (1) + in the air (2), finish time]
   c.net = { x: d[1], y: d[2], a: d[3], v: d[4], f: d[6] > 0 ? d[6] : 0 }
-  if (d[5] && !(c.boostT > 0)) { G.bubble(c, () => G.PHRASES[G.L_()][0]); c.boostT = 1.2 }
+  if (d[5] & 2) G.jump(c)
+  if (d[5] & 1 && !(c.boostT > 0)) { G.bubble(c, () => G.PHRASES[G.L_()][0]); c.boostT = 1.2 }
 }
 const MSG = {
   here(m, o, act) {
@@ -207,7 +208,7 @@ function sendLobby() {
   lobT = 2
   send({ t: 'lobby', track: lob.track, laps: lob.laps, sun: lob.sun, teams: [...lob.teams], racing: lob.racing ? 1 : 0, rid: lob.rid, go: lob.go < 0 ? -1 : Math.max(0, Math.ceil(lob.goAt - now())) })
 }
-const data = c => [G.camels.indexOf(c), Math.round(c.x), Math.round(c.y), Math.round(c.a * 100) / 100, Math.round(c.v), c.boostT > 0 ? 1 : 0, c.fin ? Math.round(c.fin * 1000) / 1000 : 0]
+const data = c => [G.camels.indexOf(c), Math.round(c.x), Math.round(c.y), Math.round(c.a * 100) / 100, Math.round(c.v), (c.boostT > 0 ? 1 : 0) + (c.h > 0 ? 2 : 0), c.fin ? Math.round(c.fin * 1000) / 1000 : 0]
 function sendSync(to) {
   const r = G.race; send({ t: 'sync', to, rid: mine(), tm: Math.round((r.state === 'cd' ? -Math.max(.01, r.cd) : r.t) * 1000) / 1000, c: G.camels.map(c => [...data(c), Math.round(c.prog), Math.round(c.stam)]) })
 }

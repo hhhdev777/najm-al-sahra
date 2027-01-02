@@ -9,7 +9,7 @@ The game code is shared. Only the packaging, the save storage and the online con
 | | Website version | IU Arena package |
 |---|---|---|
 | Entry | `index.html` | `arena/index.html` (built, don't edit by hand) |
-| Scripts | `vendor/three.min.js`, `sprites2d.js`, `lang/*.js`, `game.js`, `models3d.js`, `camel3d.js`, `view3d.js`, `net-ws.js`, `online.js`, `team.js`, `demo.js` | `arena/game.js` = `vendor/three.min.js` + `sprites2d.js` + `lang/*.js` + `game.js` + `models3d.js` + `camel3d.js` + `view3d.js` + `net-iu.js` + `online.js` + `team.js` + `demo.js` |
+| Scripts | `vendor/three.min.js`, `sprites2d.js`, `lang/*.js`, `game.js`, `models3d.js`, `camel3d.js`, `gfx3d.js`, `view3d.js`, `net-ws.js`, `online.js`, `team.js`, `demo.js` | `arena/game.js` = `vendor/three.min.js` + `sprites2d.js` + `lang/*.js` + `game.js` + `models3d.js` + `camel3d.js` + `gfx3d.js` + `view3d.js` + `net-iu.js` + `online.js` + `team.js` + `demo.js` |
 | Online rooms | the game's own server (`server/`) | IU Arena rooms (`IUArena.join`) |
 | Saves | browser storage, key `najm-v1` | `IUArena.storage`, key `progress.v1` |
 
@@ -25,7 +25,7 @@ The game code is shared. Only the packaging, the save storage and the online con
   - Online, all camels are equally strong. One player's game moves the computer camels and calls the result; if that player leaves, the next player's game takes over. If a player drops out, a robot jockey rides on until they return. Results are not checked by a server rule, so they are for fun: upgrade points are each player's own progress and never make a camel faster in an online race.
 - **Explore with friends online:** make a room, share its code (a 4-digit number), and explore together with up to 8 players. On the website riders get preset names (Falcon, Oryx, Gazelle…), never real names; on IU Arena they are shown with their IU nickname. They talk only with preset friendly phrases. There is no voice chat and no free chat in rooms.
 - **Upgrades** are bought with race points: 1st 100, 2nd 75, 3rd 50, 4th 25, 5th–8th 10 (3-lap races: 150, 110, 75, 40, 15).
-- **Controls:** WASD or arrow keys, Space for the "Yalla!" boost, E to interact, Esc to pause. Game controllers and touch screens are supported.
+- **Controls:** WASD or arrow keys, Space to jump (a good jump clears a patch of deep sand), F for the "Yalla!" boost, E to interact, Esc to pause. Game controllers and touch screens are supported.
 - **Age rules:** players enter their age. Under 7 cannot play. Under 10 only see preset friendly phrases after a race; from 10, a free-text box appears there (only the computer replies). Rooms only have preset phrases. Online races are team races only; an everyone-for-themselves online race is not built yet.
 
 ## Files
@@ -37,6 +37,8 @@ The game code is shared. Only the packaging, the save storage and the online con
 | `online.js` | Online explore with friends (shared by both packages) |
 | `team.js` | Online team race: rooms, teams and the shared race (shared by both packages) |
 | `demo.js` | The 29-second trailer for IU Arena's recorder, played by the real game. Off in normal play; see `IU-VIDEO.md` |
+| `gfx3d.js` | The look of the 3D view: surfaces, HDR sky, shadows, water, particles, and the last pass over the picture |
+| `photos/` | Real photos for the fact cards, with credits in `PHOTOS.md` |
 | `view3d.js` | The 3D view (shared by both packages). It only draws; the rules stay in `game.js` |
 | `camel3d.js` | Camels, riders and people in 3D: fur, wool and linen, the bones, and the way a camel paces and gallops |
 | `models3d.js` | The shapes of the camel, tack, rider, robot jockey and people. Made by `tools/sculpt/build.js`, don't edit by hand |

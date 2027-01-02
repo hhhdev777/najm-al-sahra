@@ -31,6 +31,7 @@ function dictionaries() {
     ok(`dictionary ${c}: nothing left in another language`, !lazy.length, lazy.join())
   }
   const page = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'), used = new Set([...page.matchAll(/data-t="(\w+)"/g)].map(m => m[1])); ok('page: every label has a text', [...used].every(k => k in D.en.ui), [...used].filter(k => !(k in D.en.ui)).join())
+  { const ids = Object.keys(D.en.places), has = p => ids.filter(i => !fs.existsSync(path.join(ROOT, p, i + '.jpg'))), credits = fs.readFileSync(path.join(ROOT, 'PHOTOS.md'), 'utf8'); ok('photos: every place has one, in both packages and in the credits', !has('photos').length && !has('arena/photos').length && ids.every(i => page.includes(`id="ph-${i}"`) && credits.includes(`photos/${i}.jpg`))) }
   const built = fs.readFileSync(path.join(ROOT, 'arena/index.html'), 'utf8'), title = c => (built.match(new RegExp(`<meta name="iu:title:${c}" content="([^"]{2,54})">`)) || [])[1]
   ok('Arena page: catalogue titles in English, Russian and Arabic', title('en') === 'Star of the Desert' && title('ru') === 'Звезда пустыни' && title('ar') === 'نجم الصحراء')
 }
@@ -54,14 +55,14 @@ const layout = page => page.evaluate(() => {
     if (q.left < -1 || q.right > W + 1) bad.push('outside: ' + name)
     const box = e.closest('button,.chip,.hl,#com,#toast,#meter,.tcol,th,td,.panel,#resTeams>div'); if (box) { const b = box.getBoundingClientRect(); if (q.left < b.left - 1 || q.right > b.right + 1 || q.top < b.top - 3 || q.bottom > b.bottom + 3) bad.push('clipped: ' + name) }
   }
-  const hud = ['.hl', '#mm', '#bPause', '#bView', '#meter', '#room #roomChip', '#pad', '#tBoost', '#tAct'].map(s => [s, document.querySelector(s)]).filter(([, e]) => e && vis(e)).map(([s, e]) => [s, e.getBoundingClientRect()])
+  const hud = ['.hl', '#mm', '#bPause', '#bView', '#meter', '#room #roomChip', '#pad', '#tBoost', '#tAct', '#tJump'].map(s => [s, document.querySelector(s)]).filter(([, e]) => e && vis(e)).map(([s, e]) => [s, e.getBoundingClientRect()])
   if (!document.querySelector('.screen.on')) hud.forEach(([a, p], i) => hud.slice(i + 1).forEach(([b, q]) => { if (p.left < q.right - 1 && q.left < p.right - 1 && p.top < q.bottom - 1 && q.top < p.bottom - 1) bad.push(`overlap ${a} ${b}`) }))
   return bad
 })
 // A fresh window of the same player: the simulation keeps saves per account, like IU.
 const relaunch = async (b, P, size, o) => { await sleep(200); await P.ctx.close(); const N = await open(b, size, { sim: P.sim, ...o }); await N.page.waitForSelector('#s-menu.on'); return N }
 // Words on the screen that do not belong to the language.
-const KEEP = /^(II|Najm|Al|Sahra|English|Español|Esc|RT|LT|Back|Start|Auto|WASD)$/
+const KEEP = /^(II|RB|CC|BY|SA|Wikimedia|Commons|Najm|Al|Sahra|English|Español|Esc|RT|LT|Back|Start|Auto|WASD)$/
 const strange = (page, c) => page.evaluate(() => { const on = document.querySelector('.screen.on') || document.getElementById('app'); return on.innerText + ' ' + [...on.querySelectorAll('input')].map(i => i.placeholder).join(' ') + ' ' + (document.getElementById('cv').getAttribute('aria-label') || '') }).then(s => {
   if (c === 'ru' || c === 'ar') return [...new Set((s.match(/[A-Za-zÀ-ÿ]{2,}/g) || []).filter(w => !KEEP.test(w)))]
   if (c === 'es') return [...new Set((s.match(/\b(the|and|your|with|race|lap|points|you|of|friends|camel|track|room|team|play)\b/gi) || []))]
@@ -81,7 +82,7 @@ async function play(b, size, c) {
     await click('#bSet'); await click('[data-diff=easy]'); await look('05-settings'); await page.evaluate(() => { document.getElementById('s-set').scrollTop = 1e5 }); await look('05-settings-end'); await click('#bReset'); await look('06-reset'); await click('#bResetNo'); await click('#s-set [data-back]')
     await click('#bOnline'); await page.fill('#oCode', '12'); await click('#oJoin'); await look('07-online'); await click('#oBack')
     await click('#bTeam'); await look('08-team'); await click('#tMake'); await page.waitForSelector('#lStart:not(:disabled)'); await look('09-team-room'); await click('#lPhr .btn >> nth=5'); await look('10-team-phrase'); await click('#lLeave'); await click('#s-team [data-back]')
-    await click('#bExplore'); await sleep(700); await look('11-explore'); await page.keyboard.down('KeyW'); await until(() => page.isVisible('#prompt'), 9000); await page.keyboard.up('KeyW'); await look('12-explore-place'); await click('#bPrompt'); await look('13-card'); await click('#bCollect'); await look('14-card-collected'); await click('#bCardClose'); await click('#bPause'); await look('15-pause'); await click('#bQuit')
+    await click('#bExplore'); await sleep(700); await look('11-explore'); await page.keyboard.down('KeyW'); await until(() => page.isVisible('#prompt'), 9000); await page.keyboard.up('KeyW'); await look('12-explore-place'); await click('#bPrompt'); ok(`${N}: the fact card shows its real photo with the credit`, await until(() => page.evaluate(() => { const i = [...document.querySelectorAll('#cardPic img')].filter(e => !e.hidden); return i.length === 1 && i[0].complete && i[0].naturalWidth === 880 && i[0].alt === document.getElementById('cardName').textContent })) && /CC BY/.test(await page.textContent('#cardBy'))); await look('13-card'); await click('#bCollect'); await look('14-card-collected'); await click('#bCardClose'); await click('#bPause'); await look('15-pause'); await click('#bQuit')
     await click('#bRace'); await click('[data-laps="3"]'); await click('[data-track=fort]'); await look('16-setup'); await click('[data-track=oval]'); await click('[data-laps="1"]'); await click('#bGo'); await sleep(400); await look('17-start')
     await page.keyboard.down('KeyW'); await page.waitForFunction(() => NajmGame.race.state === 'run' && document.getElementById('com').classList.contains('on'), null, { timeout: 30000 }); await look('18-race')
     await page.waitForSelector('#s-res.on', { timeout: 90000 }); await page.keyboard.up('KeyW'); await sleep(900); await look('19-results')

@@ -123,7 +123,7 @@ const handlers = {
       for (const k of ['x', 'y', 'a', 'v']) if (typeof m[k] !== 'number' || !Number.isFinite(m[k])) return
       const x = Math.min(10000, Math.max(0, m.x)), y = Math.min(10000, Math.max(0, m.y)), v = Math.min(1000, Math.max(0, m.v))
       if (!o.seen) { o.camel.x = x; o.camel.y = y; o.camel.a = m.a; o.seen = true }
-      o.tx = x; o.ty = y; o.ta = m.a; o.tv = v
+      o.tx = x; o.ty = y; o.ta = m.a; o.tv = v; if (m.j === 1) G.jump(o.camel)
     } else if (m.t === 'phrase' && Number.isInteger(m.i) && m.i >= 0 && m.i < PH.en.length) {
       G.bubble(o.camel, () => PH[G.L_()][m.i], 2.5); heard++
     }
@@ -192,12 +192,12 @@ G.net.onFrame = dt => {
   const k = Math.min(1, dt * 10)
   for (const o of others.values()) {
     const c = o.camel
-    c.x += (o.tx - c.x) * k; c.y += (o.ty - c.y) * k; c.a += angDiff(o.ta, c.a) * k; c.v = o.tv
+    c.x += (o.tx - c.x) * k; c.y += (o.ty - c.y) * k; c.a += angDiff(o.ta, c.a) * k; c.v = o.tv; G.air(c, dt)
     c.amp = Math.min(1, c.v / 140); c.ph += c.v * dt * .055
     if (c.bub) { c.bub.t -= dt; if (c.bub.t <= 0) c.bub = null }
   }
   sendT -= dt
-  if (sendT <= 0 && G.player) { sendT = .1; const p = G.player; NET.send({ t: 'pos', x: Math.round(p.x), y: Math.round(p.y), a: Math.round(p.a * 100) / 100, v: Math.round(p.v), n: ++seq }) }
+  if (sendT <= 0 && G.player) { sendT = .1; const p = G.player; NET.send({ t: 'pos', x: Math.round(p.x), y: Math.round(p.y), a: Math.round(p.a * 100) / 100, v: Math.round(p.v), ...(p.h > 0 ? { j: 1 } : {}), n: ++seq }) }
   const show = !G.cur
   if (roomEl.hidden === show) roomEl.hidden = !show
 }

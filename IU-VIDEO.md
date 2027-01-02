@@ -17,7 +17,7 @@ The film is played by the real game, not drawn for the video: the same camels, t
 | 7 | 13–16 s | `fact-card` | Learn something | Opens the card at the gate | The fort's fact card with a true story about Bahla | Still, so everyone can read | Bell when the card opens (beat 2), then calm |
 | 8 | 16–19 s | `fort-hairpin` | Get round the sharp turn | Slows down, turns, races out | Obstacle, turn and exit beside the fort | The game's own camera behind the rider | Drums return, accents on beats 2, 4 and 6 |
 | 9 | 19–22 s | `team-draft` | Beat the other team together | Follows a teammate, then both boost | Yalla! fills twice as fast, both teammates overtake, the team score turns | Beside and behind, both teammates always visible | Rising line, boost on beat 4, overtakes on beats 5 and 6 |
-| 10 | 22–24 s | `sunset-dunes` | Break through a block | Dives between two rivals | 3rd to 1st at sunset on Dune Twister | In front, looking back at the sun | Tension, hit on beat 4 |
+| 10 | 22–24 s | `sunset-dunes` | Break through a block | Dives between two rivals, then jumps | 3rd to 1st at sunset on Dune Twister, and a leap over the deep sand | In front, looking back at the sun | Tension, overtake on beat 3, jump on beat 4 |
 | 11 | 24–26 s | `last-straight` | Win the last metres | Saves one "Yalla!" for the end | Neck and neck, then a nose in front | From the side, close | Only drums and claps, boost on beat 3 |
 | 12 | 26–29 s | `first-home` | Be first | Crosses the line | Arms up, the crowd jumps, "You win! Mabrook!" | In front, then around the winner | Biggest hit on the line (beat 2), last note rings out |
 

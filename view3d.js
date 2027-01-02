@@ -2,8 +2,8 @@
    It only draws. The rules, speeds, points, saves and online rooms are those of game.js, so 2D and 3D are the same game.
    Game x,y become 3D x,z; y is height. About 25 units are 1 metre. Uses vendor/three.min.js (three.js, MIT). */
 {
-const G = globalThis.NajmGame, X = globalThis.THREE, A = globalThis.NajmActors   // A: the camels and riders of camel3d.js
-if (G && X && A) {
+const G = globalThis.NajmGame, X = globalThis.THREE, A = globalThis.NajmActors, F = globalThis.NajmGfx   // A: the camels and riders of camel3d.js, F: surfaces, sky, water and picture effects of gfx3d.js
+if (G && X && A && F) {
 const TAU = Math.PI * 2, clamp = (v, a, b) => v < a ? a : v > b ? b : v
 const angDiff = (t, a) => { let d = (t - a) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return d }
 const $ = i => document.getElementById(i), cv = $('cv'), cv3 = $('cv3')
@@ -49,14 +49,8 @@ class Mold {
 let M = null
 function texture(w, h, paint, rep) { const c = document.createElement('canvas'); c.width = w; c.height = h; paint(c.getContext('2d'), w, h); const t = new X.CanvasTexture(c); t.colorSpace = X.SRGBColorSpace; if (rep) t.wrapS = t.wrapT = X.RepeatWrapping; t.anisotropy = 4; return t }
 function materials() {
-  const sand = texture(256, 256, (c, w, h) => {
-    c.fillStyle = '#f4f4f4'; c.fillRect(0, 0, w, h)
-    for (let i = 0; i < 2600; i++) { c.fillStyle = rnd() < .5 ? 'rgba(255,255,255,.5)' : 'rgba(150,120,90,.16)'; c.fillRect(rnd() * w, rnd() * h, 1.6, 1.6) }
-    for (let k = 0; k < 8; k++) for (const [dy, s] of [[0, 'rgba(150,100,50,.20)'], [3, 'rgba(255,255,255,.5)']]) { c.strokeStyle = s; c.lineWidth = 2.5; c.beginPath(); for (let x = 0; x <= w; x += 8) { const y = k * 32 + 12 + dy + Math.sin(x / w * TAU * 2 + k * 1.7) * 6; x ? c.lineTo(x, y) : c.moveTo(x, y) } c.stroke() }
-  }, true)
-  const water = texture(256, 256, (c, w, h) => { c.fillStyle = '#fff'; c.fillRect(0, 0, w, h); for (let i = 0; i < 40; i++) { c.fillStyle = i % 2 ? 'rgba(20,90,130,.16)' : 'rgba(255,255,255,.9)'; c.beginPath(); c.ellipse(20 + rnd() * (w - 60), rnd() * h, 10 + rnd() * 20, 2 + rnd() * 2, 0, 0, TAU); c.fill() } for (let i = 0; i < 26; i++) { c.fillStyle = 'rgba(30,110,150,.2)'; c.beginPath(); c.ellipse(20 + rnd() * (w - 40), rnd() * h, 14, 5, 0, 0, TAU); c.fill() } }, true)
-  const L = o => new X.MeshLambertMaterial(Object.assign({ vertexColors: true }, o))
-  M = { solid: L({}), leaf: L({ side: X.DoubleSide }), rock: L({ flatShading: true }), sand: L({ map: sand }), sea: L({ map: water }), inst: new X.MeshLambertMaterial({}), glow: new X.MeshBasicMaterial({ vertexColors: true }) }
+  A.mask(true); const f = F.surface   // the camels are marked in the picture, so that motion blur leaves them sharp
+  M = { solid: f('solid'), leaf: f('solid', { side: X.DoubleSide }), rock: f('rock', { flatShading: true }), sand: f('sand'), sea: F.water(SEA), glow: F.squeeze(new X.MeshBasicMaterial({ vertexColors: true })), far: F.squeeze(new X.MeshBasicMaterial({ vertexColors: true, side: X.DoubleSide })) }
 }
 
 /* ---------- things found in both worlds ---------- */
@@ -127,7 +121,7 @@ function horizon(cx, cz, rad, hexes, skipSea) {        // far-away dunes and mou
     const R = rad + L * 900, H = i => (130 + L * 170) * (1 + .55 * Math.sin(i / n * TAU * 7 + L * 2) + .4 * Math.sin(i / n * TAU * 17 + L) + .25 * Math.sin(i / n * TAU * 31))
     for (let i = 0; i < n; i++) { const P = k => { const a = k / n * TAU; return [cx + Math.cos(a) * R, cz + Math.sin(a) * R] }, [ax, az] = P(i), [bx, bz] = P(i + 1); if (skipSea && Math.max(ax, bx) > SEA) continue; m.quad([ax, -40, az], [bx, -40, bz], [bx, Math.max(20, H((i + 1) % n)), bz], [ax, Math.max(20, H(i)), az], hexes[L]) }
   }
-  const h = m.mesh(M.leaf, false, false); return h
+  return m.mesh(M.far, false, false)
 }
 function bannerTex() {
   return texture(1024, 160, (c, w, h) => { const p = () => { c.fillStyle = '#d4202c'; c.fillRect(0, 0, w, h); c.fillStyle = '#fff'; c.fillRect(0, 0, w, 12); c.fillStyle = '#1f8a3b'; c.fillRect(0, h - 12, w, 12); c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = "800 70px 'Baloo Bhaijaan 2',system-ui,sans-serif"; c.fillText('نجم الصحراء', w * .25, h / 2 + 4); c.fillText('Najm Al Sahra', w * .74, h / 2 + 4) }; p(); c.canvas._again = p })
@@ -155,7 +149,7 @@ function buildRace(T) {
   { const p = G.ptAt(S0, 0); m.at(p.x, 0, p.y, -p.a, () => {
     for (let z = -W / 2, i = 0; z < W / 2; z += 14, i++) { m.quad([-8, 2.9, z], [0, 2.9, z], [0, 2.9, z + 14], [-8, 2.9, z + 14], i % 2 ? '#222222' : '#ffffff', true); m.quad([0, 2.9, z], [8, 2.9, z], [8, 2.9, z + 14], [0, 2.9, z + 14], i % 2 ? '#ffffff' : '#222222', true) }
     for (const k of [-1, 1]) { m.box(0, 82, k * (W / 2 + 20), 12, 164, 12, '#d4202c'); m.box(0, 5, k * (W / 2 + 20), 24, 10, 24, '#ffffff'); m.ell(0, 168, k * (W / 2 + 20), 8, 8, 8, '#f2a516') } })
-    const tx = bannerTex(), bm = new X.MeshLambertMaterial({ map: tx, side: X.DoubleSide }), hold = new X.Group(); hold.position.set(p.x, 0, p.y); hold.rotation.y = -p.a
+    const tx = bannerTex(), bm = F.squeeze(new X.MeshStandardMaterial({ map: tx, side: X.DoubleSide, roughness: .7 })), hold = new X.Group(); hold.position.set(p.x, 0, p.y); hold.rotation.y = -p.a
     for (const k of [-1, 1]) { const b = new X.Mesh(new X.PlaneGeometry(W + 40, 40), bm); b.position.set(k * 1.5, 140, 0); b.rotation.y = k * Math.PI / 2; b.castShadow = true; hold.add(b) } g.add(hold); g.userData.banner = tx }
   // grandstand with a crowd
   { const p = G.ptAt(S0, W / 2 + 125), st = new Mold()
@@ -262,7 +256,7 @@ function buildExplore() {
   // racetrack gate
   for (let i = 0; i < 40; i++) { const P = (k, r, q) => { const a = k / 40 * TAU; return [2700 + Math.cos(a) * r, .8, 2090 + Math.sin(a) * q] }; m.quad(P(i, 190, 100), P(i + 1, 190, 100), P(i + 1, 150, 60), P(i, 150, 60), '#f7dba6', true); const A = P(i, 194, 104), B = P(i + 1, 194, 104); m.bar([A[0], 14, A[2]], [B[0], 14, B[2]], 1.4, 1.4, '#ffffff', 5); m.box(A[0], 7, A[2], 2.4, 14, 2.4, '#8a5a2e') }
   for (const x of [2620, 2780]) { m.box(x, 66, 1990, 16, 132, 16, '#d4202c'); m.box(x, 5, 1990, 28, 10, 28, '#ffffff') } m.box(2700, 124, 1990, 210, 4, 12, '#ffffff'); flag(m, 2700, 146, 1990, 1.1, 50)
-  { const tx = bannerTex(), bm = new X.MeshLambertMaterial({ map: tx }); for (const k of [0, 1]) { const b = new X.Mesh(new X.PlaneGeometry(196, 30), bm); b.position.set(2700, 138, 1990 + (k ? -1 : 1) * 3); b.rotation.y = k * Math.PI; g.add(b) } m.box(2700, 138, 1990, 200, 32, 4, '#d4202c'); g.userData.banner = tx }
+  { const tx = bannerTex(), bm = F.squeeze(new X.MeshStandardMaterial({ map: tx, roughness: .7 })); for (const k of [0, 1]) { const b = new X.Mesh(new X.PlaneGeometry(196, 30), bm); b.position.set(2700, 138, 1990 + (k ? -1 : 1) * 3); b.rotation.y = k * Math.PI; g.add(b) } m.box(2700, 138, 1990, 200, 32, 4, '#d4202c'); g.userData.banner = tx }
   // rose terraces on the mountainside
   for (let i = 0; i < 5; i++) { const z = 296 - i * 40, x0 = 600 + i * 12, w = 460 - i * 24, y = 8 + i * 26; m.box(x0 + w / 2, y / 2 + 1, z - 10, w, y + 2, 44, '#a88866'); m.box(x0 + w / 2, y + 3, z - 10, w - 6, 3, 38, i % 2 ? '#6a9c43' : '#7cae4f'); for (let k = 0; k < 14; k++) { const x = x0 + 18 + k * (w - 36) / 13, q = z - 10 + Math.sin(k * 3 + i) * 9; m.ell(x, y + 9, q, 9, 8, 8, '#4f8f3a'); for (const [a, b, e] of [[-4, 4, 4], [4, 6, -2], [0, 8, 3]]) m.ell(x + a, y + 9 + b, q + e, 2.8, 2.6, 2.8, k % 3 ? '#ff6fa3' : '#ff9cc0') } }
   person(m, 1000, 0, 345, 2.4, '#f0e2c6')
@@ -288,9 +282,9 @@ function buildExplore() {
   const fl = new Mold(); fl.cyl(0, 15, 0, .5, 9, 30, '#ff8a1f', 0, 0, 7); fl.cyl(2, 11, 1, .4, 6, 22, '#ffd25a', 0, 0, 7); const fire = new X.Mesh(fl.geometry(), M.glow); fire.position.set(1560, 4, 2560); g.add(fire)
   const pw = new Mold(); pw.cyl(0, 12, 0, 15, 15, 4, '#7a6a5a', 0, 0, 16); pw.cyl(0, 5, 0, 3, 3, 12, '#5a4a3a'); pw.ell(2, 21, 0, 7, 8, 7, '#c06a3c'); const wheel = new X.Mesh(pw.geometry(), M.solid); wheel.position.set(1808, 4, 1200); wheel.castShadow = true; g.add(wheel)
   people(g); g.add(palms(G.EPALMS, h), s.mesh(M.sand, false), m.mesh(M.leaf), rk.mesh(M.rock), horizon(1700, 1500, 5200, ['#e6ba7a', '#c79c80'], true))
-  g.userData.solids = solids; g.userData.hAt = h
+  g.userData.solids = solids; g.userData.hAt = h; g.userData.wet = [seaM, wm]
   g.userData.tick = now => {
-    M.sea.map.offset.set(now * .012, now * .03); ships.forEach((q, i) => { q.position.y = -6 + Math.sin(now * 1.4 + i * 2) * 2.2; q.rotation.x = Math.sin(now * 1.1 + i) * .03 })
+    F.waterU.uT.value = now % 2000; ships.forEach((q, i) => { q.position.y = -6 + Math.sin(now * 1.4 + i * 2) * 2.2; q.rotation.x = Math.sin(now * 1.1 + i) * .03 })
     G.BABY.forEach((b, i) => { const f = (now * .08 + b.o) % 1, x = 3480 + f * 300, z = b.y + Math.sin(now * 4 + b.o * 9) * 3; baby[i].position.set(x, Math.max(h(x, z), -9), z); baby[i].rotation.y = Math.sin(now * 9 + i) * .16 })
     w1.rotation.x = -.25 + Math.sin(now * 3.4) * .35; w2.rotation.x = -w1.rotation.x; fire.scale.set(1, 1 + Math.sin(now * 13) * .16 + Math.sin(now * 7.3) * .1, 1); fire.rotation.y = now * 2; wheel.rotation.y = now * 3
   }
@@ -298,34 +292,28 @@ function buildExplore() {
 }
 
 /* ---------- renderer, light and sky ---------- */
-let R = null, scene, cam, sun, hemi, sky, dustP, world = null, worldKey = '', explore = null, lost = false
-const actors = new Map(), DUST = 360
+let R = null, scene, cam, sun, hemi, sky, world = null, worldKey = '', explore = null, lost = false
+const actors = new Map()
 function start() {
   if (R) return !lost
   try {
     const gl = cv3.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' }); if (!gl) return false
-    R = new X.WebGLRenderer({ canvas: cv3, context: gl, antialias: true }); R.shadowMap.enabled = true; if (G.REC) R.setOpaqueSort((a, b) => a.renderOrder - b.renderOrder || a.z - b.z)   // not by age, so that recordings are the same in any order
+    R = new X.WebGLRenderer({ canvas: cv3, context: gl, antialias: true }); R.info.autoReset = false; R.toneMapping = X.NoToneMapping; R.shadowMap.enabled = true; if (G.REC) R.setOpaqueSort((a, b) => a.renderOrder - b.renderOrder || a.z - b.z), R.setTransparentSort((a, b) => a.renderOrder - b.renderOrder || b.z - a.z)   // not by age, so that recordings are the same in any order
     R.shadowMap.type = X.PCFShadowMap
     cv3.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true }); cv3.addEventListener('webglcontextrestored', () => { lost = false })
     materials(); scene = new X.Scene(); cam = new X.PerspectiveCamera(60, 1, 5, 16000)
-    hemi = new X.HemisphereLight('#cfe8ff', '#d9a566', 1.7); sun = new X.DirectionalLight('#fff3dc', 2.6); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048)
+    hemi = new X.HemisphereLight('#cfe8ff', '#d9a566', .4); sun = new X.DirectionalLight('#fff3dc', 4); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 1.3
     const s = sun.shadow.camera; s.left = s.bottom = -620; s.right = s.top = 620; s.near = 100; s.far = 2600; sun.shadow.bias = -.0006; sun.shadow.normalBias = 1.2; scene.add(hemi, sun, sun.target)
-    sky = new X.Mesh(new X.SphereGeometry(1, 32, 20), new X.ShaderMaterial({ side: X.BackSide, depthWrite: false, depthTest: false, fog: false, uniforms: { top: { value: new X.Color() }, low: { value: new X.Color() }, sd: { value: new X.Vector3() }, sc: { value: new X.Color() } },
-      vertexShader: 'varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-      fragmentShader: 'varying vec3 d;uniform vec3 top,low,sc,sd;void main(){vec3 n=normalize(d);float h=pow(clamp(n.y,0.,1.),.5);float s=max(dot(n,normalize(sd)),0.);vec3 c=mix(low,top,h)+sc*(pow(s,18.)*.28+smoothstep(.9972,.9985,s)*.9);gl_FragColor=vec4(c,1.);\n#include <colorspace_fragment>\n}' }))
-    sky.scale.setScalar(9000); sky.renderOrder = -10; sky.frustumCulled = false; scene.add(sky); scene.fog = new X.Fog('#f3dcb0', 1800, 8200)
-    const dg = new X.BufferGeometry(); dg.setAttribute('position', new X.BufferAttribute(new Float32Array(DUST * 3), 3).setUsage(X.DynamicDrawUsage)); dg.setAttribute('sa', new X.BufferAttribute(new Float32Array(DUST * 2), 2).setUsage(X.DynamicDrawUsage))
-    dustP = new X.Points(dg, new X.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { k: { value: 1 }, col: { value: new X.Color('#d9ab6c') } }, vertexShader: 'attribute vec2 sa;varying float a;uniform float k;void main(){a=sa.y;vec4 p=modelViewMatrix*vec4(position,1.);gl_PointSize=min(160.,sa.x*k/max(1.,-p.z));gl_Position=projectionMatrix*p;}', fragmentShader: 'varying float a;uniform vec3 col;void main(){float d=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(col,a*smoothstep(1.,.15,d));\n#include <colorspace_fragment>\n}' })); dustP.frustumCulled = false; scene.add(dustP)
+    scene.add(F.skyMesh, F.puffs, F.grains, F.air); scene.fog = new X.Fog('#f3dcb0', 1500, 9000)
     document.fonts?.load?.("800 70px 'Baloo Bhaijaan 2'", 'نجم Najm').then(() => { for (const w of [world, explore]) redrawBanner(w) }).catch(() => {})
     return true
   } catch (e) { console.warn('3D view could not start: ' + e.message); R = null; return false }
 }
 function redrawBanner(w) { const t = w && w.userData.banner; if (t && t.image._again) { t.image._again(); t.needsUpdate = true } }
 function light(sunset) {
-  const u = sky.material.uniforms
-  if (sunset) { u.top.value.set('#5b4a86'); u.low.value.set('#ff9e5e'); u.sc.value.set('#ffb066'); u.sd.value.set(-.8, .16, -.5); sun.color.set('#ffb277'); sun.intensity = 2.5; hemi.color.set('#d9a0b0'); hemi.groundColor.set('#b9744e'); hemi.intensity = 1.35; scene.fog.color.set('#f0a070') }
-  else { u.top.value.set('#1f86dc'); u.low.value.set('#dcebea'); u.sc.value.set('#fff2c8'); u.sd.value.set(-.5, .8, -.45); sun.color.set('#fff3dc'); sun.intensity = 2.6; hemi.color.set('#cfe8ff'); hemi.groundColor.set('#d9a566'); hemi.intensity = 1.7; scene.fog.color.set('#ecdfc0') }
-  sunDir.copy(u.sd.value).normalize(); if (sunset) sunDir.y = .42; sunDir.normalize()
+  sky = F.sky(R, sunset ? 'sunset' : 'day'); const q = sky.set, u = F.skyMesh.material.uniforms; u.map.value = sky.map; u.sd.value.copy(sky.dir); u.sunC.value.set(q.sun); scene.environment = sky.env; scene.environmentIntensity = q.env
+  sun.color.set(q.lightCol); sun.intensity = q.light; hemi.color.set(q.mid); hemi.groundColor.set(q.earth); hemi.intensity = q.hemi; scene.fog.color.set(q.fog); sunDir.copy(sky.lightDir); M.far.color.set(sunset ? '#c98f86' : '#e9e6e6')
+  const w = F.waterU; w.uSky.value = sky.map; w.sd.value.copy(sky.dir); w.sunC.value.set(q.sun); w.fogC.value.set(q.fog); F.pu.lit.value.set(q.lightCol).multiplyScalar(sunset ? .95 : 1.15)
 }
 const sunDir = new X.Vector3(0, 1, 0); let lightKey = null
 const keep = new Set()
@@ -335,13 +323,13 @@ function useWorld() {
   if (key !== worldKey) {
     if (world) { if (world === explore) scene.remove(world); else dropWorld(world) }
     sd = 7; if (ex) world = explore = explore || buildExplore(); else world = buildRace(G.T)
-    scene.add(world); worldKey = key; view.fresh = true; redrawBanner(world)
+    scene.add(world); worldKey = key; view.fresh = true; F.cut(); redrawBanner(world)
   }
   const lk = G.mode === 'race' && G.sunNow(); if (lk !== lightKey) { light(lk); lightKey = lk }
 }
 
 /* ---------- picture quality follows the speed of the device (the same rule everywhere) ---------- */
-const Q = { lvl: 0, t: 0, n: 0, last: 0, slow: 0, steps: [2, 1.4, 1, .75] }
+const Q = { lvl: G.isTouch && !G.REC ? 1 : 0, t: 0, n: 0, last: 0, slow: 0, steps: [2, 1.4, 1, .75] }
 function quality(now) {
   if (G.REC) return                                  // a recording always has the finest picture
   const d = now - Q.last; Q.last = now; if (d > 0 && d < 400) { Q.t += d; Q.n++ }
@@ -376,12 +364,12 @@ function moveCamera(dt, now) {
   if (G.mode === 'attract' || !p) {                       // menu: circle around the leader
     const l = G.camels.reduce((a, b) => b.prog > a.prog ? b : a); tx = l.x; tz = l.y; ty = 40; view.spin += G.calm ? 0 : dt * .16; h = view.spin + .6; pitch = .34; D = 330; view.yaw = l.a
   } else {
-    const spd = Math.min(1, p.v / 420); if (view.fresh) { view.yaw = p.a; view.ox = view.oy = 0; view.fresh = false; view.d = 1 }
+    const spd = Math.min(1, p.v / 420); if (view.fresh) { view.yaw = p.a; view.ox = view.oy = 0; view.fresh = false; view.d = 1; F.cut() }
     view.yaw += angDiff(p.a, view.yaw) * (1 - Math.exp(-dt * (p.v > 20 ? 4.2 : 2.4)))
     if (G.gp.rx || G.gp.ry) look(G.gp.rx * dt * 2.6, G.gp.ry * dt * 1.6)
     view.idle += dt; if (view.idle > 1.4 && p.v > 40 && !drag) { const k = Math.exp(-dt * 2.6); view.ox = angDiff(view.ox, 0) * k; view.oy *= k }
     let extra = 0; if (!G.calm && G.mode === 'race') { if (G.race.state === 'cd') extra = Math.max(0, (G.race.cd - 1.5) / 2.1) ** 2 * 2.7; else if (p.fin != null) extra = Math.min(2.6, G.race.fin * .9) }
-    h = view.yaw + view.ox + extra; pitch = .4 + view.oy; D = (portrait ? 190 : 160) + (G.calm ? 0 : spd * 26); tx = p.x; tz = p.y; ty = actors.get(p)?.y ?? hAt(p.x, p.y)
+    h = view.yaw + view.ox + extra; pitch = .4 + view.oy; D = (portrait ? 190 : 160) + (G.calm ? 0 : spd * 26); tx = p.x; tz = p.y; ty = (actors.get(p)?.y ?? hAt(p.x, p.y)) + (p.h || 0) * .4
     const f = 60 + (G.calm ? 0 : spd * 7 + (p.boostT > 0 ? 6 : 0)); view.fov += (f - view.fov) * Math.min(1, dt * 4)
   }
   const ca = Math.cos(h), sa = Math.sin(h), cp = Math.cos(pitch), sp = Math.sin(pitch), at = t => [tx - ca * cp * D * t, ty + 56 + sp * D * t, tz - sa * cp * D * t]
@@ -391,7 +379,7 @@ function moveCamera(dt, now) {
   const fov = G.mode === 'attract' ? 52 : view.fov, vf = portrait ? clamp(2 * Math.atan(Math.tan(fov / 2 * Math.PI / 180) * .62 / cam.aspect) * 180 / Math.PI, fov, 84) : fov; if (Math.abs(cam.fov - vf) > .05) { cam.fov = vf; cam.updateProjectionMatrix() }
   api.yaw = view.yaw + view.ox
   if (api.cine) { const q = api.cine(hAt); cam.position.set(...q.from); cam.lookAt(...q.at); tx = q.at[0]; tz = q.at[2]; if (Math.abs(cam.fov - q.fov) > .01) { cam.fov = q.fov; cam.updateProjectionMatrix() } }   // demo.js: a film camera
-  sun.target.position.set(tx + ca * 230, ty, tz + sa * 230); sun.position.copy(sun.target.position).addScaledVector(sunDir, 1200); sky.position.copy(cam.position)
+  sun.target.position.set(tx + ca * 230, ty, tz + sa * 230); sun.position.copy(sun.target.position).addScaledVector(sunDir, 1200); F.skyMesh.position.copy(cam.position)
 }
 
 /* ---------- each frame ---------- */
@@ -402,9 +390,9 @@ function drawCamels(dt, now) {
     let a = actors.get(c); if (!a) { a = A.makeActor(c, c.isP ? 0 : (c.nameI ?? (Math.abs(Math.round(c.x)) || 0)) % A.COATS.length); actors.set(c, a); scene.add(a.root) }
     const y = hAt(c.x, c.y), ca = Math.cos(c.a), sa = Math.sin(c.a), pit = Math.atan2(hAt(c.x + ca * 18, c.y + sa * 18) - hAt(c.x - ca * 18, c.y - sa * 18), 36), k = Math.min(1, dt * 12)
     a.y = a.y == null || Math.abs(a.y - y) > 60 ? y : a.y + (y - a.y) * k; a.pitch += (pit - a.pitch) * k; const turn = dt > 0 ? clamp(angDiff(c.a, a.a) / dt, -3, 3) : 0; a.a = c.a; const v = c.rider ? c.v : 0; a.lean += (turn * Math.min(1, v / 300) - a.lean) * Math.min(1, dt * 6)
-    a.root.position.set(c.x, a.y, c.y); a.root.rotation.set(a.lean * .09, -c.a, a.pitch)
+    a.root.position.set(c.x, a.y + (c.h || 0), c.y); a.root.rotation.set(a.lean * .09, -c.a, a.pitch + (c.h > 0 ? clamp(c.vh / 172, -1, 1) * .2 : 0))
     const d = Math.hypot(c.x - cam.position.x, c.y - cam.position.z), vis = d < 2600; a.root.visible = vis; if (!vis) continue
-    a.s += v * dt / A.stride(v); a.whip += ((c.boostT > 0 && c.fin == null ? 1 : 0) - a.whip) * Math.min(1, dt * 9)
+    a.s += v * dt / A.stride(v) * (c.h > 0 ? .22 : 1); a.whip += ((c.boostT > 0 && c.fin == null ? 1 : 0) - a.whip) * Math.min(1, dt * 9)
     A.pose(a, a.s, v, a.lean, G.calm ? 0 : now, c.fin != null && c.rider === 'human' && G.mode === 'race')
     a.d = c.isP ? -1 : d
   }
@@ -412,10 +400,12 @@ function drawCamels(dt, now) {
   const L = [...actors.values()].filter(a => a.root.visible).sort((a, b) => a.d - b.d), fine = [4, 3, 1, 1][Q.lvl]
   L.forEach((a, i) => { a.detail(i < fine && a.d < 480, Q.lvl > 1) })
 }
-function drawDust() {
-  const P = G.parts, g = dustP.geometry, pos = g.attributes.position, sa = g.attributes.sa, n = Math.min(DUST, P.length), hAt = world.userData.hAt
-  for (let i = 0; i < n; i++) { const p = P[i], t = p.l / p.m; pos.setXYZ(i, p.x, hAt(p.x, p.y) + 5 + t * 16, p.y); sa.setXY(i, p.r * 2.6, (1 - t) * .42) }
-  g.setDrawRange(0, n); pos.needsUpdate = sa.needsUpdate = true; dustP.material.uniforms.k.value = R.domElement.height / 2 / Math.tan(cam.fov * Math.PI / 360)
+// the water nearest to the camera is mirrored, if it can be seen
+const box = new X.Sphere(), fr = new X.Frustum(), pm = new X.Matrix4()
+function mirrored() {
+  if (!world.userData.wet) return null; const p = cam.position, hAt = world.userData.hAt; fr.setFromProjectionMatrix(pm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); let best = null, bd = 1e9
+  for (const [x, z, r, y] of [[1300, 1060, 130, 1.6], [2865, 690, 64, hAt(2865, 690) + 4], [1560, 640, 170, 3], [Math.max(SEA + 300, p.x), p.z, 900, -7]]) { const d = Math.max(0, Math.hypot(p.x - x, p.z - z) - r); box.center.set(x, y, z); box.radius = r; if (d < 1300 && d < bd && fr.intersectsSphere(box)) { bd = d; best = y } }
+  return best
 }
 const pv = new X.Vector3()
 function project(x, h, z) { pv.set(x, h, z).applyMatrix4(cam.matrixWorldInverse); const d = -pv.z; if (d < 20) return null; pv.applyMatrix4(cam.projectionMatrix); const [VW, VH] = G.size, sx = (pv.x + 1) / 2 * VW, sy = (1 - pv.y) / 2 * VH; return sx < -60 || sx > VW + 60 || sy < -30 || sy > VH + 30 ? null : [sx, sy, d] }
@@ -424,9 +414,9 @@ function labels() {
     || used.some(([a, b]) => Math.abs(a - x) < 84 && Math.abs(b - y) < 27)) return false; used.push([x, y]); return true }
   if (G.mode === 'attract') return
   const all = G.mode === 'race' ? G.camels : G.net.others
-  const L = all.filter(c => !c.isP).map(c => [c, project(c.x, (actors.get(c)?.y ?? 0) + 116, c.y)]).filter(q => q[1]).sort((a, b) => a[1][2] - b[1][2])
+  const L = all.filter(c => !c.isP).map(c => [c, project(c.x, (actors.get(c)?.y ?? 0) + (c.h || 0) + 116, c.y)]).filter(q => q[1]).sort((a, b) => a[1][2] - b[1][2])
   for (const [c, [x, y, d]] of L) { if (d < (G.mode === 'race' ? 900 : 2600) && free(x, y)) { const [tx, bg] = G.mode === 'race' ? G.tag(c) : [c.name, c.color]; G.pill(x, y, G.short(tx), bg, '#fff', 13) }; if (c.bub && d < 1200) G.pill(x, y - 28, c.bub.txt, '#fff', '#d4202c', 17) }
-  const p = G.player; if (p && p.bub) { const q = project(p.x, (actors.get(p)?.y ?? 0) + 122, p.y); if (q) G.pill(q[0], q[1], p.bub.txt, '#fff', '#d4202c', 19) }
+  const p = G.player; if (p && p.bub) { const q = project(p.x, (actors.get(p)?.y ?? 0) + (p.h || 0) + 122, p.y); if (q) G.pill(q[0], q[1], p.bub.txt, '#fff', '#d4202c', 19) }
   if (G.mode === 'explore') { const PL = G.PLACES.map(o => [o, project(o.x, hAt(o.x, o.y) + (o.h || 150), o.y)]).filter(q => q[1] && q[1][2] < 1900).sort((a, b) => a[1][2] - b[1][2]); for (const [o, [x, y, d]] of PL) { if (!free(x, y)) continue; const got = G.S.cards.includes(o.id); g.globalAlpha = clamp((1900 - d) / 500, .15, 1); G.pill(x, y, (got ? '\u2605 ' : '') + G.PT[G.L_()][o.id][0], got ? 'rgba(14,127,134,.92)' : 'rgba(58,20,16,.85)', '#fff', 15); g.globalAlpha = 1 } }
 }
 function draw(dt) {
@@ -436,12 +426,13 @@ function draw(dt) {
   if (G.cur) unlock()
   useWorld(); if (G.player !== view.who) { view.who = G.player; view.fresh = true }
   const still = G.cur === 'pause' || G.cur === 'card', step = still ? 0 : dt
-  drawCamels(step, now); moveCamera(step, now); drawDust()
+  drawCamels(step, now); moveCamera(step, now)
   const u = world.userData; if (u.tick) u.tick(G.calm ? 0 : now)
   if (u.cars) { G.cars.forEach((c, i) => { const p = G.ptAt(c.s, W / 2 + 50 + (c.k % 2) * 30); u.cars[i].position.set(p.x, .8, p.y); u.cars[i].rotation.y = -p.a }); G.DATES.forEach((d, i) => { const k = u.dates[i]; if (!k) return; k.visible = d.on; k.position.set(d.x, 12 + Math.sin(now * 3 + d.x) * 2.5, d.y); k.rotation.y = now * 1.6 }); u.crowd.position.y = G.calm ? 0 : Math.abs(Math.sin(now * (G.race.won ? 9 : 3))) * (G.race.won ? 5 : 1.2) }
-  cam.updateMatrixWorld(); R.render(scene, cam); labels(); return true
+  cam.updateMatrixWorld(); R.info.reset(); F.particles(G.parts, u.hAt, cam, G.calm ? 0 : now, R.domElement.height, F.LEVEL[Q.lvl].some)
+  F.render(R, { scene, cam, sun, lvl: Q.lvl, sky, dt: step, calm: G.calm, waterY: mirrored(), hide: [...(u.wet || []), F.puffs, F.grains, F.air] }); labels(); return true
 }
-const api = { start, draw, stop: unlock, yaw: 0, cine: null, reset() { Object.assign(view, { yaw: 0, ox: 0, oy: 0, idle: 9, d: 1, fresh: true, fov: 60, spin: 0 }); for (const [c, a] of actors) { scene.remove(a.root); actors.delete(c) } }, get info() { return { calls: R?.info.render.calls, triangles: R?.info.render.triangles, quality: Q.lvl, camels: actors.size, ox: view.ox, oy: view.oy, camera: cam && cam.position.toArray(), locked: document.pointerLockElement === cv } } }
+const api = { start, draw, stop: unlock, yaw: 0, cine: null, reset() { F.cut(); Object.assign(view, { yaw: 0, ox: 0, oy: 0, idle: 9, d: 1, fresh: true, fov: 60, spin: 0 }); for (const [c, a] of actors) { scene.remove(a.root); actors.delete(c) } }, get info() { return { calls: R?.info.render.calls, triangles: R?.info.render.triangles, quality: Q.lvl, camels: actors.size, ox: view.ox, oy: view.oy, camera: cam && cam.position.toArray(), locked: document.pointerLockElement === cv } } }
 G.gfx.register(api)
 }
 }

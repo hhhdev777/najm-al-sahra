@@ -19,13 +19,13 @@
 <div id="hud" hidden>
   <div class="hl"><div id="hPos"></div><div id="hLap"></div><div id="hTeam" hidden></div></div>
   <canvas id="mm" width="320" height="200"></canvas>
-  <div id="meter"><span data-t="yalla"></span><b id="spd"></b><div class="bar"><i id="mFill"></i></div></div>
+  <div id="meter"><kbd>F</kbd><span data-t="yalla"></span><b id="spd"></b><div class="bar"><i id="mFill"></i></div></div>
   <button id="bPause">II</button>
   <button id="bView"></button>
 </div>
 <div id="cd"></div>
 <div id="prompt" hidden><button class="btn alt" id="bPrompt"></button></div>
-<div id="touch" hidden><div id="pad"><i id="knob"></i></div><button id="tAct">E</button><button id="tBoost" data-t="yalla"></button></div>
+<div id="touch" hidden><div id="pad"><i id="knob"></i></div><button id="tAct">E</button><button id="tJump" data-t="jump"></button><button id="tBoost" data-t="yalla"></button></div>
 <div id="com"></div>
 <div id="toast"></div>
 
@@ -162,6 +162,7 @@
 
 <section class="screen" id="s-card">
   <div class="panel">
+    <figure id="cardPic"><!-- real photos, one per place: credits in PHOTOS.md --><img id="ph-track" hidden loading="lazy" src="photos/track.jpg" alt=""><img id="ph-oasis" hidden loading="lazy" src="photos/oasis.jpg" alt=""><img id="ph-falaj" hidden loading="lazy" src="photos/falaj.jpg" alt=""><img id="ph-fort" hidden loading="lazy" src="photos/fort.jpg" alt=""><img id="ph-souq" hidden loading="lazy" src="photos/souq.jpg" alt=""><img id="ph-majlis" hidden loading="lazy" src="photos/majlis.jpg" alt=""><img id="ph-falcon" hidden loading="lazy" src="photos/falcon.jpg" alt=""><img id="ph-farm" hidden loading="lazy" src="photos/farm.jpg" alt=""><img id="ph-dunes" hidden loading="lazy" src="photos/dunes.jpg" alt=""><img id="ph-dhow" hidden loading="lazy" src="photos/dhow.jpg" alt=""><img id="ph-turtles" hidden loading="lazy" src="photos/turtles.jpg" alt=""><img id="ph-frank" hidden loading="lazy" src="photos/frank.jpg" alt=""><img id="ph-camp" hidden loading="lazy" src="photos/camp.jpg" alt=""><img id="ph-roses" hidden loading="lazy" src="photos/roses.jpg" alt=""><img id="ph-pottery" hidden loading="lazy" src="photos/pottery.jpg" alt=""><img id="ph-wadi" hidden loading="lazy" src="photos/wadi.jpg" alt=""><img id="ph-silver" hidden loading="lazy" src="photos/silver.jpg" alt=""><figcaption id="cardBy"></figcaption></figure>
     <div class="fact" style="border:0;padding:0;background:none"><svg class="falcon" viewBox="0 0 100 100" aria-hidden="true"><use href="#falc"/></svg><div><p data-t="factCard" style="font-weight:700;color:var(--teal)"></p><h2 id="cardName"></h2></div></div>
     <p id="cardFact" style="font-size:19px;margin:8px 0 16px"></p>
     <div class="row"><button class="btn" id="bCollect"></button><button class="btn alt" id="bRaceNow" data-t="raceNow"></button><button class="btn ghost" id="bCardClose" data-t="close"></button></div>

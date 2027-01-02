@@ -60,12 +60,12 @@ const cross = (x, y, a, t, col) => { c.fillStyle = col; for (const k of [1, -1])
 }
 
 /* ---------- one material for coat, cloth, leather, skin and metal ---------- */
-const mats = {}
+const mats = {}; let marked = false
 // lite: without single hairs, for things far away and for slow devices
 function material(coat, tint, lite = false) {
   const key = coat + tint + lite; if (mats[key]) return mats[key]; if (!fur) textures()
   const m = new X.MeshStandardMaterial({ roughness: .9, metalness: 0 }), U = { uFur: { value: fur }, uLin: { value: linen }, uCur: { value: curls }, uWv: { value: weave }, uCoat: { value: new X.Color(coat) }, uTint: { value: new X.Color(tint) } }
-  if (lite) m.defines.LITE = ''
+  if (lite) m.defines.LITE = ''; if (marked) m.defines.MARK = ''
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, U)
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aC,aM;attribute vec2 aU;varying vec4 vC,vM;varying vec2 vU;varying vec3 vP,vR;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvC=aC;vM=aM;vU=aU;vP=position;vR=normal;')
@@ -99,10 +99,20 @@ diffuseColor.rgb=base*mix(vec3(1.),ct*(.72+.56*mot),vC.a)*th*mix(vec3(1.),tip,kC
       .replace('#include <normal_fragment_maps>', '#ifndef LITE\nnormal=bump(normal,kB);\n#endif')
       .replace('#include <opaque_fragment>', `{vec3 v=normalize(vViewPosition);float nv=clamp(dot(normal,v),0.,1.),fr=pow(1.-nv,3.);
 outgoingLight+=diffuseColor.rgb*fr*vM.x*(vec3(.55)+.35*reflectedLight.indirectDiffuse);
-vec3 r=(vec4(reflect(-v,normal),0.)*viewMatrix).xyz;vec3 sk=r.y>0.?mix(vec3(.85,.8,.68),vec3(.3,.52,.82),sqrt(r.y)):mix(vec3(.62,.44,.24),vec3(.24,.15,.08),-r.y);outgoingLight+=sk*sk*gA*(.02+.3*fr);}
-#include <opaque_fragment>`)
+vec3 r=(vec4(reflect(-v,normal),0.)*viewMatrix).xyz;vec3 sk=r.y>0.?mix(vec3(.85,.8,.68),vec3(.3,.52,.82),sqrt(r.y)):mix(vec3(.62,.44,.24),vec3(.24,.15,.08),-r.y);outgoingLight+=sk*sk*gA*(.02+.3*fr);
+#if NUM_DIR_LIGHTS > 0
+// light inside the surface: skin and ears glow where the sun is behind them, and the edge of the shadow is soft and warm
+{vec3 L=directionalLights[0].direction;float nl=dot(normal,L),skin=(1.-step(.04,vM.x))*(1.-step(.05,gA))*(1.-step(.02,vM.w)),thin=mix(.2,1.,skin);
+float wrap=clamp((nl+.5)/1.5,0.,1.);wrap=wrap*wrap-max(nl,0.)*.55;float back=pow(clamp(dot(v,-normalize(L+normal*.3)),0.,1.),3.);
+outgoingLight+=diffuseColor.rgb*mix(vec3(1.,.82,.62),vec3(1.,.42,.26),skin)*directionalLights[0].color*(max(wrap,0.)*.075*thin+back*(.05+.16*fr)*thin);}
+#endif
+}
+#include <opaque_fragment>
+#ifdef MARK
+gl_FragColor.a=0.;
+#endif`)
   }
-  m.customProgramCacheKey = () => 'najm' + lite; return mats[key] = m
+  m.customProgramCacheKey = () => 'najm' + lite + marked; if (marked) globalThis.NajmGfx.squeeze(m); return mats[key] = m
 }
 
 // draws nothing itself: used where a simple model only casts the shadow of a fine one
@@ -154,6 +164,6 @@ function pose(a, s, v, turn, now, cheer) {
   const lean = -.1 * amp - .24 * g, wh = a.whip; b[25].position.y = 7.5 + amp * Math.max(0, S(w * (gal > .5 ? 1 : 2) + 2.4)) * 1.1; b[25].rotation.set(-roll * .6, 0, -pit * .7); put(b[26], lean + nod * .4 + br * .012 * idle); b[26].rotation.x = -roll * .6 + turn * .05; put(b[27], -lean * .8 - nod * .3); b[27].rotation.y = look * .7 - turn * .22
   b[30].rotation.set(cheer ? -.5 : 0, 0, -lean * .5 + nod * .6 + (cheer ? 2 + S(now * 7) * .2 : 0)); put(b[31], cheer ? .5 : nod * .5); b[28].rotation.set(cheer ? .5 : wh * .35, 0, -lean * .5 + nod * .6 + (cheer ? 2 + S(now * 7) * .2 : wh * (1.2 + .8 * S(now * 15)))); put(b[29], cheer ? .5 : nod * .5 + wh * (.3 + .6 * S(now * 15 + .9)))
 }
-globalThis.NajmActors = { makeActor, pose, stride, material, geo, COATS, B }
+globalThis.NajmActors = { mask(v) { marked = v }, makeActor, pose, stride, material, geo, COATS, B }
 }
 }

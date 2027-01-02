@@ -56,9 +56,9 @@ const scenes = [
       ;[[190, 50], [245, 62], [330, 46], [-190, 30]].forEach(([d, o], i) => { R.put(B[i], s + d, o, 300); B[i].skill = .84; B[i].stam = 10 }); [[-250, 40], [-330, 20]].forEach(([d, o], i) => { R.put(A[i + 1], s + d, o, 320); A[i + 1].skill = .95 }) },
     input(t, dt) { const m = this.mate; if (press(t, dt, 1.5)) { m.boostT = m.st.bd; m.stam -= 40; G.bubble(m, () => G.PHRASES.en[0]) } m.lane = -2; return t < 1.5 ? go(m.x, m.y, { thr: .97 }) : ride(t < 2 ? 2 : -4, { boost: press(t, dt, 1.58) }) },
     cam: t => travel([mix(-150, -96, ease(t / 3)), mix(-118, -96, ease(t / 3)), mix(112, 92, ease(t / 3))], [92, 10, 44], 54) },
-  { tag: 'sunset-dunes', act: 2, beats: 4, action: 'At sunset two rivals block the way on Dune Twister and the player dives between them', cues: [[1, 'boost'], [3, 'pass']], hud: 1,
+  { tag: 'sunset-dunes', act: 2, beats: 4, action: 'At sunset the player dives between two rivals on Dune Twister and jumps over the deep sand', cues: [[1, 'boost'], [2, 'pass'], [3, 'jump']], hud: 1,
     set() { R.scene({ s: 83, track: 'dunes', sun: true }); R.go(20); noDates(); const s = 1250; R.put(me(), s, 0, 345); pack(s, [[92, -38, 312, .86], [98, 38, 312, .86], [-230, 0, 330, .93], [-80, 40, 335, .95], [-120, -40, 335, .95], [-290, 30, 325, .93], [-180, 0, 335, .93]]); for (const c of rivals()) c.stam = 10 },
-    input: (t, dt) => ride(0, { boost: press(t, dt, .5) }),
+    input: (t, dt) => ride(0, { boost: press(t, dt, .5), jump: press(t, dt, 1.3) }),
     cam: t => travel([mix(300, 235, ease(t / 2)), mix(18, 6, t / 2), mix(84, 76, t / 2)], [20, 0, 54], 40) },
   { tag: 'last-straight', act: 3, beats: 4, action: 'Neck and neck on the last straight, the player saves one Yalla! for the end', cues: [[2, 'boost'], [3, 'pass']], hud: 1,
     set() { R.scene({ s: 97 }); R.go(60); const s = 5501 - 330; R.put(me(), s, -14, 350, 1); me().stam = 62; pack(s, [[26, 26, 346, 1.0], [70, 60, 340, .97], [-44, 54, 346, 1], [-90, 14, 340, .97], [-130, 50, 340, .97], [-190, 0, 340, .97], [-240, 40, 340, .97]], 1); for (const c of rivals()) c.stam = 15 },
@@ -87,12 +87,13 @@ function hud(sc) {
   if (!big) say(R.banner, 150, 34, '#fff', true); if (!big && !R.banner) say(R.toast, 168, 27, GOLD)
   if (big) { const s = race.state === 'cd' ? String(Math.max(1, Math.ceil(race.cd - .6))) : t('go'); g.font = `800 150px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#d4202c'; g.fillText(s, W / 2, H / 2 - 172); g.fillStyle = '#fff'; g.fillText(s, W / 2, H / 2 - 180) }
 }
-let falcon = null
+let falcon = null, photo = null
 function card(id, k) {                                    // the game's fact card, with the game's own text
-  if (k <= 0) return; const e = ease(k), [name, fact] = G.PT.en[id], w = 560, x = W - 60 - w + (1 - e) * 120, y = 150; g.globalAlpha = e
-  box(x, y + 12, w, 372, 26, 'rgba(58,20,16,.4)'); box(x, y, w, 372, 26, '#fff6e3'); if (falcon) g.drawImage(falcon, x + 26, y + 22, 92, 92); text(G.t('factCard'), x + 134, y + 48, 22, '#0e7f86', 'left', 700); text(name, x + 134, y + 86, 44, '#3a1410')
-  g.font = `500 25px ${FONT}`; const lines = []; let l = ''; for (const word of fact.split(' ')) { if (g.measureText(l + ' ' + word).width > w - 60) { lines.push(l); l = word } else l = l ? l + ' ' + word : word } lines.push(l); lines.forEach((s, i) => text(s, x + 30, y + 150 + i * 34, 25, '#5b2f24', 'left', 500))
-  box(x + 30, y + 296, w - 60, 54, 16, '#8d0f18'); box(x + 30, y + 291, w - 60, 54, 16, '#d4202c'); text(G.t('collectFmt'), x + w / 2, y + 320, 24, '#fff', 'center', 700); g.globalAlpha = 1
+  if (k <= 0) return; let y = 60; const e = ease(k), [name, fact] = G.PT.en[id], w = 560, x = W - 60 - w + (1 - e) * 120, ph = photo ? 250 : 0; g.globalAlpha = e
+  box(x, y + 12, w, 372 + ph - 40, 26, 'rgba(58,20,16,.4)'); box(x, y, w, 372 + ph - 40, 26, '#fff6e3'); if (photo) { g.save(); g.beginPath(); g.roundRect(x + 20, y + 20, w - 40, ph - 20, 18); g.clip(); g.drawImage(photo, 0, 60, 880, 389, x + 20, y + 20, w - 40, ph - 20); g.restore() } const y0 = y; y = y0 + ph - 20
+  if (falcon) g.drawImage(falcon, x + 26, y + 22, 92, 92); text(G.t('factCard'), x + 134, y + 48, 22, '#0e7f86', 'left', 700); text(name, x + 134, y + 86, 44, '#3a1410')
+  g.font = `500 24px ${FONT}`; const lines = []; let l = ''; for (const word of fact.split(' ')) { if (g.measureText(l + ' ' + word).width > w - 60) { lines.push(l); l = word } else l = l ? l + ' ' + word : word } lines.push(l); lines.forEach((s, i) => text(s, x + 30, y + 144 + i * 32, 24, '#5b2f24', 'left', 500))
+  box(x + 30, y + 272, w - 60, 54, 16, '#8d0f18'); box(x + 30, y + 267, w - 60, 54, 16, '#d4202c'); text(G.t('collectFmt'), x + w / 2, y + 296, 24, '#fff', 'center', 700); g.globalAlpha = 1
 }
 
 /* ---------- one picture at a time ---------- */
@@ -101,7 +102,7 @@ function prepare() {
   return ready ??= (async () => {
     await G.bootP; const S = globalThis.NajmSprites, loads = [500, 700, 800].map(w => document.fonts.load(`${w} 30px 'Baloo Bhaijaan 2'`, 'Yalla نجم'))
     const svg = new Image(); svg.src = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 100 100">' + document.getElementById('falc').innerHTML + '</svg>')
-    const pics = Object.values(S).flatMap(d => [d.img, d.tint]).map(src => { const im = new Image(); im.src = src; return im.decode() }); await Promise.all([...loads, svg.decode(), ...pics]); falcon = svg
+    const pics = Object.values(S).flatMap(d => [d.img, d.tint]).map(src => { const im = new Image(); im.src = src; return im.decode() }); const shot = new Image(); shot.src = document.getElementById('ph-fort').src; await Promise.all([...loads, svg.decode(), ...pics, shot.decode().then(() => { const c = document.createElement('canvas').getContext('2d'); c.drawImage(shot, 0, 0, 1, 1); c.getImageData(0, 0, 1, 1); photo = shot }).catch(() => {})]); falcon = svg   // the photo is used only if the browser lets the picture be recorded afterwards
     while (!Object.values(S).every(d => d.imgI && d.tintI)) await new Promise(r => setTimeout(r, 5))          // the game's own copies for the 2D view
   })()
 }
