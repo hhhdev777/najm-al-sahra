@@ -27,7 +27,7 @@ function client() {
 
 // ---------- 1. the server on its own ----------
 async function serverChecks() {
-  ok('server serves the game page and its scripts', await get('/') === 200 && await get('/online.js') === 200 && await get('/net-ws.js') === 200 && (await Promise.all(['view3d', 'camel3d', 'models3d', 'sprites2d'].map(f => get(`/${f}.js`)))).every(c => c === 200) && await get('/vendor/three.min.js') === 200)
+  ok('server serves the game page and its scripts', await get('/') === 200 && await get('/online.js') === 200 && await get('/net-ws.js') === 200 && (await Promise.all(['view3d', 'camel3d', 'models3d', 'sprites2d', 'lang/en', 'lang/ru', 'lang/ar', 'lang/es'].map(f => get(`/${f}.js`)))).every(c => c === 200) && await get('/vendor/three.min.js') === 200)
   ok('server serves fonts', await get('/fonts/baloo-bhaijaan-2-latin-700-normal.woff2') === 200)
   ok('server hides its own code, tests and the Arena build', await get('/server/server.js') === 404 && await get('/tests/online-check.js') === 404 && await get('/%2e%2e/%2e%2e/etc/passwd') === 404 && await get('/arena/index.html') === 404 && await get('/net-iu.js') === 404)
   const x = await client(), y = await client()

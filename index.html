@@ -1,10 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<meta name="iu:title:en" content="Star of the Desert">
+<meta name="iu:title:ru" content="Звезда пустыни">
+<meta name="iu:title:ar" content="نجم الصحراء">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>Najm Al Sahra</title>
-<meta name="claude:search" content="Najm Al Sahra (Star of the Desert) is a playable prototype of a camel racing game, seen from above in 2D or from behind the camel in 3D. Players pick English or Arabic, enter their age, race eight camels or two teams of four on four desert tracks, earn points for upgrades, and ride through a desert and coast world to collect 17 fact cards about Omani and Gulf culture. Bright sand-and-red cartoon look, keyboard, controller and touch controls. Friends can explore or race in teams online, talking with preset phrases.">
+<meta name="claude:search" content="Najm Al Sahra (Star of the Desert) is a playable prototype of a camel racing game, seen from above in 2D or from behind the camel in 3D. Players pick English, Russian, Arabic or Spanish, enter their age, race eight camels or two teams of four on four desert tracks, earn points for upgrades, and ride through a desert and coast world to collect 17 fact cards about Omani and Gulf culture. Bright sand-and-red cartoon look, keyboard, controller and touch controls. Friends can explore or race in teams online, talking with preset phrases.">
 <!-- Online play: set content to the game server address, e.g. wss://example.org/ws. Left empty, the page uses its own server when it has one. -->
 <meta name="najm-server" content="">
 <link rel="stylesheet" href="style.css">
@@ -19,7 +22,7 @@
   <div class="hl"><div id="hPos"></div><div id="hLap"></div><div id="hTeam" hidden></div></div>
   <canvas id="mm" width="320" height="200"></canvas>
   <div id="meter"><span data-t="yalla"></span><b id="spd"></b><div class="bar"><i id="mFill"></i></div></div>
-  <button id="bPause" aria-label="Pause">II</button>
+  <button id="bPause">II</button>
   <button id="bView"></button>
 </div>
 <div id="cd"></div>
@@ -33,43 +36,43 @@
     <svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><g fill="#ffd25a" stroke="#3a1410" stroke-width="4" stroke-linejoin="round"><rect x="22" y="22" width="56" height="56"/><rect x="22" y="22" width="56" height="56" transform="rotate(45 50 50)"/></g><circle cx="50" cy="50" r="13" fill="#d4202c" stroke="#3a1410" stroke-width="4"/></svg>
     <h1 class="ttl"><span class="ar">نجم الصحراء</span><span class="en">Najm Al Sahra</span></h1>
     <div class="panel" style="text-align:center">
-      <h2>Choose your language · اختر لغتك</h2>
-      <div class="row" style="margin-top:16px">
-        <button class="btn" data-lang="en">English</button>
-        <button class="btn alt" data-lang="ar">العربية</button>
-      </div>
+      <h2 data-t="langTitle" data-iu-i18n></h2>
+      <div class="langs big" data-langs="lang"></div>
     </div>
   </div>
 </section>
 
 <section class="screen" id="s-age">
   <div class="panel">
-    <h2 data-t="ageTitle"></h2>
-    <p data-t="ageNote" style="margin:6px 0 16px"></p>
+    <h2 data-t="ageTitle" data-iu-i18n></h2>
+    <p data-t="ageNote" data-iu-i18n style="margin:6px 0 16px"></p>
     <label for="dA" data-t="ageLbl"></label><select id="dA"></select>
     <p class="err" id="ageErr" style="margin:10px 0"></p>
     <button class="btn" id="bAge" style="width:100%" data-t="continue"></button>
+    <div class="langs" data-langs="setlang"></div>
   </div>
 </section>
 
 <section class="screen" id="s-blocked">
   <div class="panel" style="text-align:center">
     <svg class="falcon" viewBox="0 0 100 100" aria-hidden="true"><use href="#falc"/></svg>
-    <h2 data-t="blkTitle"></h2>
-    <p data-t="blkBody" style="margin-top:8px;font-size:18px"></p>
+    <h2 data-t="blkTitle" data-iu-i18n></h2>
+    <p data-t="blkBody" data-iu-i18n style="margin-top:8px;font-size:18px"></p>
+    <div class="langs" data-langs="setlang"></div>
   </div>
 </section>
 
 <section class="screen" id="s-menu">
   <div class="col">
     <svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><g fill="#ffd25a" stroke="#3a1410" stroke-width="4" stroke-linejoin="round"><rect x="22" y="22" width="56" height="56"/><rect x="22" y="22" width="56" height="56" transform="rotate(45 50 50)"/></g><circle cx="50" cy="50" r="13" fill="#d4202c" stroke="#3a1410" stroke-width="4"/></svg>
-    <h1 class="ttl"><span class="ar">نجم الصحراء</span><span class="en">Najm Al Sahra</span><span class="sub" data-t="subtitle"></span></h1>
+    <h1 class="ttl"><span class="ar">نجم الصحراء</span><span class="en">Najm Al Sahra</span><span class="sub" data-t="subtitle" data-iu-i18n></span></h1>
+    <div class="langs" data-langs="setlang"></div>
     <div class="chips"><span class="chip" id="cPts"></span><span class="chip" id="cCards"></span></div>
-    <div class="viewpick"><h2 data-t="viewQ"></h2><div class="vcards"><button class="btn vcard" data-view="2d"><svg viewBox="0 0 96 60" aria-hidden="true"><use href="#ico2d"/></svg><span class="vt"><b data-t="v2"></b><small data-t="v2s"></small></span></button><button class="btn vcard" data-view="3d"><svg viewBox="0 0 96 60" aria-hidden="true"><use href="#ico3d"/></svg><span class="vt"><b data-t="v3"></b><small data-t="v3s"></small></span></button></div></div>
+    <div class="viewpick"><h2 data-t="viewQ" data-iu-i18n></h2><div class="vcards"><button class="btn vcard" data-view="2d"><svg viewBox="0 0 96 60" aria-hidden="true"><use href="#ico2d"/></svg><span class="vt"><b data-t="v2"></b><small data-t="v2s"></small></span></button><button class="btn vcard" data-view="3d"><svg viewBox="0 0 96 60" aria-hidden="true"><use href="#ico3d"/></svg><span class="vt"><b data-t="v3"></b><small data-t="v3s"></small></span></button></div></div>
     <div class="grid2">
-      <button class="btn wide" id="bRace"><span data-t="race"></span><small data-t="raceSub"></small></button>
-      <button class="btn alt" id="bExplore"><span data-t="explore"></span><small data-t="exploreSub"></small></button>
-      <button class="btn alt" id="bShop"><span data-t="shop"></span><small data-t="shopSub"></small></button>
+      <button class="btn wide" id="bRace"><span data-t="race"></span><small data-t="raceSub" data-iu-i18n></small></button>
+      <button class="btn alt" id="bExplore"><span data-t="explore"></span><small data-t="exploreSub" data-iu-i18n></small></button>
+      <button class="btn alt" id="bShop"><span data-t="shop"></span><small data-t="shopSub" data-iu-i18n></small></button>
       <button class="btn" disabled><span data-t="online"></span><small data-t="soon"></small></button>
       <button class="btn" id="bTeam"><span data-t="team"></span><small data-t="teamSub"></small></button>
       <button class="btn ghost wide" id="bSet" style="min-height:56px;font-size:21px" data-t="settings"></button>
@@ -81,7 +84,7 @@
 <section class="screen" id="s-setup">
   <div class="panel">
     <div class="hdr"><h2 id="setupT" data-t="setupTitle"></h2><button class="btn ghost" data-back data-t="back"></button></div>
-    <div class="set-sec"><h3 data-t="viewQ"></h3><div class="vcards"><button class="btn vcard" data-view="2d"><svg viewBox="0 0 96 60" aria-hidden="true"><use href="#ico2d"/></svg><span class="vt"><b data-t="v2"></b><small data-t="v2s"></small></span></button><button class="btn vcard" data-view="3d"><svg viewBox="0 0 96 60" aria-hidden="true"><use href="#ico3d"/></svg><span class="vt"><b data-t="v3"></b><small data-t="v3s"></small></span></button></div></div>
+    <div class="set-sec"><h3 data-t="viewQ" data-iu-i18n></h3><div class="vcards"><button class="btn vcard" data-view="2d"><svg viewBox="0 0 96 60" aria-hidden="true"><use href="#ico2d"/></svg><span class="vt"><b data-t="v2"></b><small data-t="v2s"></small></span></button><button class="btn vcard" data-view="3d"><svg viewBox="0 0 96 60" aria-hidden="true"><use href="#ico3d"/></svg><span class="vt"><b data-t="v3"></b><small data-t="v3s"></small></span></button></div></div>
     <div class="set-sec"><h3 data-t="trackLbl"></h3><div class="seg" id="trkSeg"></div>
       <canvas id="trkPrev" width="560" height="220" aria-hidden="true"></canvas><p id="trkDesc"></p></div>
     <div class="set-sec"><h3 data-t="lapsLbl"></h3>
@@ -114,9 +117,9 @@
 <section class="screen" id="s-set">
   <div class="panel">
     <div class="hdr"><h2 data-t="settings"></h2><button class="btn ghost" data-back data-t="back"></button></div>
-    <div class="set-sec"><h3 data-t="viewQ"></h3><div class="vcards"><button class="btn vcard" data-view="2d"><svg viewBox="0 0 96 60" aria-hidden="true"><use href="#ico2d"/></svg><span class="vt"><b data-t="v2"></b><small data-t="v2s"></small></span></button><button class="btn vcard" data-view="3d"><svg viewBox="0 0 96 60" aria-hidden="true"><use href="#ico3d"/></svg><span class="vt"><b data-t="v3"></b><small data-t="v3s"></small></span></button></div></div>
+    <div class="set-sec"><h3 data-t="viewQ" data-iu-i18n></h3><div class="vcards"><button class="btn vcard" data-view="2d"><svg viewBox="0 0 96 60" aria-hidden="true"><use href="#ico2d"/></svg><span class="vt"><b data-t="v2"></b><small data-t="v2s"></small></span></button><button class="btn vcard" data-view="3d"><svg viewBox="0 0 96 60" aria-hidden="true"><use href="#ico3d"/></svg><span class="vt"><b data-t="v3"></b><small data-t="v3s"></small></span></button></div></div>
     <div class="set-sec"><h3 data-t="language"></h3>
-      <div class="seg"><button class="btn" data-setlang="en">English</button><button class="btn" data-setlang="ar">العربية</button></div></div>
+      <div class="langs" data-langs="setlang"></div></div>
     <div class="set-sec"><h3 data-t="difficulty"></h3>
       <div class="seg"><button class="btn" data-diff="easy" data-t="easy"></button><button class="btn" data-diff="normal" data-t="normal"></button><button class="btn" data-diff="pro" data-t="pro"></button></div></div>
     <div class="set-sec"><h3 data-t="chat"></h3><p id="chatInfo"></p></div>
@@ -153,8 +156,9 @@
 <section class="screen" id="s-pause">
   <div class="panel" style="text-align:center">
     <h2 data-t="paused"></h2>
-    <div class="row" style="margin-top:16px"><button class="btn" id="bResume" data-t="resume"></button><button class="btn ghost" id="bQuit" data-t="quit"></button></div>
-    <div class="set-sec"><h3 data-t="viewQ"></h3><div class="vcards"><button class="btn vcard" data-view="2d"><svg viewBox="0 0 96 60" aria-hidden="true"><use href="#ico2d"/></svg><span class="vt"><b data-t="v2"></b><small data-t="v2s"></small></span></button><button class="btn vcard" data-view="3d"><svg viewBox="0 0 96 60" aria-hidden="true"><use href="#ico3d"/></svg><span class="vt"><b data-t="v3"></b><small data-t="v3s"></small></span></button></div></div>
+    <div class="row" style="margin-top:16px"><button class="btn" id="bResume" data-t="resume"></button><button class="btn ghost" id="bQuit" data-t="quit" data-iu-i18n></button></div>
+    <div class="set-sec"><h3 data-t="language"></h3><div class="langs" data-langs="setlang"></div></div>
+    <div class="set-sec"><h3 data-t="viewQ" data-iu-i18n></h3><div class="vcards"><button class="btn vcard" data-view="2d"><svg viewBox="0 0 96 60" aria-hidden="true"><use href="#ico2d"/></svg><span class="vt"><b data-t="v2"></b><small data-t="v2s"></small></span></button><button class="btn vcard" data-view="3d"><svg viewBox="0 0 96 60" aria-hidden="true"><use href="#ico3d"/></svg><span class="vt"><b data-t="v3"></b><small data-t="v3s"></small></span></button></div></div>
   </div>
 </section>
 
@@ -185,6 +189,10 @@
 
 <script src="vendor/three.min.js"></script>
 <script src="sprites2d.js"></script>
+<script src="lang/en.js"></script>
+<script src="lang/ru.js"></script>
+<script src="lang/ar.js"></script>
+<script src="lang/es.js"></script>
 <script src="game.js"></script>
 <script src="models3d.js"></script>
 <script src="camel3d.js"></script>

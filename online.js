@@ -9,36 +9,8 @@ const TAU = Math.PI * 2
 const angDiff = (t, a) => { let d = (t - a) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return d }
 
 /* ---------- text ---------- */
-const OT = {
-  en: {
-    onlineSub: 'Explore with friends', title: 'Play with friends', back: 'Back',
-    intro: 'Make a room and give its code to your friends, or type a friend\'s code. Then explore the desert together.',
-    create: 'Make a room', joinT: 'Join a friend', codePh: 'Room code', join: 'Join',
-    connecting: 'Connecting…', noServer: 'Online play needs the game server, and this website doesn\'t have one yet.',
-    failed: 'Couldn\'t reach the game server. Try again later.', noroom: 'There is no open room with that code. Check the numbers. The room may also be full.', full: 'That room is full (8 players).',
-    badCode: 'A room code has {n} numbers.', wait: 'Too many wrong codes. Wait a minute and try again.', lost: 'Connection lost. Trying again…',
-    chatNote: 'In rooms, everyone talks with friendly phrases.',
-    room: 'Room', share: 'Give this code to your friends.', you: 'You', leave: 'Leave room',
-    joined: '{n} joined', left: '{n} left', say: 'Say:', inRoom: 'You are in a room with your friends',
-    proto: 'Prototype: online races are team races only, and recorded voices are not built yet. Progress is saved on this device.'
-  },
-  ar: {
-    onlineSub: 'استكشف مع أصدقائك', title: 'العب مع أصدقائك', back: 'رجوع',
-    intro: 'أنشئ غرفة وأعطِ رمزها لأصدقائك، أو اكتب رمز غرفة صديقك. ثم استكشفوا الصحراء معًا.',
-    create: 'أنشئ غرفة', joinT: 'انضم إلى صديق', codePh: 'رمز الغرفة', join: 'انضمام',
-    connecting: 'جارٍ الاتصال…', noServer: 'اللعب عبر الإنترنت يحتاج إلى خادم اللعبة، وهذا الموقع ليس فيه خادم بعد.',
-    failed: 'تعذّر الوصول إلى خادم اللعبة. حاول لاحقًا.', noroom: 'لا توجد غرفة مفتوحة بهذا الرمز. تأكّد من الأرقام، وقد تكون الغرفة ممتلئة.', full: 'هذه الغرفة ممتلئة (٨ لاعبين).',
-    badCode: 'رمز الغرفة من {n} أرقام.', wait: 'رموز خاطئة كثيرة. انتظر دقيقة ثم حاول مرة أخرى.', lost: 'انقطع الاتصال. نحاول مرة أخرى…',
-    chatNote: 'في الغرف يتحدث الجميع بعبارات ودّية.',
-    room: 'غرفة', share: 'أعطِ هذا الرمز لأصدقائك.', you: 'أنت', leave: 'مغادرة الغرفة',
-    joined: 'انضم {n}', left: 'غادر {n}', say: 'قل:', inRoom: 'أنت في غرفة مع أصدقائك',
-    proto: 'نموذج أولي: السباق عبر الإنترنت للفرق فقط، والأصوات المسجّلة لم تُبنَ بعد. يُحفظ تقدّمك على هذا الجهاز.'
-  }
-}
-const tt = (k, v) => { let s = (OT[G.L_()] || OT.en)[k] ?? OT.en[k]; if (v) for (const x in v) s = s.replace('{' + x + '}', v[x]); return s }
-// Riders get preset names, so nobody shares a real name.
-const NAMES = { en: ['Falcon', 'Oryx', 'Gazelle', 'Sail', 'Palm', 'Star', 'Dune', 'Pearl'], ar: ['صقر', 'مها', 'غزال', 'شراع', 'نخلة', 'نجمة', 'كثيب', 'لؤلؤة'] }
-const PH = { en: ['Hala! (Hi!)', 'Follow me!', 'Yalla!', 'Wait for me!', 'Look here!', 'Mabrook!'], ar: ['هلا!', 'اتبعني!', 'يلا!', 'انتظرني!', 'شوف هنا!', 'مبروك!'] }
+const OT = G.dict('online'), NAMES = G.dict('riders'), PH = G.dict('roomPhrases')   // lang/<code>.js; riders get preset names, so nobody shares a real name
+const tt = (k, v) => G.fill(OT, k, v)
 const nm = slot => NAMES[G.L_()][slot % 8]
 
 /* ---------- interface ---------- */
@@ -98,7 +70,7 @@ function applyTexts() {
   document.querySelectorAll('[data-ot]').forEach(e => { e.textContent = tt(e.dataset.ot) })
   $('oCode').placeholder = tt('codePh'); $('oCode').setAttribute('aria-label', tt('codePh'))
   for (const o of others.values()) o.camel.name = nm(o.slot)
-  if (G.cur === 'online') renderScreen()
+  err(errKey); if (G.cur === 'online') renderScreen()
   renderRoom()
 }
 G.net.onLang = applyTexts
@@ -108,8 +80,9 @@ function renderScreen() {
   $('oInfo').textContent = why ? tt(why) : tt('intro')
   $('oCreate').disabled = $('oJoin').disabled = !!why || busy
 }
-function openScreen() { $('oErr').textContent = ''; G.show('online'); renderScreen() }
-const err = k => { $('oErr').textContent = k ? tt(k, { n: G.num(NET.codeLen) }) : '' }
+function openScreen() { err(''); G.show('online'); renderScreen() }
+let errKey = ''
+const err = k => { errKey = k; $('oErr').textContent = k ? tt(k, { n: G.num(NET.codeLen) }) : '' }
 
 /* ---------- room events from the transport ---------- */
 const handlers = {
@@ -119,22 +92,22 @@ const handlers = {
     if (!j.again) {
       G.startExplore()
       const pl = G.player; pl.x += (slot % 4) * 130 - 195; pl.y += (slot >> 2) * 110
-      G.toast(tt('inRoom'))
+      G.toast(() => tt('inRoom'))
     }
     if (G.player) G.player.color = G.COLORS[slot % G.COLORS.length]
     syncOthers(); renderRoom()
   },
-  player(p) { addOther(p); syncOthers(); renderRoom(); G.toast(tt('joined', { n: nm(p.slot) })); G.beep(740, .08) },
-  left(id) { const o = others.get(id); if (!o) return; others.delete(id); syncOthers(); renderRoom(); G.toast(tt('left', { n: nm(o.slot) })) },
+  player(p) { addOther(p); syncOthers(); renderRoom(); G.toast(() => tt('joined', { n: nm(p.slot) })); G.beep(740, .08) },
+  left(id) { const o = others.get(id); if (!o) return; others.delete(id); syncOthers(); renderRoom(); G.toast(() => tt('left', { n: nm(o.slot) })) },
   reslot(s) { slot = s; if (G.player) G.player.color = G.COLORS[slot % G.COLORS.length]; renderRoom() },
   lost() {
-    others.clear(); syncOthers(); renderRoom(); G.toast(tt('lost'))
+    others.clear(); syncOthers(); renderRoom(); G.toast(() => tt('lost'))
     const pb = document.getElementById('bPause')   // pause while the connection is down (the normal pause screen)
     if (G.mode === 'explore' && !G.cur && pb && pb.checkVisibility()) pb.click()
   },
   error(key, fatal) {
     busy = false
-    if (fatal) { leaveRoom(); G.toMenu(); G.toast(tt(key)); return }
+    if (fatal) { leaveRoom(); G.toMenu(); G.toast(() => tt(key)); return }
     err(key); renderScreen()
   },
   msg(id, m) {
@@ -147,7 +120,7 @@ const handlers = {
       if (!o.seen) { o.camel.x = x; o.camel.y = y; o.camel.a = m.a; o.seen = true }
       o.tx = x; o.ty = y; o.ta = m.a; o.tv = v
     } else if (m.t === 'phrase' && Number.isInteger(m.i) && m.i >= 0 && m.i < PH.en.length) {
-      o.camel.bub = { txt: PH[G.L_()][m.i], t: 2.5 }; heard++
+      G.bubble(o.camel, () => PH[G.L_()][m.i], 2.5); heard++
     }
   }
 }
@@ -160,7 +133,7 @@ function addOther(p) {
 }
 function openRoom(action) {
   const why = NET.ready(); if (why) return err(why)
-  busy = true; $('oErr').textContent = tt('connecting'); renderScreen()
+  busy = true; err('connecting'); renderScreen()
   NET.open(action, handlers)
 }
 function leaveRoom() {
@@ -188,7 +161,7 @@ function renderRoom() {
 function sayPhrase(i) {
   if (room === null) return false
   NET.send({ t: 'phrase', i, n: ++seq })
-  if (G.player) G.player.bub = { txt: PH[G.L_()][i], t: 2.5 }
+  if (G.player) G.bubble(G.player, () => PH[G.L_()][i], 2.5)
   return true
 }
 
@@ -233,9 +206,9 @@ if (T) {
     if (room !== null) return 'joined'
     if (G.cur === 'blocked') return 'blocked by age'   // a player who entered an age under 7 stays blocked
     // From a fresh start (IU runs its room check right after the solo start), fill in the real
-    // language and age screens the way a player would: English, age 10. Nothing is skipped.
+    // language and age screens the way a player would: Auto language, age 10. Nothing is skipped.
     const click = sel => { const e = document.querySelector(sel); if (e) e.click() }
-    if (G.cur === 'lang') click('[data-lang="en"]')
+    if (G.cur === 'lang') click('[data-lang="auto"]')
     if (G.cur === 'age') { const a = document.getElementById('dA'); a.value = '10'; a.dispatchEvent(new Event('change', { bubbles: true })); click('#bAge') }
     if (G.cur !== 'menu') return 'age screen not finished'
     if (G.cur !== 'menu' && G.cur !== 'online') G.toMenu()

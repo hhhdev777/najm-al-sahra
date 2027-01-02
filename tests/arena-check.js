@@ -143,7 +143,7 @@ async function desktopPlay(browser, html) {
     ok('iuPlaying is true while exploring', await playing() === 'true')
     const saved = await f.evaluate(() => IUArenaTest.save()); ok('progress: save() confirmed by saved event (simulated IUArena)', /^saved:\d+$/.test(saved), saved)
     const progA = await w.progress(); const store = await f.evaluate(() => Object.fromEntries(globalThis.__mockStore))
-    ok('progress: stored under progress.v1 only', Object.keys(store).join() === 'progress.v1')
+    ok('storage: progress in progress.v1, the language choice apart in settings.v1', Object.keys(store).sort().join() === 'progress.v1,settings.v1' && store['settings.v1'] === '{"v":1,"lang":"en"}', Object.keys(store).join())
     ok('desktop: no console or page errors', w.errors.length === 0, w.errors.join(' | '))
     return { progA, store }
   } finally { await w.ctx.close() }
@@ -206,7 +206,8 @@ async function blockedCheck(browser, html) {
   try {
     await f.click('[data-lang=en]'); await f.selectOption('#dA', '5'); await f.click('#bAge')
     ok('under 7: blocked screen shown', (await w.state()).startsWith('screen:blocked'))
-    ok('under 7: no button to get past the block', (await f.locator('#s-blocked button').count()) === 0)
+    const nb = f.locator('#s-blocked button'), n = await nb.count(); for (let i = 0; i < n; i++) await nb.nth(i).click()
+    ok('under 7: the only buttons change the language and none gets past the block', n === 5 && await f.locator('#s-blocked [data-setlang]').count() === 5 && (await w.state()).startsWith('screen:blocked'))
     await f.evaluate(() => IUArenaTest.save()); store = await f.evaluate(() => Object.fromEntries(globalThis.__mockStore))
   } finally { await w.ctx.close() }
   const w2 = await openFrame(browser, withMock(html, store), false)

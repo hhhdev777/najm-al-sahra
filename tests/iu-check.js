@@ -111,7 +111,7 @@ async function saves(browser) {
   await P1.page.click('#bSet'); await P1.page.click('[data-diff=pro]'); await P1.page.evaluate(() => IUArenaTest.save())
   const P2 = await open(browser, sim, 's2')
   const p2 = await prog(P2)
-  ok('saves: a second account sees only its own progress', p2.diff === 'normal' && p2.lang === null && (await prog(P1)).diff === 'pro')
+  ok('saves: a second account sees only its own progress', p2.diff === 'normal' && await P2.page.isVisible('#s-lang.on') && (await prog(P1)).diff === 'pro')
   await P2.ctx.close()
   // the same account on another device, and after an update
   const P1b = await open(browser, sim, 's1')

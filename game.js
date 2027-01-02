@@ -6,85 +6,24 @@ let seed=11;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
 const rint=(a,b)=>a+Math.floor(rnd()*(b-a+1));
 const angDiff=(t,a)=>{let d=(t-a)%TAU;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;return d};
 
-/* ---------- text ---------- */
-const TX={
-en:{subtitle:'A camel racing adventure',ageTitle:'How old are you?',ageLbl:'My age',ageNote:'We use this to keep the game safe for you.',day:'Day',month:'Month',year:'Year',continue:'Continue',
-ageErrFull:'Please choose your age.',ageErrBad:'That date does not exist. Please check it.',
-blkTitle:'Almost ready!',blkBody:'Najm Al Sahra is for players aged 7 and up. Come back on your 7th birthday. Your camel will be waiting for you!',testReset:'Prototype testing only: start over',
-race:'Race',raceSub:'Against the computer · 8 camels',explore:'Explore',exploreSub:'Ride and collect cards',shop:'Upgrades',shopSub:'Make your camel faster',online:'Online',team:'Team race',soon:'Coming soon',settings:'Settings',
-proto:'Prototype: online play and recorded voices are not in this version yet. Progress is saved on this device.',teamSub:'4 against 4',teamHow:'Two teams of four camels. Every place earns team points: 10, 8, 6, 5, 4, 3, 2, 1. The team with more points wins, so help each other!',teamTip:'Tip: ride close behind a teammate and your Yalla! meter fills twice as fast.',teamPick:'Choose your team',tm0:'Team Falcon',tm1:'Team Oryx',teamSolo:'Play with the computer',teamSoloSub:'Computer camels fill both teams',teamNoNet:'Playing with friends is not available in this version of the game.',teamYou:'Your team won! Mabrook!',teamLose:'{t} won this time. Good race!',teamRes:'You finished {p}',thTeam:'Team points',bonusFmt:'+{n} for the team win',mate:'Teammate ahead: Yalla! fills faster',waitOthers:'Finished! Waiting for the others…',hurry:'First camel home! 30 seconds left',toRoom:'Back to the team room',
-ptsFmt:'{n} points',cardsFmt:'{a}/{b} cards',back:'Back',yalla:'Yalla!',go:'Yalla!',greatStart:'Great start!',
-posFmt:'{p} / {n}',lapFmt:'Lap {a} of {b}',you:'You',
-up_speed:'Top speed',ud_speed:'Runs faster',up_start:'Quick start',ud_start:'Speeds up faster',up_stamina:'Stamina',ud_stamina:'Bigger Yalla! meter',up_recovery:'Recovery',ud_recovery:'Meter refills faster',
-up_turning:'Turning',ud_turning:'Takes corners more sharply',up_sand:'Sand grip',ud_sand:'Less slowdown in deep sand',up_draft:'Draft bonus',ud_draft:'Extra push right behind other camels',up_yalla:'Yalla! boost',ud_yalla:'Stronger, longer boost',
-lvlFmt:'Level {n} of 10',buyFmt:'Upgrade · {c}',maxed:'Maxed',
-viewQ:'Choose your view',v2:'2D',v2s:'From above',v3:'3D',v3s:'Behind the camel',viewSw2:'2D view',viewSw3:'3D view',no3d:'3D does not work on this device. Playing in 2D.',look3d:'Move the mouse to look around · Esc frees the mouse',language:'Language',difficulty:'Difficulty',easy:'Easy',normal:'Normal',pro:'Pro',chat:'Chat',chatKid:'Age {a}: friendly phrases only. Typed messages from other players are hidden.',chatFree:'Age {a}: free chat is on.',
-controls:'Controls',kb:'Keyboard',kbKeys:'W run · S slow down · A and D steer · Space Yalla! · E talk · V 2D or 3D · Esc pause · in 3D, click and move the mouse to look around',pad:'Controller',padKeys:'RT or A run · LT or B slow down · stick steers · X Yalla! · Y talk · Back 2D or 3D · right stick looks around in 3D · Start pause',touchName:'Touch',touchKeys:'Drag the round pad to ride · tap Yalla! to boost · in 3D, drag the picture to look around',
-reset:'Reset progress',resetQ:'Delete all points, upgrades and cards?',resetYes:'Yes, delete',cancel:'Cancel',
-resWin:'Najm Al Sahra! You won!',resFmt:'You finished {p}!',earnFmt:'+{n} upgrade points',thPlace:'Place',thCamel:'Camel',thPts:'Points',
-sayTitle:'Say something',send:'Send',freePh:'Type a message',again:'Race again',menu:'Menu',paused:'Paused',resume:'Resume',quit:'Quit to menu',
-factCard:'Fact card',collectFmt:'Collect card · +20',collected:'Card collected',close:'Close',raceNow:'Start a race',promptFmt:'{p} · press E',cardsHud:'Cards {a} of {b}',exploreHud:'Explore',
-padOn:'Controller connected',setupTitle:'Race setup',lapsLbl:'Laps',l1:'1 lap',l2:'2 laps',l3:'3 laps',timeLbl:'Time of day',dayTime:'Daytime',sunset:'Sunset',startRace:'Start race',trackLbl:'Track',tr_oval:'Desert Oval',tr_wadi:'Wadi Bends',tr_fort:'Fort Hairpin',tr_dunes:'Dune Twister',td_oval:'Easy: two long straights and wide curves.',td_wadi:'Medium: snaking S-bends between the rocks.',td_fort:'Hard: a tight hairpin that loops around the fort.',td_dunes:'Hard: the longest track, with sharp twists through the dunes.',sharpTurn:'Sharp turn ahead!',lapPtsFmt:'1st place wins {n} points',lapBonus:'Bonus points for 3 laps!',dates:'Dates!',lead:'{n} is in the lead!',youLead:'You are in the lead!',finalLap:'Final lap!',posUp:'Up to {p}!',wins:'The win goes to {n}!',youWin:'You win! Mabrook!',wrong:'Wrong way!',kmh:'{n} km/h'},
-ar:{subtitle:'مغامرة سباق الهجن',ageTitle:'كم عمرك؟',ageLbl:'عمري',ageNote:'نستخدم هذا لنجعل اللعبة آمنة لك.',day:'اليوم',month:'الشهر',year:'السنة',continue:'متابعة',
-ageErrFull:'اختر عمرك.',ageErrBad:'هذا التاريخ غير صحيح، تأكد منه.',
-blkTitle:'اقتربت كثيرًا!',blkBody:'لعبة نجم الصحراء للاعبين من عمر ٧ سنوات فما فوق. عُد في عيد ميلادك السابع، وسيكون جملك بانتظارك!',testReset:'للتجربة فقط: البدء من جديد',
-race:'سباق',raceSub:'ضد الكمبيوتر – ٨ هجن',explore:'استكشاف',exploreSub:'تجوّل واجمع البطاقات',shop:'التطويرات',shopSub:'اجعل جملك أسرع',online:'عبر الإنترنت',team:'سباق الفرق',soon:'قريبًا',settings:'الإعدادات',
-proto:'نموذج أولي: اللعب عبر الإنترنت والأصوات المسجّلة غير متوفرة في هذه النسخة بعد. يُحفظ تقدّمك على هذا الجهاز.',teamSub:'٤ ضد ٤',teamHow:'فريقان، في كل فريق أربعة هجن. كل مركز يعطي نقاطًا للفريق: ١٠، ٨، ٦، ٥، ٤، ٣، ٢، ١. يفوز الفريق صاحب النقاط الأكثر، فتعاونوا!',teamTip:'نصيحة: اركض خلف زميلك مباشرة ليمتلئ عدّاد «يلا!» بضعف السرعة.',teamPick:'اختر فريقك',tm0:'فريق الصقر',tm1:'فريق المها',teamSolo:'العب مع الكمبيوتر',teamSoloSub:'هجن الكمبيوتر تكمل الفريقين',teamNoNet:'اللعب مع الأصدقاء غير متوفر في هذه النسخة من اللعبة.',teamYou:'فاز فريقك! مبروك!',teamLose:'فاز {t} هذه المرة. سباق رائع!',teamRes:'أنهيت في المركز {p}',thTeam:'نقاط الفريق',bonusFmt:'+{n} لفوز الفريق',mate:'زميلك أمامك: يمتلئ عدّاد «يلا!» أسرع',waitOthers:'وصلت! ننتظر البقية…',hurry:'وصل أول جمل! بقيت ٣٠ ثانية',toRoom:'العودة إلى غرفة الفريق',
-ptsFmt:'{n} نقطة',cardsFmt:'{a} من {b} بطاقات',back:'رجوع',yalla:'يلا!',go:'يلا!',greatStart:'انطلاقة رائعة!',
-posFmt:'المركز {p} من {n}',lapFmt:'اللفة {a} من {b}',you:'أنت',
-up_speed:'السرعة القصوى',ud_speed:'يركض أسرع',up_start:'انطلاقة سريعة',ud_start:'يتسارع بسرعة أكبر',up_stamina:'التحمّل',ud_stamina:'عدّاد «يلا!» أكبر',up_recovery:'استعادة الطاقة',ud_recovery:'يمتلئ العدّاد أسرع',
-up_turning:'الانعطاف',ud_turning:'ينعطف في المنحنيات بسهولة',up_sand:'الثبات على الرمل',ud_sand:'يتباطأ أقل في الرمل العميق',up_draft:'الركض خلف المنافس',ud_draft:'دفعة إضافية خلف الهجن الأخرى',up_yalla:'دفعة «يلا!»',ud_yalla:'دفعة أقوى وأطول',
-lvlFmt:'المستوى {n} من ١٠',buyFmt:'طوّر – {c}',maxed:'مكتمل',
-viewQ:'اختر طريقة العرض',v2:'2D',v2s:'من الأعلى',v3:'3D',v3s:'من خلف الجمل',viewSw2:'عرض 2D',viewSw3:'عرض 3D',no3d:'العرض ثلاثي الأبعاد لا يعمل على هذا الجهاز. نلعب بعرض 2D.',look3d:'حرّك الفأرة لتنظر حولك – Esc لتحرير الفأرة',language:'اللغة',difficulty:'الصعوبة',easy:'سهل',normal:'عادي',pro:'محترف',chat:'الدردشة',chatKid:'العمر {a}: عبارات ودّية فقط. رسائل اللاعبين المكتوبة مخفية.',chatFree:'العمر {a}: الدردشة الحرة مفعّلة.',
-controls:'التحكم',kb:'لوحة المفاتيح',kbKeys:'W للركض – S للإبطاء – A و D للتوجيه – المسافة لـ«يلا!» – E للتفاعل – V للتبديل بين 2D و3D – Esc للإيقاف – في 3D انقر وحرّك الفأرة لتنظر حولك',pad:'وحدة التحكم',padKeys:'RT أو A للركض – LT أو B للإبطاء – العصا للتوجيه – X لـ«يلا!» – Y للتفاعل – Back للتبديل بين 2D و3D – العصا اليمنى للنظر حولك في 3D – Start للإيقاف',touchName:'اللمس',touchKeys:'اسحب الدائرة للتحرك – اضغط «يلا!» للدفعة – في 3D اسحب الصورة لتنظر حولك',
-reset:'مسح التقدّم',resetQ:'هل تريد حذف كل النقاط والتطويرات والبطاقات؟',resetYes:'نعم، احذف',cancel:'إلغاء',
-resWin:'نجم الصحراء! لقد فزت!',resFmt:'أنهيت في المركز {p}!',earnFmt:'+{n} نقطة تطوير',thPlace:'المركز',thCamel:'الجمل',thPts:'النقاط',
-sayTitle:'قل شيئًا',send:'إرسال',freePh:'اكتب رسالة',again:'سباق جديد',menu:'القائمة',paused:'إيقاف مؤقت',resume:'متابعة',quit:'العودة للقائمة',
-factCard:'بطاقة معلومة',collectFmt:'اجمع البطاقة – +٢٠',collected:'تم جمع البطاقة',close:'إغلاق',raceNow:'ابدأ سباقًا',promptFmt:'{p} – اضغط E',cardsHud:'البطاقات {a} من {b}',exploreHud:'استكشاف',
-padOn:'تم توصيل وحدة التحكم',setupTitle:'إعداد السباق',lapsLbl:'عدد اللفات',l1:'لفة واحدة',l2:'لفتان',l3:'٣ لفات',timeLbl:'وقت السباق',dayTime:'نهار',sunset:'غروب',startRace:'ابدأ السباق',trackLbl:'المضمار',tr_oval:'المضمار البيضاوي',tr_wadi:'منعطفات الوادي',tr_fort:'منعطف الحصن',tr_dunes:'دوّامة الكثبان',td_oval:'سهل: خطّان مستقيمان طويلان ومنحنيات واسعة.',td_wadi:'متوسط: منعطفات متعرجة بين الصخور.',td_fort:'صعب: منعطف حاد يلتف حول الحصن.',td_dunes:'صعب: أطول مضمار بمنعطفات حادة بين الكثبان.',sharpTurn:'منعطف حاد أمامك!',lapPtsFmt:'المركز الأول يربح {n} نقطة',lapBonus:'نقاط إضافية لسباق ٣ لفات!',dates:'تمر!',lead:'{n} في المقدمة!',youLead:'أنت في المقدمة!',finalLap:'اللفة الأخيرة!',posUp:'تقدّمت إلى المركز {p}!',wins:'الفوز لـ{n}!',youWin:'فزت! مبروك!',wrong:'الاتجاه خاطئ!',kmh:'{n} كم/س'}};
-const ORD={en:['1st','2nd','3rd','4th','5th','6th','7th','8th'],ar:['الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع','الثامن']};
-const MONTHS={en:['January','February','March','April','May','June','July','August','September','October','November','December'],ar:['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر']};
-const NAMES={en:['Barq','Reeh','Sahm','Najma','Ghazal','Shaheen','Sarab','Shams'],ar:['برق','ريح','سهم','نجمة','غزال','شاهين','سراب','شمس']};
-const PHRASES={en:['Yalla!','Mabrook!','Good race!','Again?'],ar:['يلا!','مبروك!','سباق رائع!','مرة ثانية؟']};
-const RACEFACTS={en:['Racing camels are called hajeen in Arabic.','A racing camel can run at about 40 km/h for a long time, and even faster in a short sprint.','In real races, small robot jockeys ride the camels. Owners steer them by remote control while driving beside the track, just like the white cars in this race.','Camel racing was added to UNESCO\u2019s cultural heritage list in 2020, nominated by Oman and the UAE together.','When the star Suhail rises in late August, people in the Gulf know the hottest days of summer are ending.','Everyone says \u201cMabrook!\u201d to the winner. It means \u201cCongratulations!\u201d'],
-ar:['تُسمّى جمال السباق «الهجن».','يستطيع جمل السباق الركض بسرعة نحو ٤٠ كم في الساعة لمسافة طويلة، وأسرع من ذلك في الانطلاقات القصيرة.','في السباقات الحقيقية يركب الهجنَ راكبون آليون صغار، ويتحكم بهم المُلّاك عن بُعد وهم يقودون سياراتهم بجانب المضمار، مثل السيارات البيضاء في هذا السباق.','سُجّل سباق الهجن في قائمة اليونسكو للتراث الثقافي عام ٢٠٢٠ بترشيح مشترك من عُمان والإمارات.','عندما يطلع نجم سهيل في أواخر أغسطس، يعرف أهل الخليج أن أشد أيام الصيف حرارة بدأت تنتهي.','يقول الجميع «مبروك!» للفائز.']};
+/* ---------- text ----------
+   Every word the player sees is in lang/<code>.js, one file per language with the same keys.
+   The language is the player's own choice, or in Auto what IU Arena (or else the browser) says. */
+const LANGS=globalThis.NajmLang,CODES=['en','ru','ar','es'],LNAME={auto:'Auto',en:'English',ru:'\u0420\u0443\u0441\u0441\u043a\u0438\u0439',ar:'\u0627\u0644\u0639\u0631\u0628\u064a\u0629',es:'Espa\u00f1ol'};
+const dict=k=>Object.fromEntries(CODES.map(c=>[c,LANGS[c][k]]));
+const TX=dict('ui'),ORD=dict('ord'),NAMES=dict('camels'),PHRASES=dict('phrases'),RACEFACTS=dict('raceFacts'),PT=dict('places');
+const isCode=c=>CODES.includes(c);
+function autoLang(){const base=v=>String(v||'').toLowerCase().split(/[-_]/)[0],a=base(globalThis.IUArena?.language);if(isCode(a))return a;
+  for(const v of navigator.languages?.length?navigator.languages:[navigator.language])if(isCode(base(v)))return base(v);return'en'}
+let choice='auto',lng=autoLang();                          // choice: 'auto' or a language the player picked
+document.documentElement.lang=lng;document.documentElement.dir=lng==='ar'?'rtl':'ltr';
+const L_=()=>lng;
+const num=n=>lng==='en'?String(n):Number(n).toLocaleString({ar:'ar-OM',ru:'ru-RU',es:'es'}[lng]);
+const PR={};
+// A text with {placeholders}. Texts that depend on a number have one form per plural rule of the language.
+function fill(d,k,v){let s=d[L_()]?.[k]??d.en[k]??k;if(typeof s==='object'){const n=Number(v?.count??0);s=s[(PR[L_()]??=new Intl.PluralRules(L_())).select(n)]??s.other}
+  if(v)for(const x in v)s=s.replace('{'+x+'}',v[x]);return s}
 const PLACES=[{id:'track',x:2700,y:2050,r:210},{id:'oasis',x:1300,y:1060,r:230},{id:'falaj',x:1560,y:640,r:170},{id:'fort',x:2200,y:700,r:250},{id:'souq',x:2300,y:1420,r:220},{id:'majlis',x:1700,y:1650,r:190},{id:'falcon',x:900,y:1650,r:170},{id:'farm',x:650,y:720,r:240},{id:'dunes',x:600,y:2030,r:230},{id:'dhow',x:3540,y:900,r:220},{id:'turtles',x:3540,y:2400,r:230},{id:'frank',x:330,y:1260,r:220},{id:'camp',x:1520,y:2620,r:240},{id:'roses',x:830,y:400,r:200},{id:'pottery',x:1850,y:1200,r:170},{id:'wadi',x:2860,y:690,r:190},{id:'silver',x:3150,y:1500,r:180}];
-const PT={en:{
-track:['Racetrack','Camel racing was added to UNESCO\u2019s cultural heritage list in 2020, nominated by Oman and the UAE together. Today small robot jockeys ride the racing camels.'],
-oasis:['Oasis','In an oasis, water from under the ground lets date palms grow in the middle of the desert. Dates are a favourite food in Oman, and camels love them too.'],
-falaj:['Falaj','A falaj is a channel that carries water to villages and farms. Some in Oman are more than 1,000 years old, and five of them are UNESCO World Heritage sites.'],
-fort:['Fort','Oman has hundreds of forts and castles. Bahla Fort was the first place in Oman added to UNESCO\u2019s World Heritage list, in 1987.'],
-souq:['Souq','A souq is a traditional market. In Omani souqs you can find frankincense, silver, spices and sweet Omani halwa.'],
-majlis:['Majlis','A majlis is where family and guests sit together to talk. Guests are welcomed with Omani coffee, called kahwa, and dates.'],
-falcon:['Falcons','Falcons have amazing eyesight. People in Arabia have trained falcons for thousands of years, and falconry is on UNESCO\u2019s cultural heritage list.'],
-farm:['Camel farm','Racing camels train every morning. A camel\u2019s hump stores fat, not water. The fat gives it energy when food is hard to find.'],
-dunes:['Dunes','Camels are made for the desert: wide feet that do not sink in sand, two rows of eyelashes, and nostrils they can close in a sandstorm.'],
-dhow:['Dhow harbour','Omani sailors built wooden ships called dhows and sailed them as far as East Africa, India and China. The town of Sur is famous for building them.'],
-turtles:['Turtle beach','Green turtles come to the beaches of Ras al Jinz in Oman to lay their eggs in the sand. When the babies hatch, they race to the sea.'],
-frank:['Frankincense trees','Frankincense is a sweet-smelling resin from trees that grow in Dhofar, in southern Oman. The Land of Frankincense is a UNESCO World Heritage site.'],
-camp:['Bedouin camp','The Bedouin are desert people who have travelled with their camels for hundreds of years. In the Sharqiya Sands, families still welcome visitors to their camps.'],
-roses:['Rose terraces','On Jebel Akhdar, the Green Mountain, farmers grow roses on terraces cut into the mountainside. The petals are made into rose water.'],
-pottery:['Pottery workshop','Bahla is famous for its pottery. Potters shape clay on a spinning wheel to make jars that keep water cool.'],
-wadi:['Wadi','A wadi is a valley that is dry most of the year. After rain, water rushes through it, and some wadis have green pools all year round.'],
-silver:['Silversmith','The khanjar is a curved silver dagger that Omani men wear on special occasions. It appears on Oman\u2019s flag and national emblem.']},
-ar:{
-track:['ميدان السباق','سُجّل سباق الهجن في قائمة اليونسكو للتراث الثقافي عام ٢٠٢٠ بترشيح مشترك من عُمان والإمارات. واليوم يركب هجن السباق راكبون آليون صغار.'],
-oasis:['الواحة','في الواحة يسمح الماء الموجود تحت الأرض بنمو النخيل وسط الصحراء. التمر من أحب الأطعمة في عُمان، والجمال تحبه أيضًا.'],
-falaj:['الفلج','الفلج قناة تنقل الماء إلى القرى والمزارع. بعض الأفلاج في عُمان عمرها أكثر من ١٠٠٠ سنة، وخمسة منها مسجلة في قائمة اليونسكو للتراث العالمي.'],
-fort:['الحصن','في عُمان مئات الحصون والقلاع. كان حصن بهلاء أول موقع عُماني يُسجَّل في قائمة اليونسكو للتراث العالمي عام ١٩٨٧.'],
-souq:['السوق','السوق مكان تقليدي للبيع والشراء. في أسواق عُمان تجد اللبان والفضة والبهارات والحلوى العُمانية.'],
-majlis:['المجلس','المجلس مكان يجلس فيه الأهل والضيوف للحديث. يُستقبَل الضيوف بالقهوة العُمانية والتمر.'],
-falcon:['الصقور','للصقر بصر حاد جدًا. درّب الناس في الجزيرة العربية الصقور منذ آلاف السنين، والصقارة مسجلة في قائمة اليونسكو للتراث الثقافي.'],
-farm:['عزبة الهجن','تتدرّب هجن السباق كل صباح. سنام الجمل يخزّن الدهون وليس الماء، وتمنحه هذه الدهون الطاقة عندما يصعب العثور على الطعام.'],
-dunes:['الكثبان','الجمل مخلوق للصحراء: أقدام عريضة لا تغوص في الرمل، وصفّان من الرموش، وأنف يستطيع إغلاقه في العواصف الرملية.'],
-dhow:['ميناء السفن','بنى البحّارة العُمانيون سفنًا خشبية، وأبحروا بها إلى شرق أفريقيا والهند والصين. ومدينة صور مشهورة بصناعة هذه السفن.'],
-turtles:['شاطئ السلاحف','تأتي السلاحف الخضراء إلى شواطئ رأس الجنز في عُمان لتضع بيضها في الرمل، وعندما تفقس الصغار تسابق نحو البحر.'],
-frank:['أشجار اللبان','اللبان مادة عطرية تُستخرج من أشجار تنمو في ظفار جنوب عُمان. و«أرض اللبان» مسجلة في قائمة اليونسكو للتراث العالمي.'],
-camp:['مخيم البدو','البدو أهل الصحراء، تنقّلوا مع جمالهم منذ مئات السنين. وفي رمال الشرقية ما زالت العائلات ترحّب بالزوار في مخيماتها.'],
-roses:['مدرجات الورد','في الجبل الأخضر يزرع المزارعون الورد في مدرجات منحوتة في الجبل، ويصنعون من بتلاته ماء الورد.'],
-pottery:['ورشة الفخار','تشتهر بهلاء بصناعة الفخار. يشكّل الفخّاري الطين على عجلة دوّارة ليصنع جِرارًا تحفظ الماء باردًا.'],
-wadi:['الوادي','الوادي مجرى يكون جافًا معظم أيام السنة، وبعد المطر يندفع فيه الماء. وفي بعض الأودية برك خضراء طوال العام.'],
-silver:['صائغ الفضة','الخنجر العُماني خنجر فضي منحني يلبسه الرجال في المناسبات. ويظهر على علم عُمان وشعارها الوطني.']}};
 const UPS=['speed','start','stamina','recovery','turning','sand','draft','yalla'];
 const POINTS=[100,75,50,25,10,10,10,10],POINTS3=[150,110,75,40,15,15,15,15];
 const ptsFor=i=>(LAPS===3?POINTS3:POINTS)[i];
@@ -102,13 +41,20 @@ let S;
    otherwise the original browser save (localStorage key najm-v1), then memory. */
 const iu=globalThis.IUArena,memory=new Map(),KEY=iu?'progress.v1':'najm-v1';
 function rawRead(k){if(iu)return iu.storage.getItem(k);try{const v=localStorage.getItem(k);if(v!=null)return v}catch(e){}return memory.get(k)}
+/* The language choice is a setting of its own, apart from the progress. 'auto' clears an earlier choice. */
+const LKEY=iu?'settings.v1':'najm-settings';
+async function loadChoice(){let c=null;try{const r=await rawRead(LKEY),o=typeof r==='string'?JSON.parse(r):null;if(o&&o.v===1&&(o.lang==='auto'||isCode(o.lang)))c=o.lang}catch(e){}
+  chosen=!!(c||S.lang);choice=c||S.lang||'auto';lng=choice==='auto'?autoLang():choice}
+function saveChoice(){const d=JSON.stringify({v:1,lang:choice});if(iu){try{Promise.resolve(iu.storage.setItem(LKEY,d)).catch(()=>{})}catch(e){}return}try{localStorage.setItem(LKEY,d)}catch(e){memory.set(LKEY,d)}}
+let chosen=false,tryOut=false;                             // tryOut: IU's language check switches without storing anything
+function setLang(c){choice=c==='auto'||isCode(c)?c:'auto';lng=choice==='auto'?autoLang():choice;if(!tryOut){chosen=true;saveChoice()}applyLang()}
 let saveWait=[],lastRev=null;
 if(iu&&typeof iu.on==='function')iu.on('saved',e=>{lastRev=e&&e.rev;const w=saveWait;saveWait=[];w.forEach(f=>f('saved:'+lastRev))});
 const isInt=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b;
 function fresh(){const c=Object.assign({},DEF,{up:{},cards:[]});UPS.forEach(k=>c.up[k]=0);return c}
 function sanitize(o){const c=fresh();if(!o||typeof o!=='object'||Array.isArray(o))return c;
   if(o.v!==undefined&&o.v!==1)return c;
-  if(o.lang==='en'||o.lang==='ar')c.lang=o.lang;
+  if(isCode(o.lang))c.lang=o.lang; // older saves kept the language here; now it has its own entry (LKEY)
   if(o.ageSet&&isInt(o.ageSet.a,1,99)&&typeof o.ageSet.t==='number'&&o.ageSet.t>0&&o.ageSet.t<=Date.now()+864e5)c.ageSet={a:o.ageSet.a,t:o.ageSet.t};
   if(o.dob&&isInt(o.dob.d,1,31)&&isInt(o.dob.m,1,12)&&isInt(o.dob.y,1900,new Date().getFullYear()))c.dob={d:o.dob.d,m:o.dob.m,y:o.dob.y};
   if(isInt(o.points,0,1e7))c.points=o.points;
@@ -120,13 +66,13 @@ function sanitize(o){const c=fresh();if(!o||typeof o!=='object'||Array.isArray(o
 async function load(d){let o=null;
   if(d&&d.save)o=d.save;
   else{try{const r=await rawRead(KEY);o=typeof r==='string'?JSON.parse(r):null}catch(e){o=null}}
-  S=sanitize(o);base=copyState(S)}
+  S=sanitize(o);base=copyState(S);await loadChoice()}
 /* Another window or device may have saved newer progress since this one loaded ("stale tab").
    Instead of overwriting it, keep its progress and add only what changed here since then. */
 let base=null;const copyState=o=>JSON.parse(JSON.stringify(o));
 function readStored(){try{const r=rawRead(KEY);if(typeof r!=='string')return null;return sanitize(JSON.parse(r))}catch(e){return null}}
 function merged(st){const m=copyState(st),b=base||fresh();
-  for(const k of['lang','ageSet','dob','diff','laps','sunset','track','view','team'])if(JSON.stringify(S[k])!==JSON.stringify(b[k]))m[k]=copyState(S[k]);
+  for(const k of['ageSet','dob','diff','laps','sunset','track','view','team'])if(JSON.stringify(S[k])!==JSON.stringify(b[k]))m[k]=copyState(S[k]);
   const added=S.cards.filter(c=>!b.cards.includes(c)),removed=b.cards.filter(c=>!S.cards.includes(c));
   const twice=added.filter(c=>st.cards.includes(c)).length; // a card collected in both windows pays only once
   m.cards=[...new Set([...st.cards,...added])].filter(c=>!removed.includes(c));
@@ -138,9 +84,7 @@ function save(){const st=readStored();
   const data=JSON.stringify(Object.assign({v:1},S));
   if(iu)return new Promise(res=>{saveWait.push(res);try{Promise.resolve(iu.storage.setItem(KEY,data)).catch(()=>res('error'))}catch(e){res('error')}setTimeout(()=>res('pending'),5000)});
   try{localStorage.setItem(KEY,data);return Promise.resolve('local')}catch(e){memory.set(KEY,data);return Promise.resolve('memory')}}
-const L_=()=>S.lang||'en';
-const num=n=>L_()==='ar'?Number(n).toLocaleString('ar-OM'):String(n);
-function t(k,v){let s=(TX[L_()][k]??TX.en[k]??k);if(v)for(const x in v)s=s.replace('{'+x+'}',v[x]);return s}
+function t(k,v){return fill(TX,k,v)}
 function age(){if(S.ageSet)return S.ageSet.a+Math.floor((Date.now()-S.ageSet.t)/(365.25*864e5));if(!S.dob)return 0;const n=new Date();let a=n.getFullYear()-S.dob.y;const m=n.getMonth()+1;if(m<S.dob.m||(m===S.dob.m&&n.getDate()<S.dob.d))a--;return a}
 
 /* ---------- track geometry ---------- */
@@ -238,7 +182,7 @@ const net={others:[],onFrame:null,onMenu:null,onLang:null,again:null,say:null};
 /* The optional 3D view (view3d.js) registers itself here. It only draws: rules, input and saves stay in this file. */
 const gfx={v3:null,register(v3){gfx.v3=v3;bootP.then(()=>{if(S.view==='3d')failed3d=!v3.start();applyView()})}};let failed3d=false;
 const in3d=()=>S.view==='3d'&&!!gfx.v3&&!failed3d;
-function setView(v){S.view=v;failed3d=false;if(v==='3d'&&!(gfx.v3&&gfx.v3.start())){failed3d=true;S.view='2d';toast(t('no3d'))}save();applyView()}
+function setView(v){S.view=v;failed3d=false;if(v==='3d'&&!(gfx.v3&&gfx.v3.start())){failed3d=true;S.view='2d';toast(()=>t('no3d'))}save();applyView()}
 function toggleView(){setView(S.view==='3d'?'2d':'3d')}
 function applyView(){const on=in3d();$('cv3').hidden=!on;if(!on&&gfx.v3)gfx.v3.stop();document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.view==='3d')===on));
   const b=$('bView');b.innerHTML=`<svg viewBox="0 0 96 60" aria-hidden="true"><use href="#ico${on?'2d':'3d'}"/></svg><span>${t(on?'viewSw2':'viewSw3')}</span>`}
@@ -295,7 +239,7 @@ let tBoostHeld=false;$('tBoost').addEventListener('pointerup',()=>tBoostHeld=fal
 $('tAct').addEventListener('pointerdown',e=>{e.preventDefault();edge.act=1});
 const isTouch=matchMedia('(pointer:coarse)').matches||'ontouchstart' in window;
 if(isTouch)document.body.classList.add('has-touch');
-addEventListener('gamepadconnected',e=>{gpIdx=e.gamepad.index;toast(t('padOn'))});
+addEventListener('gamepadconnected',e=>{gpIdx=e.gamepad.index;toast(()=>t('padOn'))});
 addEventListener('gamepaddisconnected',()=>{gpIdx=null});
 let gp={thr:0,brk:false,steer:0,rx:0,ry:0};
 function pollPad(){
@@ -331,7 +275,8 @@ let ac=null;
 function beep(f,d){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),v=ac.createGain();o.frequency.value=f;o.type='triangle';v.gain.setValueAtTime(.12,ac.currentTime);v.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(v).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
 
 /* ---------- simulation ---------- */
-function bubble(c,txt){c.bub={txt,t:1.6}}
+function bubble(c,txt,t=1.6){c.bub={get txt(){return say1(txt)},t}}
+const say1=m=>typeof m==='function'?m():m;             // a text, or a function that gives it in the language of the moment
 function drafting(c){for(const o of camels){if(o===c)continue;const dx=o.x-c.x,dy=o.y-c.y,d=Math.hypot(dx,dy);if(d>22&&d<100&&Math.abs(angDiff(Math.atan2(dy,dx),c.a))<.35)return o}return null}
 function rails(c){const r=near(c.x,c.y,c.ti),lim=W/2-14;c.ti=r.i;
   if(Math.abs(r.off)>lim){const p=ptAt(r.s,Math.sign(r.off)*lim);c.x=p.x;c.y=p.y;if(c.wallCd<=0){c.v*=.82;c.wallCd=.4}c.a+=angDiff(p.a,c.a)*.25}}
@@ -340,8 +285,8 @@ function step(c,k,dt,track){
   if(k.target!=null)c.a+=clamp(angDiff(k.target,c.a),-st.turn*dt,st.turn*dt);
   if(k.steer)c.a+=k.steer*st.turn*dt;
   if(track&&c.isP&&S.diff==='easy'&&!k.steer&&k.target==null){const p=ptAt(sOfC(c)+150,0);c.a+=clamp(angDiff(Math.atan2(p.y-c.y,p.x-c.x),c.a),-1*dt,1*dt)}
-  if(k.boost&&c.stam>=COST&&c.boostT<=0){c.stam-=COST;c.boostT=st.bd;bubble(c,PHRASES[L_()][0])}
-  c.boostT-=dt;if(c.boostT<=0){const mate=dr&&c.team!=null&&dr.team===c.team;c.stam=Math.min(st.smax,c.stam+st.regen*(mate?2:1)*dt);if(mate&&c.isP&&!race.mateTip&&race.t>4){race.mateTip=true;toast(t('mate'))}}
+  if(k.boost&&c.stam>=COST&&c.boostT<=0){c.stam-=COST;c.boostT=st.bd;bubble(c,()=>PHRASES[L_()][0])}
+  c.boostT-=dt;if(c.boostT<=0){const mate=dr&&c.team!=null&&dr.team===c.team;c.stam=Math.min(st.smax,c.stam+st.regen*(mate?2:1)*dt);if(mate&&c.isP&&!race.mateTip&&race.t>4){race.mateTip=true;toast(()=>t('mate'))}}
   let top=st.top*c.mult*(c.explore?.85:1);
   if(c.boostT>0)top*=st.bm;
   if(track&&inSand(c))top*=st.sand;
@@ -371,8 +316,8 @@ function updRace(dt,inp){
     race.cd-=dt;const n=Math.ceil(race.cd-.6);const txt=n>0?num(n):'';
     if(txt!==race.lastCd){race.lastCd=txt;$('cd').textContent=txt;if(txt)beep(440,.18)}
     if(inp.thr>0&&race.cd<.95)earlyPress=true;else if(inp.thr===0)earlyPress=false;
-    if(race.cd<=.6){race.state='run';$('cd').textContent=t('go');beep(880,.35);setTimeout(()=>{if(race.state!=='cd')$('cd').textContent=''},800);
-      if(earlyPress&&player){player.boostT=.9;toast(t('greatStart'))}}
+    if(race.cd<=.6){race.state='run';$('cd').textContent=t('go');race.goTxt=true;beep(880,.35);setTimeout(()=>{race.goTxt=false;if(race.state!=='cd')$('cd').textContent=''},800);
+      if(earlyPress&&player){player.boostT=.9;toast(()=>t('greatStart'))}}
     for(const c of camels){c.amp=0}
     return}
   race.t+=dt;
@@ -389,29 +334,29 @@ function updRace(dt,inp){
     if(c.remote){const f=c.net&&c.net.f;if(f&&c.prog>=LAPS*P-400&&f>=LAPS*P/650&&f<=race.t+5)c.fin=f}
     else if(c.prog>=LAPS*P)c.fin=race.t}
   for(const d of DATES){if(!d.on){d.t-=dt;if(d.t<=0)d.on=true;continue}
-    for(const c of camels)if(Math.hypot(c.x-d.x,c.y-d.y)<30){d.on=false;d.t=7;c.stam=Math.min(c.st.smax,c.stam+c.st.smax*.4);if(c.isP){bubble(c,t('dates'));beep(990,.1)}break}}
+    for(const c of camels)if(Math.hypot(c.x-d.x,c.y-d.y)<30){d.on=false;d.t=7;c.stam=Math.min(c.st.smax,c.stam+c.st.smax*.4);if(c.isP){bubble(c,()=>t('dates'));beep(990,.1)}break}}
   if(mode==='race')commentary(dt);
   // cars follow the leaders on the outer road
   const ord=[...camels].sort((a,b)=>b.prog-a.prog);
   cars.forEach(car=>{const tgt=ord[car.k]?ord[car.k].lastS-30*car.k:car.s;let d=tgt-car.s;if(d<-P/2)d+=P;if(d>P/2)d-=P;car.s+=d*Math.min(1,dt*2)});
   if(mode==='race'&&race.net&&race.state==='run'){ // online: the race ends for everyone together
-    if(player.fin&&!race.waitMsg){race.waitMsg=true;com(t('waitOthers'))}
-    else if(!player.fin&&!race.hurry&&camels.some(c=>c.fin)){race.hurry=true;com(t('hurry'))}}
+    if(player.fin&&!race.waitMsg){race.waitMsg=true;com(()=>t('waitOthers'))}
+    else if(!player.fin&&!race.hurry&&camels.some(c=>c.fin)){race.hurry=true;com(()=>t('hurry'))}}
   if(mode==='race'&&race.state==='run'&&(race.net?race.order:player.fin)){race.state='done';race.fin=0}
   if(race.state==='done'){race.fin+=dt;if(race.fin>(race.net?.7:1.6)&&!race.shown){race.shown=true;showResults()}}
 }
 function commentary(dt){
-  if(T.theme!=='oval'&&!player.fin&&race.t-(race.lastTurn||-9)>6&&turnAhead(player.lastS,250,520)>1.2){race.lastTurn=race.t;com(t('sharpTurn'))}
+  if(T.theme!=='oval'&&!player.fin&&race.t-(race.lastTurn||-9)>6&&turnAhead(player.lastS,250,520)>1.2){race.lastTurn=race.t;com(()=>t('sharpTurn'))}
   const ord=standings(),lead=ord[0],p=ord.indexOf(player);
-  if(!race.won){const f=ord[0].fin!=null?ord[0]:null;if(f){race.won=true;com(f.isP?t('youWin'):t('wins',{n:cname(f)}));cheer()}}
-  if(!race.won&&race.t>3&&lead!==race.leader&&race.t-race.lastLead>3){race.lastLead=race.t;race.leader=lead;com(lead.isP?t('youLead'):t('lead',{n:cname(lead)}))}
-  if(LAPS>1&&!race.fl&&player.prog>=(LAPS-1)*P&&!player.fin){race.fl=true;com(t('finalLap'));beep(660,.25)}
-  if(race.pp!=null&&p<race.pp&&race.t>4&&!player.fin&&race.t-race.lastUp>1.2){race.lastUp=race.t;toast(t('posUp',{p:ORD[L_()][p]}))}
+  if(!race.won){const f=ord[0].fin!=null?ord[0]:null;if(f){race.won=true;com(()=>f.isP?t('youWin'):t('wins',{n:cname(f)}));cheer()}}
+  if(!race.won&&race.t>3&&lead!==race.leader&&race.t-race.lastLead>3){race.lastLead=race.t;race.leader=lead;com(()=>lead.isP?t('youLead'):t('lead',{n:cname(lead)}))}
+  if(LAPS>1&&!race.fl&&player.prog>=(LAPS-1)*P&&!player.fin){race.fl=true;com(()=>t('finalLap'));beep(660,.25)}
+  if(race.pp!=null&&p<race.pp&&race.t>4&&!player.fin&&race.t-race.lastUp>1.2){race.lastUp=race.t;toast(()=>t('posUp',{p:ORD[L_()][p]}))}
   race.pp=p;
   if(!player.fin&&player.v>40&&player.ds<0)race.ww+=dt;else race.ww=0;
-  if(race.ww>.8&&race.t-race.lastWW>2.5){race.lastWW=race.t;com(t('wrong'))}
+  if(race.ww>.8&&race.t-race.lastWW>2.5){race.lastWW=race.t;com(()=>t('wrong'))}
 }
-let comT=0;function com(m){const e=$('com');e.textContent=m;e.classList.add('on');clearTimeout(comT);comT=setTimeout(()=>e.classList.remove('on'),2200)}
+let comT=0,comM='';function com(m){const e=$('com');comM=m;e.textContent=say1(m);e.classList.add('on');clearTimeout(comT);comT=setTimeout(()=>e.classList.remove('on'),2200)}
 function cheer(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const n=Math.floor(ac.sampleRate*1.6),b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/n);
   const src=ac.createBufferSource(),f=ac.createBiquadFilter(),v=ac.createGain();f.type='bandpass';f.frequency.value=1100;f.Q.value=.5;v.gain.value=.3;src.buffer=b;src.connect(f).connect(v).connect(ac.destination);src.start()}catch(e){}}
 let parts=[];const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -598,11 +543,16 @@ function drawCamel(c){
   const kind=c.rider||'farm',turns=c.ph/TAU,f=n=>Math.floor((turns%1+1)%1*n)%n,v=c.rider?c.v:0,i=v<14?0:v<210?1+Math.floor(((turns*2.4)%1+1)%1*8)%8:9+f(12);   // standing, pace, gallop
   g.save();g.translate(c.x+7,c.y+9);g.rotate(c.a);g.scale(1.12,1.12);g.globalAlpha*=.3;sprite(kind,'shadow',i);g.restore();
   g.save();g.translate(c.x,c.y);g.rotate(c.a);g.scale(1.12,1.12);sprite(kind,c.color||'#ffffff',i);g.restore()}
-function pill(x,y,txt,bg,fg,size=14){g.font=`700 ${size}px 'Baloo Bhaijaan 2',system-ui,sans-serif`;const w=g.measureText(txt).width+16;g.fillStyle=bg;g.beginPath();g.roundRect(x-w/2,y-size*.85,w,size*1.6,size*.8);g.fill();g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';g.fillText(txt,x,y);return w}
-function render(){
+function pill(x,y,txt,bg,fg,size=14){if(x>0&&x<VW&&y>0&&y<VH)drawn.add(txt);g.font=`700 ${size}px 'Baloo Bhaijaan 2',system-ui,sans-serif`;const w=g.measureText(txt).width+16;g.fillStyle=bg;g.beginPath();g.roundRect(x-w/2,y-size*.85,w,size*1.6,size*.8);g.fill();g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';g.fillText(txt,x,y);return w}
+/* The names and bubbles drawn on the canvas, for screen readers and IU's language check: exactly what the last picture shows. */
+const drawn=new Set();let drawnText='';
+function labels(){const s=[...drawn].join(' \u00b7 ');if(s===drawnText)return;drawnText=s;if(s){cv.setAttribute('role','img');cv.setAttribute('aria-label',s)}else{cv.removeAttribute('role');cv.removeAttribute('aria-label')}
+  cv.toggleAttribute('data-iu-i18n',new Set(s.match(/\p{L}{2,}/gu)).size>1)}
+function render(){drawn.clear();draw();labels()}
+function draw(){
   if(cv.width!==Math.round(cv.clientWidth*dpr))resize();
   g.setTransform(dpr,0,0,dpr,0,0);
-  if(in3d()){g.clearRect(0,0,VW,VH);if(gfx.v3.draw(frameDt)){drawMini();return}failed3d=true;applyView();toast(t('no3d'))}
+  if(in3d()){g.clearRect(0,0,VW,VH);if(gfx.v3.draw(frameDt)){drawMini();return}failed3d=true;applyView();toast(()=>t('no3d'))}
   const base=clamp(Math.min(VW,VH)/720,.55,1.35);const z=base*(mode==='attract'?.8:mode==='explore'?.95:1)*(mode==='race'&&player?1-.14*clamp(player.v/420,0,1):1);
   const vb={x0:cam.x-VW/2/z,x1:cam.x+VW/2/z,y0:cam.y-VH/2/z,y1:cam.y+VH/2/z};
   g.save();g.translate(VW/2,VH/2);g.scale(z,z);g.translate(-cam.x,-cam.y);
@@ -660,7 +610,7 @@ function loop(now){
 /* ---------- UI ---------- */
 const screens=['lang','age','blocked','menu','setup','team','shop','set','confirm','res','pause','card'];
 let prevScreen='menu';
-const START={lang:'[data-lang="en"]',age:'#bAge',menu:'#bRace',setup:'#bGo',team:'#tSolo',res:'#bAgain',pause:'#bResume',card:'#bCardClose',shop:'[data-back]',set:'[data-back]',confirm:'#bResetNo'};
+const START={lang:'[data-lang="auto"]',age:'#bAge',menu:'#bRace',setup:'#bGo',team:'#tSolo',res:'#bAgain',pause:'#bResume',card:'#bCardClose',shop:'[data-back]',set:'[data-back]',confirm:'#bResetNo'};
 function show(name){cur=name||'';screens.forEach(s=>$('s-'+s).classList.toggle('on',s===name));
   const playing=(mode==='race'||mode==='explore');
   document.documentElement.dataset.iuPlaying=playing&&!name?'true':'false'; // active play time for IU Arena
@@ -673,22 +623,27 @@ function show(name){cur=name||'';screens.forEach(s=>$('s-'+s).classList.toggle('
   const sc=name&&START[name]&&$('s-'+name).querySelector(START[name]);if(sc)sc.setAttribute('data-iu-start','');
   if(name){const b=document.querySelector('.screen.on button:not(:disabled)');const ua=navigator.userActivation;if(b&&!isTouch&&(!ua||ua.isActive))setTimeout(()=>b.focus({preventScroll:true}),30)}}
 function applyLang(){const l=L_();document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr';
-  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));$('freeIn').placeholder=t('freePh');buildAge();applyView();
-  if(cur==='menu')renderMenu();if(cur==='shop')renderShop();if(cur==='set')renderSet();
+  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));$('freeIn').placeholder=t('freePh');$('freeIn').setAttribute('aria-label',t('freePh'));$('bPause').setAttribute('aria-label',t('paused'));
+  document.querySelectorAll('[data-lang="auto"],[data-setlang="auto"]').forEach(b=>b.textContent=t('auto'));
+  document.querySelectorAll('[data-setlang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.setlang===choice));
+  buildAge();applyView();if($('ageErr').textContent)$('ageErr').textContent=t('ageErrFull');
+  if(cur==='menu')renderMenu();if(cur==='shop')renderShop();if(cur==='set')renderSet();if(cur==='setup')renderSetup();if(cur==='card')openCard(cardPlace);if(drawResults)drawResults();
+  if(player&&mode!=='attract')updHud();if(race.goTxt)$('cd').textContent=t('go');else if(race.state==='cd'&&race.cd>.6&&$('cd').textContent)$('cd').textContent=race.lastCd=num(Math.ceil(race.cd-.6));
+  $('com').textContent=say1(comM);$('toast').textContent=say1(toastM);
   if(nearPlace)$('bPrompt').textContent=t('promptFmt',{p:PT[l][nearPlace.id][0]});if(net.onLang)net.onLang()}
 function buildAge(){const v=$('dA').value;$('dA').innerHTML='<option value="">\u2014</option>'+Array.from({length:99},(_,i)=>`<option value="${i+1}"${v===String(i+1)?' selected':''}>${num(i+1)}</option>`).join('')}
-function renderMenu(){$('cPts').innerHTML='';const b=document.createElement('b');b.textContent=t('ptsFmt',{n:num(S.points)});$('cPts').append(b);$('cCards').textContent=t('cardsFmt',{a:num(S.cards.length),b:num(PLACES.length)})}
-function renderShop(){$('shopPts').textContent=t('ptsFmt',{n:num(S.points)});
+function renderMenu(){$('cPts').innerHTML='';const b=document.createElement('b');b.textContent=t('ptsFmt',{n:num(S.points),count:S.points});$('cPts').append(b);$('cCards').textContent=t('cardsFmt',{a:num(S.cards.length),b:num(PLACES.length)})}
+function renderShop(){$('shopPts').textContent=t('ptsFmt',{n:num(S.points),count:S.points});
   $('shopGrid').innerHTML=UPS.map(k=>{const lv=S.up[k],c=upCost(lv),mx=lv>=10;return`<div class="up"><h3>${t('up_'+k)}</h3><p>${t('ud_'+k)}</p><div class="pips">${Array.from({length:10},(_,i)=>`<i class="${i<lv?'on':''}"></i>`).join('')}</div><p>${t('lvlFmt',{n:num(lv)})}</p><button class="btn" data-up="${k}" ${mx||S.points<c?'disabled':''}>${mx?t('maxed'):t('buyFmt',{c:num(c)})}</button></div>`}).join('')}
-function renderSet(){document.querySelectorAll('[data-setlang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.setlang===L_()));document.querySelectorAll('[data-diff]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.diff===S.diff));
+function renderSet(){document.querySelectorAll('[data-diff]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.diff===S.diff));
   const a=age();$('chatInfo').textContent=a>=10?t('chatFree',{a:num(a)}):t('chatKid',{a:num(a)})}
-let toastT=0;function toast(m){const e=$('toast');e.textContent=m;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),1500)}
+let toastT=0,toastM='';function toast(m){const e=$('toast');toastM=m;e.textContent=say1(m);e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),1500)}
 function drawPreview(id){const cv2=$('trkPrev'),c2=cv2.getContext('2d'),t2=buildTrack(id),w=cv2.width,h=cv2.height;c2.setTransform(1,0,0,1,0,0);c2.clearRect(0,0,w,h);
   const sc=Math.min((w-40)/(t2.x1-t2.x0+W),(h-30)/(t2.y1-t2.y0+W));c2.setTransform(sc,0,0,sc,w/2-(t2.x0+t2.x1)/2*sc,h/2-(t2.y0+t2.y1)/2*sc);c2.lineJoin='round';
   c2.strokeStyle='#c98f4a';c2.lineWidth=W+60;c2.stroke(t2.paths.c);c2.strokeStyle='#fff6e3';c2.lineWidth=W;c2.stroke(t2.paths.c);
   const p=ptAt(t2.S0,0,t2);c2.fillStyle='#d4202c';c2.beginPath();c2.arc(p.x,p.y,90,0,TAU);c2.fill()}
 function renderTeam(){document.querySelectorAll('[data-team]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.team===S.team))}
-function renderSetup(){$('setupT').textContent=t(teamRace?'team':'setupTitle');$('trkSeg').innerHTML=TRACK_IDS.map(id=>`<button class="btn" data-track="${id}" aria-pressed="${id===S.track}">${t('tr_'+id)}</button>`).join('');$('trkDesc').textContent=t('td_'+S.track);drawPreview(S.track);$('lapPts').textContent=t('lapPtsFmt',{n:num(S.laps===3?POINTS3[0]:POINTS[0])})+(S.laps===3?(L_()==='ar'?' – ':' · ')+t('lapBonus'):'');document.querySelectorAll('[data-laps]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.laps===S.laps));document.querySelectorAll('[data-sun]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.sun==='1')===!!S.sunset))}
+function renderSetup(){$('setupT').textContent=t(teamRace?'team':'setupTitle');$('trkSeg').innerHTML=TRACK_IDS.map(id=>`<button class="btn" data-track="${id}" aria-pressed="${id===S.track}">${t('tr_'+id)}</button>`).join('');$('trkDesc').textContent=t('td_'+S.track);drawPreview(S.track);$('lapPts').textContent=t('lapPtsFmt',{n:num(S.laps===3?POINTS3[0]:POINTS[0]),count:S.laps===3?POINTS3[0]:POINTS[0]})+(S.laps===3?(L_()==='ar'?' – ':' · ')+t('lapBonus'):'');document.querySelectorAll('[data-laps]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.laps===S.laps));document.querySelectorAll('[data-sun]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.sun==='1')===!!S.sunset))}
 function backBtn(){if(cur==='setup')show(teamRace?'team':'menu');else if(cur==='team')show('menu');else if(cur==='shop'||cur==='set')show(prevScreen==='res'?'res':'menu');else if(cur==='confirm')show('set');else if(cur==='card')closeCard();else if(cur==='online')show('menu')}
 
 function startRace(){LAPS=clamp(S.laps|0,1,3);$('com').classList.remove('on');mode='race';setupRace(false,teamRace?{}:null);paused=false;$('cd').textContent='';earlyPress=false;show('');cam.x=player.x;cam.y=player.y;beep(1,.01)}
@@ -701,25 +656,30 @@ function pauseGame(){paused=true;show('pause')}
 function resumeGame(){paused=false;show('')}
 function showResults(){
   const ord=standings(),place=ord.indexOf(player),score=race.team?teamScore(ord):null,won=score&&score[player.team]>score[1-player.team],earned=ptsFor(place)+(won?TEAMBONUS:0);S.points+=earned;save();
-  $('resTitle').textContent=score?(won?t('teamYou'):t('teamLose',{t:t('tm'+(1-player.team))})):place===0?t('resWin'):t('resFmt',{p:ORD[L_()][place]});
-  $('resEarn').textContent=(score?t('teamRes',{p:ORD[L_()][place]})+': ':'')+t('earnFmt',{n:num(ptsFor(place))})+(won?' '+t('bonusFmt',{n:num(TEAMBONUS)}):'');
+  const fact=Math.floor(Math.random()*RACEFACTS.en.length);chatLines=[];
+  drawResults=()=>{$('resTitle').textContent=score?(won?t('teamYou'):t('teamLose',{t:t('tm'+(1-player.team))})):place===0?t('resWin'):t('resFmt',{p:ORD[L_()][place]});
+  $('resEarn').textContent=(score?t('teamRes',{p:ORD[L_()][place]})+': ':'')+t('earnFmt',{n:num(ptsFor(place)),count:ptsFor(place)})+(won?' '+t('bonusFmt',{n:num(TEAMBONUS)}):'');
   $('resTeams').hidden=!score;if(score)$('resTeams').innerHTML=[0,1].map(i=>`<div class="tm${i}"><b>${TEAMMARK[i]} ${t('tm'+i)}</b><strong>${num(score[i])}</strong></div>`).join('');
   $('thP').textContent=t(score?'thTeam':'thPts');$('bAgain').textContent=t(race.net?'toRoom':'again');
   const tb=$('resBody');tb.innerHTML='';ord.forEach((c,i)=>{const tr=document.createElement('tr');if(c.isP)tr.className='me';[ORD[L_()][i],score?tag(c)[0]:cname(c),num(score?TEAMPTS[i]:ptsFor(i))].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.append(td)});if(score)tr.children[1].style.color=TEAMC[c.team];tb.append(tr)});
-  const fs=RACEFACTS[L_()];$('resFact').textContent=fs[Math.floor(Math.random()*fs.length)];
-  $('chatLog').innerHTML='';$('phr').innerHTML=PHRASES[L_()].map((p,i)=>`<button class="btn ghost" data-ph="${i}">${p}</button>`).join('');
+  $('resFact').textContent=RACEFACTS[L_()][fact];drawChat();$('phr').innerHTML=PHRASES[L_()].map((p,i)=>`<button class="btn ghost" data-ph="${i}">${p}</button>`).join('')};drawResults();
   $('freeRow').style.display=age()>=10&&!race.net?'flex':'none'; // rooms: friendly phrases only
   prevScreen='res';show('res');
-  if(!race.net)setTimeout(()=>{const w=ord[0];if(!w.isP)chatMsg(cname(w),PHRASES[L_()][2],false);else chatMsg(cname(ord[1]),PHRASES[L_()][1],false)},700);
+  if(!race.net)setTimeout(()=>{const w=ord[0];if(!w.isP)chatMsg(()=>cname(w),()=>PHRASES[L_()][2],false);else chatMsg(()=>cname(ord[1]),()=>PHRASES[L_()][1],false)},700);
 }
-function chatMsg(who,txt,mine){const d=document.createElement('div');if(mine)d.className='mine';const b=document.createElement('b');b.textContent=who+': ';d.append(b,document.createTextNode(txt));$('chatLog').append(d);$('chatLog').scrollTop=1e6}
-function cpuReply(){const others=camels.filter(c=>!c.isP);const c=others[Math.floor(Math.random()*others.length)];const ph=PHRASES[L_()];setTimeout(()=>chatMsg(cname(c),ph[Math.floor(Math.random()*ph.length)],false),800)}
+let drawResults=null,chatLines=[];
+function drawChat(){$('chatLog').innerHTML='';chatLines.forEach(l=>chatLine(...l))}
+function chatMsg(who,txt,mine){chatLines.push([who,txt,mine]);chatLine(who,txt,mine)}
+function chatLine(who,txt,mine){const d=document.createElement('div');if(mine)d.className='mine';const b=document.createElement('b');b.textContent=say1(who)+': ';d.append(b,document.createTextNode(say1(txt)));$('chatLog').append(d);$('chatLog').scrollTop=1e6}
+function cpuReply(){const others=camels.filter(c=>!c.isP);const c=others[Math.floor(Math.random()*others.length)];const i=Math.floor(Math.random()*PHRASES.en.length);setTimeout(()=>chatMsg(()=>cname(c),()=>PHRASES[L_()][i],false),800)}
 let cardPlace=null;
 function openCard(p){cardPlace=p;paused=true;const[n,f]=PT[L_()][p.id];$('cardName').textContent=n;$('cardFact').textContent=f;const got=S.cards.includes(p.id);const b=$('bCollect');b.textContent=got?t('collected'):t('collectFmt');b.disabled=got;$('bRaceNow').style.display=p.id==='track'?'':'none';show('card')}
 function closeCard(){paused=false;show('')}
 
-document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{S.lang=b.dataset.lang;save();applyLang();show('age')});
-document.querySelectorAll('[data-setlang]').forEach(b=>b.onclick=()=>{S.lang=b.dataset.setlang;save();applyLang()});
+// the same five buttons on the first screen, age, menu, pause and settings; each language is written in itself
+function langRow(root){root.querySelectorAll('[data-langs]').forEach(e=>{const first=e.dataset.langs==='lang';e.textContent='';for(const c of['auto',...CODES]){const b=document.createElement('button');b.className='btn';b.dataset[first?'lang':'setlang']=c;if(c!=='auto')b.lang=c;b.textContent=LNAME[c];
+  b.onclick=()=>{setLang(c);if(first)show('age')};e.append(b)}})}
+langRow(document);
 document.querySelectorAll('[data-diff]').forEach(b=>b.onclick=()=>{S.diff=b.dataset.diff;save();renderSet()});
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>setView(b.dataset.view));$('bView').onclick=()=>{toggleView();$('bView').blur()};
 document.querySelectorAll('[data-back]').forEach(b=>b.onclick=backBtn);
@@ -739,27 +699,36 @@ $('bReset').onclick=()=>show('confirm');$('bResetNo').onclick=()=>show('set');
 $('bResetYes').onclick=()=>{S.points=0;S.cards=[];UPS.forEach(k=>S.up[k]=0);save();show('set')};
 $('bAgain').onclick=()=>race.net&&net.again?net.again():startRace();$('bMenu2').onclick=toMenu;
 $('bPause').onclick=pauseGame;$('bResume').onclick=resumeGame;$('bQuit').onclick=toMenu;
-$('phr').onclick=e=>{const b=e.target.closest('[data-ph]');if(!b)return;if(race.net){if(!net.say||!net.say(+b.dataset.ph))return}else cpuReply();chatMsg(t('you'),PHRASES[L_()][+b.dataset.ph],true)};
-const sendFree=()=>{const v=$('freeIn').value.trim();if(!v||age()<10)return;chatMsg(t('you'),v,true);$('freeIn').value='';cpuReply()};
+$('phr').onclick=e=>{const b=e.target.closest('[data-ph]');if(!b)return;if(race.net){if(!net.say||!net.say(+b.dataset.ph))return}else cpuReply();const ph=+b.dataset.ph;chatMsg(()=>t('you'),()=>PHRASES[L_()][ph],true)};
+const sendFree=()=>{const v=$('freeIn').value.trim();if(!v||age()<10)return;chatMsg(()=>t('you'),v,true);$('freeIn').value='';cpuReply()};
 $('bSend').onclick=sendFree;$('freeIn').addEventListener('keydown',e=>{if(e.key==='Enter')sendFree()});
 $('bPrompt').onclick=()=>{if(nearPlace)openCard(nearPlace)};
-$('bCollect').onclick=()=>{if(cardPlace&&!S.cards.includes(cardPlace.id)){S.cards.push(cardPlace.id);S.points+=20;save();beep(880,.15);toast('+'+num(20));openCard(cardPlace)}};
+$('bCollect').onclick=()=>{if(cardPlace&&!S.cards.includes(cardPlace.id)){S.cards.push(cardPlace.id);S.points+=20;save();beep(880,.15);toast(()=>'+'+num(20));openCard(cardPlace)}};
 $('bCardClose').onclick=closeCard;$('bRaceNow').onclick=()=>{teamRace=false;startRace()};
 
-function route(){applyLang();if(!S.lang)return show('lang');if(!S.dob&&!S.ageSet)return show('age');if(age()<7)return show('blocked');toMenu()}
+function route(){applyLang();if(!chosen)return show('lang');if(!S.dob&&!S.ageSet)return show('age');if(age()<7)return show('blocked');toMenu()}
 
 let bootDone;const bootP=new Promise(r=>bootDone=r);
 async function boot(d){await load(d);window.claude?.hot?.snapshot?.(()=>({save:S}));resize();setupRace(true);const l=camels[0];cam.x=l.x;cam.y=l.y;route();bootDone();requestAnimationFrame(t=>{last=t;loop(t)})}
-globalThis.NajmGame={net,t,L_,num,age,toast,show,screens,startExplore,toMenu,makeCamel,COLORS,beep,isTouch,bootP,get player(){return player},get mode(){return mode},get cur(){return cur},
+globalThis.NajmGame={net,t,L_,fill,dict,num,age,toast,show,screens,startExplore,toMenu,makeCamel,COLORS,beep,isTouch,bootP,get player(){return player},get mode(){return mode},get cur(){return cur},
   // for view3d.js: read-only access to what the game draws
-  startNetRace,backdrop,chatMsg,renderSetup,tag,sunNow,near,TRACK_IDS,PHRASES,TEAMGRID,TEAMC,TEAMMARK,bubble,
+  langRow,startNetRace,backdrop,chatMsg,renderSetup,tag,sunNow,near,TRACK_IDS,PHRASES,TEAMGRID,TEAMC,TEAMMARK,bubble,
   gfx,cname,ptAt,calm,pill,g,PLACES,PT,W,EW,EH,SEA,WADI,FALAJ,EPALMS,DUNES,RED,FRANK,BABY,TPALMS,CROWD,OBST,WALLS,buildTrack,
   get S(){return S},get T(){return T},get S0(){return S0},get SAND(){return SAND},get DATES(){return DATES},get camels(){return camels},get farm(){return farm},get cars(){return cars},get parts(){return parts},get race(){return race},get gp(){return gp},get size(){return[VW,VH,dpr]}};
 /* Test hooks used by IU Arena's automatic checks. They only observe the real game. */
 globalThis.IUArenaTest={
+  /* Opens the real pause screen (during play) or the real menu, presses the language button there and waits until it is drawn.
+     Nothing is stored, so the player's own choice and progress stay as they were. Before the age is entered there is no menu
+     yet; then it uses the same buttons on the age screen. */
+  async setLanguage(code){await bootP;if(code!=='auto'&&!isCode(code))return'unknown language';
+    if(cur==='card')$('bCardClose').click();if(mode!=='attract'&&!cur)$('bPause').click();
+    if(!['menu','pause','lobby','lang','age','blocked'].includes(cur))toMenu();
+    tryOut=true;try{const b=document.querySelector(`#s-${cur} [data-setlang="${code}"]`);if(b)b.click();else document.querySelector(`[data-lang="${code}"]`).click()}finally{tryOut=false}
+    const frame=()=>new Promise(r=>{const e=setTimeout(r,400);requestAnimationFrame(()=>{clearTimeout(e);r()})});
+    await frame();await Promise.race([document.fonts?.ready,new Promise(r=>setTimeout(r,1500))]);await frame();await frame();return document.documentElement.lang},
   async state(){await bootP;let s='screen:'+(cur||'play')+';mode:'+mode;if(in3d())s+=';view:3d';if(mode==='race')s+=';race:'+race.state+';track:'+T.id+(race.team?';team':'');if(cur==='age'&&$('ageErr').textContent)s+=';ageError';return s},
   async save(){await bootP;return await save()},
-  async progress(){await bootP;return JSON.stringify({lang:S.lang,age:S.ageSet?S.ageSet.a:null,points:S.points,up:UPS.map(k=>S.up[k]).join('.'),cards:S.cards.slice().sort().join('.'),diff:S.diff,laps:S.laps,sunset:S.sunset,track:S.track,view:S.view,team:S.team})}
+  async progress(){await bootP;return JSON.stringify({age:S.ageSet?S.ageSet.a:null,points:S.points,up:UPS.map(k=>S.up[k]).join('.'),cards:S.cards.slice().sort().join('.'),diff:S.diff,laps:S.laps,sunset:S.sunset,track:S.track,view:S.view,team:S.team})}
 };
 const H=window.claude?.hot;H&&H.ready?H.ready(boot):boot(window.claude?.hot?.data??{});
 }

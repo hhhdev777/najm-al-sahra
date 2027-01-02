@@ -13,29 +13,10 @@ const $ = i => document.getElementById(i)
 const now = () => performance.now() / 1000
 
 /* ---------- text ---------- */
-const TT = {
-  en: {
-    friends: 'Play with friends', make: 'Make a team room', joinT: 'Join a friend', code: 'Room code', join: 'Join',
-    random: 'Play with random players', randomSub: 'Everyone talks with friendly phrases', fair: 'Online, every camel is equally strong. Teamwork wins!',
-    connecting: 'Connecting…', room: 'Team room', pub: 'Random players', share: 'Give this code to your friends.', computer: 'Computer', you: 'You',
-    joinTeam: 'Join this team', fullTeam: 'Team is full', start: 'Start the race', leave: 'Leave room',
-    iStart: 'You start the race. Computer camels fill the empty places.', waitStart: 'Waiting for {n} to start the race.', waitMore: 'Waiting for more players. You can also start now.',
-    go: 'The race starts in {n}…', racing: 'A race is on. You will be in the next one!', syncing: 'Getting the room ready…',
-    joined: '{n} joined', left: '{n} left', robot: '{n} left. A robot jockey takes over!', lost: 'Connection lost. Trying again…', over: 'The race has finished.', say: 'Say:', back: 'You are back in the race!'
-  },
-  ar: {
-    friends: 'العب مع أصدقائك', make: 'أنشئ غرفة فريق', joinT: 'انضم إلى صديق', code: 'رمز الغرفة', join: 'انضمام',
-    random: 'العب مع لاعبين عشوائيين', randomSub: 'يتحدث الجميع بعبارات ودّية', fair: 'عبر الإنترنت كل الهجن بالقوة نفسها. التعاون هو سر الفوز!',
-    connecting: 'جارٍ الاتصال…', room: 'غرفة الفريق', pub: 'لاعبون عشوائيون', share: 'أعطِ هذا الرمز لأصدقائك.', computer: 'الكمبيوتر', you: 'أنت',
-    joinTeam: 'انضم إلى الفريق', fullTeam: 'الفريق مكتمل', start: 'ابدأ السباق', leave: 'مغادرة الغرفة',
-    iStart: 'أنت من يبدأ السباق. هجن الكمبيوتر تكمل الأماكن الفارغة.', waitStart: 'ننتظر {n} ليبدأ السباق.', waitMore: 'ننتظر لاعبين آخرين. يمكنك أيضًا البدء الآن.',
-    go: 'يبدأ السباق بعد {n}…', racing: 'يوجد سباق الآن. ستشارك في السباق القادم!', syncing: 'نجهّز الغرفة…',
-    joined: 'انضم {n}', left: 'غادر {n}', robot: 'غادر {n}. راكب آلي يكمل السباق!', lost: 'انقطع الاتصال. نحاول مرة أخرى…', over: 'انتهى السباق.', say: 'قل:', back: 'عدت إلى السباق!'
-  }
-}
-const tt = (k, v) => { let s = (TT[G.L_()] || TT.en)[k] ?? TT.en[k]; if (v) for (const x in v) s = s.replace('{' + x + '}', v[x]); return s }
+const TT = G.dict('team'), TP = G.dict('teamPhrases')   // lang/<code>.js
+const tt = (k, v) => G.fill(TT, k, v)
 // Preset phrases: the first four are the same as on the results screen.
-const phrases = () => [...G.PHRASES[G.L_()], ...(G.L_() === 'ar' ? ['هلا!', 'معًا يا فريق!'] : ['Hala! (Hi!)', 'Go team!'])]
+const phrases = () => [...G.PHRASES[G.L_()], ...TP[G.L_()]]
 
 /* ---------- interface ---------- */
 const st = document.createElement('style')
@@ -64,12 +45,11 @@ scr.innerHTML = `<div class="panel"><div class="hdr"><h2 id="lTitle"></h2><butto
 <div id="lBody"><div><div id="lShare"><b id="lCode"></b><p data-tt="share" style="font-size:15px"></p></div><div class="tcols" id="lTeams"></div></div>
 <div><div id="lSet"><div class="seg" id="lTrack"></div><div class="seg" id="lLaps"></div><div class="seg" id="lSun"></div></div>
 <h3 data-tt="say" style="font-size:18px;color:var(--deep);margin:14px 0 6px"></h3><div class="phr" id="lPhr"></div><p id="lFeed" role="status"></p></div></div>
-<p id="lMsg" role="status"></p><button class="btn" id="lStart" style="width:100%;min-height:60px;font-size:23px" data-tt="start"></button></div>`
-$('app').append(scr)
+<p id="lMsg" role="status"></p><button class="btn" id="lStart" style="width:100%;min-height:60px;font-size:23px" data-tt="start"></button><div class="langs" data-langs="setlang"></div></div>`
+$('app').append(scr); G.langRow(scr)
 G.screens.push('lobby')
 document.querySelector('#s-menu [data-t="teamSub"]').dataset.tt = 'menuSub'
 document.querySelector('#s-menu [data-t="teamSub"]').removeAttribute('data-t')
-TT.en.menuSub = '4 against 4 · friends or computer'; TT.ar.menuSub = '٤ ضد ٤ – مع أصدقائك أو الكمبيوتر'
 
 /* ---------- room state ---------- */
 let inRoom = false, busy = false, pub = false, code = '', self = null, slot = 0, hostId = null, seq = 0
@@ -99,24 +79,24 @@ const handlers = {
   joined(j) {
     busy = false; inRoom = true; code = j.code; self = j.self; slot = j.slot; hostId = j.host ?? null
     others.clear(); for (const p of j.players) add(p)
-    if (!j.again) { lob = newLob(); lastRid = 0; G.backdrop('lobby'); $('lFeed').textContent = '' }
+    if (!j.again) { lob = newLob(); lastRid = 0; G.backdrop('lobby'); fed = ''; feedText() }
     comeBack(); render()
   },
-  player(p) { add(p); note(tt('joined', { n: R.nm(p.slot) })); if (G.cur === 'lobby') G.beep(740, .08); teams() },
+  player(p) { add(p); note(() => tt('joined', { n: R.nm(p.slot) })); if (G.cur === 'lobby') G.beep(740, .08); teams() },
   left(id) {
     const o = others.get(id); if (!o) return; others.delete(id)
-    note(tt(live() && camelOf(o.slot) ? 'robot' : 'left', { n: R.nm(o.slot) })); teams()
+    const why = live() && camelOf(o.slot) ? 'robot' : 'left'; note(() => tt(why, { n: R.nm(o.slot) })); teams()
   },
   reslot(s) { const t = lob.teams.get(slot); lob.teams.delete(slot); slot = s; if (t !== undefined) lob.teams.set(s, t); render() },
   host(id) { hostId = id; teams() },
   lost() {
-    others.clear(); G.toast(tt('lost'))
+    others.clear(); G.toast(() => tt('lost'))
     if (live()) { G.race.hold = true; document.documentElement.dataset.iuPlaying = 'false' }
     known = false; waitingBack = true; render()
   },
   error(key, fatal) {
     busy = false
-    if (fatal) { leave(); G.toMenu(); G.toast(R.tt(key)); return }
+    if (fatal) { leave(); G.toMenu(); G.toast(() => R.tt(key)); return }
     err(key)
   },
   msg(id, m) {
@@ -149,7 +129,7 @@ const okRace = m => G.TRACK_IDS.includes(m.track) && int(m.laps, 1, 3) && int(m.
 const okCamel = (c, len) => Array.isArray(c) && c.length === len && c.every(fin) && int(c[0], 0, 7) && Math.abs(c[1]) < 2e4 && Math.abs(c[2]) < 2e4 && c[4] >= 0 && c[4] <= 1000
 function moveTo(c, d) {                    // d: [index, x, y, angle, speed, boost, finish time]
   c.net = { x: d[1], y: d[2], a: d[3], v: d[4], f: d[6] > 0 ? d[6] : 0 }
-  if (d[5] && !(c.boostT > 0)) { G.bubble(c, G.PHRASES[G.L_()][0]); c.boostT = 1.2 }
+  if (d[5] && !(c.boostT > 0)) { G.bubble(c, () => G.PHRASES[G.L_()][0]); c.boostT = 1.2 }
 }
 const MSG = {
   here(m, o, act) {
@@ -164,7 +144,7 @@ const MSG = {
     if (!okRace(m) || !Array.isArray(m.teams) || m.teams.length > 8 || !m.teams.every(e => Array.isArray(e) && int(e[0], 0, 7) && int(e[1], 0, 1)) || !int(m.go, -1, 60)) return
     if (waitingBack && live()) {
       if (m.racing && m.rid === mine()) return               // our race is still on: the "sync" message follows
-      G.race.shown = true; G.backdrop('lobby'); G.toast(tt('over'))
+      G.race.shown = true; G.backdrop('lobby'); G.toast(() => tt('over'))
     }
     known = true; waitingBack = false
     lob = { track: m.track, laps: m.laps, sun: m.sun, teams: new Map(m.teams), racing: !!m.racing, rid: m.rid, go: m.go, goAt: now() + m.go }
@@ -192,7 +172,7 @@ const MSG = {
     if (m.tm < 0) { G.race.state = 'cd'; G.race.cd = -m.tm } else { G.race.state = 'run'; G.race.t = m.tm; $('cd').textContent = '' }
     G.race.hold = false; known = true; waitingBack = false; lob.racing = true; lob.rid = mine()
     if (!G.cur) document.documentElement.dataset.iuPlaying = 'true'
-    G.toast(tt('back'))
+    G.toast(() => tt('back'))
   },
   end(m, o) {
     if (!live() || m.rid !== mine() || G.race.order || o.id !== leaderId()) return
@@ -201,10 +181,10 @@ const MSG = {
   },
   phrase(m, o) {
     if (!int(m.i, 0, 5) || now() - o.said < .5) return
-    o.said = now(); heardPhrases++; const txt = phrases()[m.i], n = R.nm(o.slot)
+    o.said = now(); heardPhrases++; const txt = () => phrases()[m.i], n = () => R.nm(o.slot)
     if (G.cur === 'res' && G.race.net) G.chatMsg(n, txt, false)
     else if (live()) { const c = camelOf(o.slot); if (c) G.bubble(c, txt) }
-    else feed(n + ': ' + txt)
+    else feed(() => n() + ': ' + txt())
   }
 }
 
@@ -282,7 +262,9 @@ function raceFrame(dt) {
 
 /* ---------- the room screen ---------- */
 const note = s => { if (G.cur === 'lobby') feed(s); else G.toast(s) }
-function feed(s) { $('lFeed').textContent = s; feedT = 6 }
+let fed = ''
+const feedText = () => { $('lFeed').textContent = typeof fed === 'function' ? fed() : fed }
+function feed(s) { fed = s; feedText(); feedT = 6 }
 const btn = (label, on, dis, fn) => { const b = document.createElement('button'); b.className = 'btn'; b.textContent = label; if (on !== null) b.setAttribute('aria-pressed', String(on)); b.disabled = dis; b.onclick = fn; return b }
 function render() {
   if (!inRoom) return
@@ -305,7 +287,7 @@ function render() {
   seg('lTrack', G.TRACK_IDS.map(i => [i, G.t('tr_' + i)]), lob.track, v => { lob.track = v })
   seg('lLaps', [1, 2, 3].map(n => [n, G.t('l' + n)]), lob.laps, v => { lob.laps = v })
   seg('lSun', [[0, G.t('dayTime')], [1, G.t('sunset')]], lob.sun, v => { lob.sun = v })
-  $('lPhr').textContent = ''; phrases().forEach((p, i) => { const b = btn(p, null, false, () => { if (say(i)) feed(tt('you') + ': ' + p) }); b.className = 'btn ghost'; $('lPhr').append(b) })
+  $('lPhr').textContent = ''; phrases().forEach((p, i) => { const b = btn(p, null, false, () => { if (say(i)) feed(() => tt('you') + ': ' + phrases()[i]) }); b.className = 'btn ghost'; $('lPhr').append(b) })
   $('lStart').disabled = !lead
 }
 function message() {
@@ -319,16 +301,18 @@ function say(i) {
 }
 
 /* ---------- joining and leaving ---------- */
-const err = k => { $('tErr').textContent = k ? R.tt(k, { n: G.num(NET.codeLen) }) : ''; buttons() }
-function buttons() { const why = NET.ready(); for (const id of ['tMake', 'tJoin', 'tQuick']) $(id).disabled = !!why || busy; if (why) $('tErr').textContent = R.tt(why) }
+let errKey = ''
+const errText = () => { const k = NET.ready() || errKey; $('tErr').textContent = k ? R.tt(k, { n: G.num(NET.codeLen) }) : '' }
+const err = k => { errKey = k; buttons() }
+function buttons() { const why = NET.ready(); for (const id of ['tMake', 'tJoin', 'tQuick']) $(id).disabled = !!why || busy; errText() }
 function open(action) {
   const why = NET.ready(); if (why || busy) return
-  busy = true; pub = action.t === 'quick'; $('tErr').textContent = tt('connecting'); buttons()
+  busy = true; pub = action.t === 'quick'; err('connecting')
   NET.open({ ...action, kind: 'team' }, handlers)
 }
 function leave() {
   if (!inRoom && !busy) return
-  inRoom = busy = false; known = waitingBack = false; NET.close(); others.clear(); seen = ''; $('tErr').textContent = ''
+  inRoom = busy = false; known = waitingBack = false; NET.close(); others.clear(); seen = ''; fed = ''; errKey = ''; errText()
 }
 $('tMake').onclick = () => open({ t: 'create' })
 $('tQuick').onclick = () => open({ t: 'quick' })
@@ -347,7 +331,7 @@ G.net.again = () => { G.backdrop('lobby'); if (!known) comeBack(); teams(); seen
 G.net.say = say
 function texts() {
   document.querySelectorAll('[data-tt]').forEach(e => { e.textContent = tt(e.dataset.tt) })
-  $('tCode').placeholder = tt('code'); $('tCode').setAttribute('aria-label', tt('code')); names(); buttons(); render()
+  $('tCode').placeholder = tt('code'); $('tCode').setAttribute('aria-label', tt('code')); names(); buttons(); feedText(); render()
 }
 chain('onLang', texts)
 
@@ -362,7 +346,7 @@ document.addEventListener('visibilitychange', () => {
 chain('onFrame', dt => {
   if (busy && G.cur !== 'team') { leave(); return }            // pressed Back while connecting
   if (!inRoom) return
-  if (feedT > 0 && (feedT -= dt) <= 0) $('lFeed').textContent = ''
+  if (feedT > 0 && (feedT -= dt) <= 0) { fed = ''; feedText() }
   if (waitingBack && (hereT -= dt) <= 0) {                     // no answer yet: ask again, then carry on
     hereT = 2.5
     if (++hereN >= 3 || !others.size) { if (!others.size || leaderId() === self || live()) settle(); else hereN = 0 } else send({ t: 'here', rid: live() ? mine() : 0 })
