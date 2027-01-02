@@ -6298,7 +6298,7 @@ function startRace(){LAPS=clamp(S.laps|0,1,3);$('com').classList.remove('on');mo
 // an online team race (team.js): the room gives the track, laps, time of day and both teams
 function startNetRace(o){LAPS=clamp(o.laps|0,1,3);$('com').classList.remove('on');mode='race';setupRace(false,o);paused=false;$('cd').textContent='';earlyPress=false;show('');cam.x=player.x;cam.y=player.y;beep(1,.01)}
 function backdrop(name){$('com').classList.remove('on');mode='attract';setupRace(true);paused=false;$('cd').textContent='';nearPlace=nearSpot=null;lookout=inFort=false;$('prompt').hidden=true;show(name)}
-function startExplore(){mode='explore';setupExplore();paused=false;nearPlace=nearSpot=null;lookout=inFort=false;show('');cam.x=player.x;cam.y=player.y}
+function startExplore(){parts=[];mode='explore';setupExplore();paused=false;nearPlace=nearSpot=null;lookout=inFort=false;show('');cam.x=player.x;cam.y=player.y}
 function toMenu(){if(net.onMenu)net.onMenu();backdrop('menu')}
 function pauseGame(){paused=true;show('pause')}
 function resumeGame(){paused=false;show('')}
