@@ -9,7 +9,7 @@ The game code is shared. Only the packaging, the save storage and the online con
 | | Website version | IU Arena package |
 |---|---|---|
 | Entry | `index.html` | `arena/index.html` (built, don't edit by hand) |
-| Scripts | `vendor/three.min.js`, `sprites2d.js`, `lang/*.js`, `game.js`, `models3d.js`, `camel3d.js`, `gfx3d.js`, `view3d.js`, `net-ws.js`, `online.js`, `team.js`, `demo.js` | `arena/game.js` = `vendor/three.min.js` + `sprites2d.js` + `lang/*.js` + `game.js` + `models3d.js` + `camel3d.js` + `gfx3d.js` + `view3d.js` + `net-iu.js` + `online.js` + `team.js` + `demo.js` |
+| Scripts | `vendor/three.min.js`, `sprites2d.js`, `lang/*.js`, `game.js`, `models3d.js`, `camel3d.js`, `gfx3d.js`, `falcon3d.js`, `view3d.js`, `net-ws.js`, `online.js`, `team.js`, `demo.js` | `arena/game.js` = `vendor/three.min.js` + `sprites2d.js` + `lang/*.js` + `game.js` + `models3d.js` + `camel3d.js` + `gfx3d.js` + `falcon3d.js` + `view3d.js` + `net-iu.js` + `online.js` + `team.js` + `demo.js` |
 | Online rooms | the game's own server (`server/`) | IU Arena rooms (`IUArena.join`) |
 | Saves | browser storage, key `najm-v1` | `IUArena.storage`, key `progress.v1` |
 
@@ -39,6 +39,7 @@ The game code is shared. Only the packaging, the save storage and the online con
 | `demo.js` | The 29-second trailer for IU Arena's recorder, played by the real game. Off in normal play; see `IU-VIDEO.md` |
 | `gfx3d.js` | The look of the 3D view: surfaces, HDR sky, shadows, water, particles, and the last pass over the picture |
 | `atlas.js`, `lang/*-atlas.js` | The Culture Atlas: customs, words and practice, in four languages |
+| `falcon3d.js` | The hooded falcon, made of single feathers in code |
 | `photos/` | Real photos for the fact cards, with credits in `PHOTOS.md` |
 | `view3d.js` | The 3D view (shared by both packages). It only draws; the rules stay in `game.js` |
 | `camel3d.js` | Camels, riders and people in 3D: fur, wool and linen, the bones, and the way a camel paces and gallops |

@@ -168,8 +168,18 @@ const sitP = [
   { f: loft([[0, 21.2, 0, 1.7, 1.7, 1.8], [-.2, 19.2, 0, 2.6, 2.6, 4.1], [-.5, 15.8, 0, 3.2, 3.1, 4.9], [-.9, 11, 0, 3.2, 3, 4.5], [-1.2, 5.5, 0, 3.8, 3.8, 5.4], [-1, 2.4, 0, 4.4, 4.2, 6.2]], { cap: .4 }), k: 0, g: 'a' }, { f: ell(-.4, 18.2, 4.4, 2.2, 1.9, 2.1), k: 1.8, g: 'a' },
   { f: loft([[-.5, 18.2, 5.1, 2, 2, 1.95], [-.6, 13.4, 7.2, 1.75, 1.75, 1.7], [1.6, 9.6, 8, 1.7, 1.7, 1.6], [5, 7.8, 7.2, 1.65, 1.7, 1.6]], { cap: .2 }), k: 1.1, g: 'a' },
   { f: loft([[-1, 3.2, 3.6, 3, 3, 3], [3, 3.3, 8.2, 2.6, 3, 2.7], [6.2, 2.9, 9.2, 2.2, 2.6, 2.2]], { up: [0, 1, 0] }), k: 2, g: 'a' }, { f: loft([[6.4, 2.4, 8.4, 2, 2.2, 2], [7.2, 2, 4, 1.9, 1.9, 1.9], [6.8, 1.9, 0, 1.8, 1.8, 1.8]], { up: [0, 1, 0] }), k: 1.6, g: 'a' }]
+// the falconer: one arm hangs, the other is held out to the front with a long leather glove
+const flip = p => { const f = p.f, g = (x, y, z) => f(x, y, -z); g.lo = [f.lo[0], f.lo[1], -f.hi[2]]; g.hi = [f.hi[0], f.hi[1], -f.lo[2]]; return { ...p, f: g } }
+const holdP = [...mirror(standP.slice(0, 2)), flip(standP[2]), { f: loft([[-.5, 40.4, 5.1, 2, 2, 1.95], [-1, 36.6, 7.1, 1.85, 1.85, 1.75], [.2, 33.9, 7.9, 1.8, 1.9, 1.75], [3.6, 33.5, 7.7, 1.7, 1.9, 1.7]], { cap: .2 }), k: 1.1, g: 'a' }]
+const cuff = [{ f: loft([[1.6, 33.4, 7.8, 2.5, 3, 2.45], [3.4, 33.6, 7.7, 2.3, 2.5, 2.25], [5.8, 33.8, 7.5, 1.85, 1.9, 1.8], [7.4, 33.9, 7.4, 1.6, 1.65, 1.6]], { up: [0, 1, 0], cap: .1 }), k: 0, g: 'cuff' }]
+const fist = [{ f: loft([[6.8, 33.9, 7.4, 1.65, 1.7, 1.6], [8.4, 33.9, 7.4, 2, 2, 1.55], [10, 33.8, 7.3, 1.9, 2, 1.5]], { up: [0, 1, 0] }), k: 0, g: 'f' }, ...[0, 1, 2, 3].map(i => ({ f: loft([[8.8, 35.2 - i * .98, 8.5], [10.9, 35.15 - i * .98, 8.55], [11.9 - i * .12, 35.05 - i * .98, 7.2], [11.1 - i * .12, 35 - i * .98, 5.9], [9.7, 34.9 - i * .95, 5.8]].map(q => [...q, .62, .62, .64])), k: .28, g: 'f' })), { f: loft([[7.9, 34.8, 6.2, .75, .75, .75], [9.4, 35.9, 6.3, .74, .74, .74], [11, 36, 6.9, .6, .6, .66]]), k: .4, g: 'f' }]
+const crease = (x, y, z) => mix(.035, .1, smooth(5.6, 7.4, x)) * Math.sin(x * 3.1 + fbm(x * .8, y * .8, z * .8, 2) * 7) * smooth(9, 7, x) + (fbm(x * 1.6 + 3, y * 1.6, z * 1.6, 2) - .5) * mix(.08, .2, smooth(5.6, 7.4, x))
+const SUEDE = hex('#74442f'), GLOVE = hex('#2c211d')
+const cuffPaint = p => { const k = .9 + fbm(p[0] * 1.3, p[1] * 1.3, p[2] * 1.3, 3) * .2, hem = p[0] < 1.95 || Math.abs(p[0] - 2.7) < .09 || p[0] > 6.5; return { c: (hem ? GLOVE.map(v => v * 1.5) : SUEDE).map(v => v * k), gloss: hem ? .3 : .12, uv: PLAIN } }
+const fistPaint = p => ({ c: GLOVE.map(v => v * (.85 + fbm(p[0] * 2, p[1] * 2, p[2] * 2, 2) * .5)), gloss: .34, uv: PLAIN })
 const drape = (sit) => (x, y, z) => { const a = Math.abs(z), w = (fbm(x * .22 + 5, y * .08, z * .22, 2) - .5) * 9, low = sit ? smooth(9, 3, y) : smooth(30, 6, y), arm = smooth(4.9, 6.2, a) * smooth(sit ? 6 : 22, sit ? 9 : 26, y); return (1 - arm) * mix(.12, sit ? .3 : .34, low) * Math.sin(Math.atan2(z, x + .5) * 9 + w + y * .03) * smooth(sit ? 21 : 43, sit ? 17 : 39, y) + arm * .17 * Math.sin(y * 1.5 + a * 1.2 + w * .8) }
 const standS = [{ f: loft([[2, 24.4, 7.1, .8, .8, .85], [2.6, 22.4, 6.9, .8, .85, 1.05], [2.9, 20.4, 6.7, .5, .55, .85]]), k: 0, g: 'a' }, { f: loft([[-1.6, .9, 2.4, .9, .8, 1], [2, .9, 2.6, 1, .8, 1.1], [5, .6, 2.9, .6, .5, 1]], { up: [0, 1, 0] }), k: .3, g: 'a' }, { f: loft([[-.2, 41, 0, 1.45, 1.45, 1.4], [.4, 45, 0, 1.4, 1.4, 1.35]]), k: 0, g: 'a' }]
+const holdS = [flip(standS[0]), ...mirror(standS.slice(1))]
 const sitS = [{ f: loft([[4.6, 7.8, 7.2, .8, .8, .85], [6.6, 7, 6.8, .75, .85, 1.05], [8.4, 5.8, 6.6, .5, .55, .85]], { up: [0, 1, 0] }), k: 0, g: 'a' }, { f: loft([[-.2, 19, 0, 1.45, 1.45, 1.4], [.4, 23, 0, 1.4, 1.4, 1.35]]), k: 0, g: 'a' }]
 const cloth = p => ({ c: [1, 1, 1], coat: 1, fur: .12, uv: PLAIN }), shift = (o, dy) => { for (let i = 0; i < o.p.length; i += 3) { o.p[i] += 13; o.p[i + 1] += dy } return o }
 
@@ -194,10 +204,14 @@ exports.build = async (put, only) => {
   }
   if (want('person')) {
     const heads = await S(head, { h: .1, tris: [1000, 60], paint: headPaint, bones: fixed(0), ne: .06, ao: .5 }), hands = p => ({ c: p[1] < 1.6 && p[1] < 3 ? LEATHER : SK, gloss: .1, uv: PLAIN })
-    for (const [name, P, K, dy, sit, H] of [['person', standP, standS, DY, false, 43.6], ['sitter', sitP, sitS, SDY, true, 21.4]]) {
-      const rb = body(mirror(P), drape(sit)), [a, a1] = await S(rb, { h: .22, tris: [1400, 90], paint: cloth, bones: fixed(0), cw: 0 }), [b, b1] = await S(body(mirror(K)), { h: .16, tris: [420, 16], paint: hands, bones: fixed(0) })
+    for (const [name, P, K, dy, sit, H] of [['person', mirror(standP), mirror(standS), DY, false, 43.6], ['falconer', holdP, holdS, DY, false, 43.6], ['sitter', mirror(sitP), mirror(sitS), SDY, true, 21.4]]) {
+      const rb = body(P, drape(sit)), [a, a1] = await S(rb, { h: .22, tris: [1400, 90], paint: cloth, bones: fixed(0), cw: 0 }), [b, b1] = await S(body(K), { h: .16, tris: [420, 16], paint: hands, bones: fixed(0) })
       const extra = [neckline(rb, [.04, H + .35, 0], 1.95, TINT([1, 1, 1], { fur: .3 }), fixed(0), 16), tassel((() => { const y = H - 2.2; let x = 9; while (rb(x, y, 1) > .4 && x > -4) x -= .03; return [x, y, 1] })(), 4.2, .28, [1, 1, 1], fixed(0), 1)]
-      put(name, join(a, b, ...extra, shift(join(C.join(heads[0]), eyes(10), kumma(24)), dy))); if (!sit) put('crowd', join(a1, b1, shift(join(heads[1], kumma(5)), dy)))
+      put(name, join(a, b, ...extra, shift(join(C.join(heads[0]), eyes(10), kumma(24)), dy))); if (name === 'person') put('crowd', join(a1, b1, shift(join(heads[1], kumma(5)), dy)))
     }
+    // the glove is a model of its own: the picture of the falcon shows it close up
+    const [g] = await S(body(cuff, crease), { h: .1, tris: [2200], paint: cuffPaint, bones: fixed(0), cw: 1.5 }), [f] = await S(body(fist, crease), { h: .1, tris: [1500], paint: fistPaint, bones: fixed(0), cw: .2 })
+    const brass = { c: hex('#c9a24a'), gloss: .8, uv: PLAIN }, D = [...Array(13).keys()].map(i => { const a = i / 12 * Math.PI * 2; return [4.1 + Math.cos(a) * .55, 32.5 + Math.sin(a) * .55, 9.9 + Math.sin(a) * .25] })
+    put('glove', join(g, f, tube(D, () => .11, () => brass, fixed(0), 6, 1), tube([[3.5, 33.1, 9.9], [4.1, 33.15, 10.02], [4.7, 33.1, 9.85]], () => .22, () => ({ c: SUEDE.map(v => v * .6), gloss: .2, uv: PLAIN }), fixed(0), 6, 2), tube([[10.2, 32.2, 8.9], [10.6, 30.8, 9.4], [10.5, 29.2, 9.2]], () => .17, () => ({ c: GLOVE.map(v => v * 1.6), gloss: .3, uv: PLAIN }), fixed(0), 5, 4)))
   }
 }

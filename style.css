@@ -52,7 +52,7 @@ button,select,input{font:inherit}
 label{display:block;font-weight:700;color:var(--deep);font-size:15px;margin-bottom:4px}
 select,input[type=text]{width:100%;min-height:52px;font-size:18px;border:3px solid #e0c08f;border-radius:14px;background:#fff;color:var(--ink);padding:6px 12px}
 .err{color:var(--red);font-weight:700;min-height:1.4em}
-.falcon{width:110px;height:110px}
+.falcon{width:99px;height:132px}
 .hdr{display:flex;align-items:center;gap:12px;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap}
 .pts{background:var(--deep);color:var(--gold);border-radius:999px;padding:4px 16px;font-weight:800;font-size:20px}
 #shopGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
@@ -86,7 +86,7 @@ td,th{padding:6px 8px;text-align:start;border-bottom:2px solid #f0dcb8}
 th{font-size:14px;color:#8a5a40}
 tr.me td{background:#ffe0d6;font-weight:800;color:var(--red)}
 .fact{display:flex;gap:12px;align-items:center;background:#fff;border-radius:18px;padding:12px;border:3px solid #f0d6a8;margin:10px 0}
-.fact .falcon{width:70px;height:70px;flex:none}
+.fact .falcon{width:78px;height:104px;flex:none}
 .fact p{font-size:16px}
 #cardPic{position:relative;margin:0 0 12px;border-radius:18px;overflow:hidden;background:#e9d3a8;aspect-ratio:16/9;max-height:40vh;width:100%}
 #cardPic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#cardPic img[hidden]{display:none}

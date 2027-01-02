@@ -91,7 +91,7 @@ let falcon = null, photo = null
 function card(id, k) {                                    // the game's fact card, with the game's own text
   if (k <= 0) return; let y = 60; const e = ease(k), [name, fact] = G.PT.en[id], w = 560, x = W - 60 - w + (1 - e) * 120, ph = photo ? 250 : 0; g.globalAlpha = e
   box(x, y + 12, w, 372 + ph - 40, 26, 'rgba(58,20,16,.4)'); box(x, y, w, 372 + ph - 40, 26, '#fff6e3'); if (photo) { g.save(); g.beginPath(); g.roundRect(x + 20, y + 20, w - 40, ph - 20, 18); g.clip(); g.drawImage(photo, 0, 60, 880, 389, x + 20, y + 20, w - 40, ph - 20); g.restore() } const y0 = y; y = y0 + ph - 20
-  if (falcon) g.drawImage(falcon, x + 26, y + 22, 92, 92); text(G.t('factCard'), x + 134, y + 48, 22, '#0e7f86', 'left', 700); text(name, x + 134, y + 86, 44, '#3a1410')
+  if (falcon) g.drawImage(falcon, x + 32, y + 4, 84, 112); text(G.t('factCard'), x + 134, y + 48, 22, '#0e7f86', 'left', 700); text(name, x + 134, y + 86, 44, '#3a1410')
   g.font = `500 24px ${FONT}`; const lines = []; let l = ''; for (const word of fact.split(' ')) { if (g.measureText(l + ' ' + word).width > w - 60) { lines.push(l); l = word } else l = l ? l + ' ' + word : word } lines.push(l); lines.forEach((s, i) => text(s, x + 30, y + 144 + i * 32, 24, '#5b2f24', 'left', 500))
   box(x + 30, y + 272, w - 60, 54, 16, '#8d0f18'); box(x + 30, y + 267, w - 60, 54, 16, '#d4202c'); text(G.t('collectFmt'), x + w / 2, y + 296, 24, '#fff', 'center', 700); g.globalAlpha = 1
 }
@@ -101,7 +101,7 @@ let ready = null, scene = -1, frame = -1
 function prepare() {
   return ready ??= (async () => {
     await G.bootP; const S = globalThis.NajmSprites, loads = [500, 700, 800].map(w => document.fonts.load(`${w} 30px 'Baloo Bhaijaan 2'`, 'Yalla نجم'))
-    const svg = new Image(); svg.src = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 100 100">' + document.getElementById('falc').innerHTML + '</svg>')
+    const svg = new Image(); svg.src = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="225" height="300" viewBox="0 0 75 100">' + document.getElementById('falc').innerHTML + '</svg>')
     const pics = Object.values(S).flatMap(d => [d.img, d.tint]).map(src => { const im = new Image(); im.src = src; return im.decode() }); const shot = new Image(); shot.src = document.getElementById('ph-fort').src; await Promise.all([...loads, svg.decode(), ...pics, shot.decode().then(() => { const c = document.createElement('canvas').getContext('2d'); c.drawImage(shot, 0, 0, 1, 1); c.getImageData(0, 0, 1, 1); photo = shot }).catch(() => {})]); falcon = svg   // the photo is used only if the browser lets the picture be recorded afterwards
     while (!Object.values(S).every(d => d.imgI && d.tintI)) await new Promise(r => setTimeout(r, 5))          // the game's own copies for the 2D view
   })()

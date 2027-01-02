@@ -285,7 +285,7 @@ function buildExplore() {
   blackTent(m, 1700, 1610, 220, 100, 78); m.box(1700, 1, 1650, 190, 2, 96, '#b4232c'); m.box(1700, 1.6, 1650, 172, 2, 80, '#c9393f'); m.box(1700, 6, 1590, 190, 12, 22, '#0e7f86'); for (const k of [-70, -25, 25, 70]) m.box(1700 + k, 14, 1582, 30, 14, 8, k % 50 ? '#f2a516' : '#d4202c')
   m.cyl(1700, 4, 1652, 16, 16, 4, '#d9a441'); dallah(m, 1700, 6, 1652); for (const k of [-9, 9]) m.cyl(1700 + k, 8, 1660, 2.4, 1.6, 4, '#ffffff'); person(m, 1660, 2, 1650, 0, '#fdfaf2', true); person(m, 1742, 2, 1648, Math.PI, '#e3edf0', true, '#fdf6e0', '#0e7f86'); person(m, 1704, 2, 1622, -Math.PI / 2, '#f3e7cf', true); solids.push({ x: 1700, z: 1610, a: 0, x0: -112, x1: 112, z0: -60, z1: 55, h: 84 })
   // falcon perch and falconer
-  m.cyl(900, 18, 1650, 4, 6, 36, '#8a5a2e'); m.cyl(900, 38, 1650, 11, 7, 6, '#d9a066'); m.disc(900, .8, 1650, 40, 40, '#d9b27c'); person(m, 858, 0, 1628, -.4)
+  m.cyl(900, 17, 1650, 1.6, 2.6, 34, '#8a5a2e', 0, 0, 14); m.cyl(900, 36.5, 1650, 3, 1.7, 5, '#a8713f', 0, 0, 18); m.cyl(900, 40, 1650, 3.3, 3.1, 2.6, '#1f6b52', 0, 0, 18); m.cyl(900, 38.4, 1650, 3.5, 3.5, .7, '#d9a441', 0, 0, 18); m.disc(900, .8, 1650, 40, 40, '#d9b27c'); /* the falconer and the birds: see below */
   // camel farm: fence open to the south, shade and water
   for (const [x, z, w, d] of [[650, 590, 340, 4], [480, 720, 4, 260], [820, 720, 4, 260]]) { for (const y of [16, 30]) m.box(x, y, z, w, 4, d, '#a87443'); const L = Math.max(w, d), k = Math.round(L / 34); for (let i = 0; i <= k; i++) m.box(x + (w > d ? -w / 2 + i * w / k : 0), 18, z + (d > w ? -d / 2 + i * d / k : 0), 6, 36, 6, '#8a5a2e') }
   m.box(770, 8, 631, 62, 16, 24, '#9a9a9a'); fw.quad; m.box(770, 16.4, 631, 54, 1, 16, '#46c3dc'); awning(m, 500, 604, 120, 60, 74, '#e9d2ab', '#d9b98a', 4); for (const k of [0, 1, 2]) m.box(520 + k * 26, 9, 620, 22, 18, 16, '#d9b24a'); person(m, 700, 0, 640, .6, '#dfe9ec')
@@ -313,8 +313,10 @@ function buildExplore() {
   const sg = turtleGeo(.8), baby = G.BABY.map(() => { const q = new X.Mesh(sg, M.solid); q.castShadow = true; g.add(q); return q })
   const dg = dhow(), ships = [[3830, 805, .1], [3890, 1005, -.08], [4030, 900, .05]].map(([x, z, a]) => { const q = new X.Mesh(dg, M.leaf); q.position.set(x, -6, z); q.rotation.y = -a; q.castShadow = true; g.add(q); return q })
   // moving parts: falcon, camp fire, potter's wheel
-  const fb = new Mold(); fb.ell(0, 12, 0, 6, 11, 6, '#6a4426', -.25); fb.ell(3, 11, 0, 4.6, 9, 4.6, '#f3e3c3', -.25); fb.ell(3, 25, 0, 5, 5, 5, '#6a4426'); fb.bar([7, 25, 0], [11, 23, 0], 1.8, .4, '#f2b632', 6); for (const z of [-3, 3]) fb.ell(6, 26.5, z, 1.2, 1.4, 1.2, '#24150c'); fb.bar([-3, 4, 0], [-12, -6, 0], 4, 2.6, '#5a3820', 6)
-  const falcon = new X.Group(), wg = new Mold(); wg.quad([5, 18, 0], [-7, 17, 0], [-12, 15, 26], [2, 19, 22], '#7b5230'); wg.quad([2, 19, 22], [-12, 15, 26], [-16, 10, 46], [-6, 14, 42], '#5a3820'); const w1 = new X.Mesh(wg.geometry(), M.leaf), w2 = new X.Mesh(w1.geometry, M.leaf); w2.scale.z = -1; falcon.add(new X.Mesh(fb.geometry(), M.solid), w1, w2); falcon.children[0].castShadow = true; falcon.position.set(900, 41, 1650); falcon.rotation.y = .6; g.add(falcon)
+  const birds = []
+  { const man = new X.Group(), robe = A.material('#fdfaf2', '#d4202c'); for (const k of ['falconer', 'glove']) { const q = new X.Mesh(A.geo(k), robe); q.castShadow = q.receiveShadow = true; man.add(q) } man.scale.setScalar(.95); man.position.set(852, 0, 1634); man.rotation.y = -.35
+    const held = globalThis.NajmFalcon.make(3); held.scale.setScalar(.7); held.position.set(9.7, 36.5, 7); held.rotation.y = -1.15; man.add(held); g.add(man)
+    const perched = globalThis.NajmFalcon.make(); perched.scale.setScalar(1); perched.position.set(900, 41.6, 1650); perched.rotation.y = -1.05; g.add(perched); birds.push(held, perched) }
   const fl = new Mold(); fl.cyl(0, 15, 0, .5, 9, 30, '#ff8a1f', 0, 0, 7); fl.cyl(2, 11, 1, .4, 6, 22, '#ffd25a', 0, 0, 7); const fire = new X.Mesh(fl.geometry(), M.glow); fire.position.set(1560, 4, 2560); g.add(fire)
   const pw = new Mold(); pw.cyl(0, 12, 0, 15, 15, 4, '#7a6a5a', 0, 0, 16); pw.cyl(0, 5, 0, 3, 3, 12, '#5a4a3a'); pw.ell(2, 21, 0, 7, 8, 7, '#c06a3c'); const wheel = new X.Mesh(pw.geometry(), M.solid); wheel.position.set(1808, 4, 1200); wheel.castShadow = true; g.add(wheel)
   people(g); g.add(palms(G.EPALMS, h), s.mesh(M.sand, false), m.mesh(M.leaf), rk.mesh(M.rock), horizon(1700, 1500, 5200, ['#e6ba7a', '#c79c80'], true))
@@ -323,7 +325,7 @@ function buildExplore() {
     for (const [id, o, d] of finds) { o.visible = d.visible = !G.S.finds.includes(id); o.rotation.y = now * 1.3; o.position.y = 20 + Math.sin(now * 2 + o.position.x) * 2.5 }
     F.waterU.uT.value = now % 2000; ships.forEach((q, i) => { q.position.y = -6 + Math.sin(now * 1.4 + i * 2) * 2.2; q.rotation.x = Math.sin(now * 1.1 + i) * .03 })
     G.BABY.forEach((b, i) => { const f = (now * .08 + b.o) % 1, x = 3480 + f * 300, z = b.y + Math.sin(now * 4 + b.o * 9) * 3; baby[i].position.set(x, Math.max(h(x, z), -9), z); baby[i].rotation.y = Math.sin(now * 9 + i) * .16 })
-    w1.rotation.x = -.25 + Math.sin(now * 3.4) * .35; w2.rotation.x = -w1.rotation.x; fire.scale.set(1, 1 + Math.sin(now * 13) * .16 + Math.sin(now * 7.3) * .1, 1); fire.rotation.y = now * 2; wheel.rotation.y = now * 3
+    { const near = Math.hypot(cam.position.x - 880, cam.position.z - 1640) < 1500; for (const b of birds) { b.visible = near; if (near) b.userData.move(now) } }   // far away nobody sees the feathers fire.scale.set(1, 1 + Math.sin(now * 13) * .16 + Math.sin(now * 7.3) * .1, 1); fire.rotation.y = now * 2; wheel.rotation.y = now * 3
   }
   return g
 }
