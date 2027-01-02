@@ -87,21 +87,37 @@ function flag(m, x, y, z, s = 1, h = 95) {            // Omani flag colours, as 
 let folk = []
 function person(m, x, y, z, ry, robe = '#fdfaf2', sit = false, cap = '#ffffff', band = '#d4202c') { folk.push([x, y, z, ry, robe, sit, band]) }
 function people(g) { for (const [x, y, z, ry, robe, sit, band] of folk) { const q = new X.Mesh(A.geo(sit ? 'sitter' : 'person'), A.material(robe, band)); q.position.set(x, y, z); q.rotation.y = ry; q.scale.setScalar(.86); q.castShadow = q.receiveShadow = true; g.add(q) } folk = [] }
-function fort(m, x, z) {
+function fort(m, x, z) {                             // after the great forts of Nizwa and Bahla: sloping mud-brick walls, round towers, one huge tower inside
+  const H = G.FORT.h, R = G.FORT.t, MUD = '#cfa274', DARK = '#b98a5b', LIGHT = '#dcb588', WOOD = '#5a3420', GOLDEN = '#d9a441'
+  // a stepped battlement tooth
+  const tooth = (x, y, z, w, a = 0) => { m.box(x, y + 9, z, w, 18, w, LIGHT, a); m.box(x, y + 22, z, w * .55, 9, w * .55, LIGHT, a) }
+  const ring = (x, y, z, r, n, w) => { for (let k = 0; k < n; k++) { const a = k / n * TAU; tooth(x + Math.cos(a) * r, y, z + Math.sin(a) * r, w, -a) } }
+  const slits = (x, y, z, r, n, h, t = 0) => { for (let k = 0; k < n; k++) { const a = k / n * TAU + t; m.box(x + Math.cos(a) * r, y, z + Math.sin(a) * r, 7, h, 9, WOOD, -a) } }
+  const round = (x, z, top, foot, h, teeth) => {
+    const wide = t => foot + (top - foot) * t
+    m.cyl(x, h * .5, z, top, foot, h, DARK, 0, 0, 26); m.cyl(x, h * .62, z, wide(.62) + 2.5, wide(.6) + 2.5, 7, LIGHT, 0, 0, 26)
+    m.cyl(x, h + 6, z, top + 8, top + 1, 14, LIGHT, 0, 0, 26); m.cyl(x, h + 14, z, top + 8, top + 8, 3, MUD, 0, 0, 26); ring(x, h + 15, z, top + 2, teeth, 15)
+  }
   m.at(x, 0, z, 0, () => {
-    m.box(0, .6, 0, 300, 1.2, 300, '#e8c99c')
-    for (const [px, pz, w, d] of [[0, -140, 300, 22], [-140, 0, 22, 300], [140, 0, 22, 300], [-92, 140, 116, 22], [92, 140, 116, 22]]) m.box(px, 42, pz, w, 84, d, '#cfa274')
-    m.box(0, 74, 140, 70, 26, 26, '#c4966a'); m.box(0, 31, 143, 62, 62, 8, '#5a3420'); for (const k of [-18, 0, 18]) m.box(k, 31, 148, 2.4, 58, 2, '#8a5a2e'); for (const k of [14, 30, 46]) m.box(0, k, 148, 58, 2.4, 2, '#d9a441')
-    for (let i = -132; i <= 132; i += 24) for (const [px, pz] of [[i, -140], [i, 140], [-140, i], [140, i]]) m.box(px, 90, pz, 12, 14, 12, '#cfa274')
-    for (const [px, pz] of [[-150, -150], [150, -150], [-150, 150], [150, 150]]) {
-      m.cyl(px, 62, pz, 42, 50, 124, '#c08f60', 0, 0, 18); m.cyl(px, 125, pz, 47, 43, 10, '#d9b083', 0, 0, 18)
-      for (let k = 0; k < 10; k++) { const a = k / 10 * TAU; m.box(px + Math.cos(a) * 42, 136, pz + Math.sin(a) * 42, 11, 14, 11, '#d9b083', -a) }
-      for (let k = 0; k < 6; k++) { const a = k / 6 * TAU + .3; m.box(px + Math.cos(a) * 45.5, 78, pz + Math.sin(a) * 45.5, 4, 16, 6, '#5a3420', -a) }
-    }
-    m.box(-20, 74, -20, 130, 148, 120, '#d9b083'); m.box(-20, 151, -20, 138, 8, 128, '#c4966a'); for (let i = -72; i <= 40; i += 28) { m.box(i, 100, 41, 12, 24, 3, '#5a3420'); m.box(i, 62, 41, 10, 18, 3, '#5a3420') }
-    flag(m, -20, 150, -20, 1.5, 110)
+    m.box(0, .6, 0, 2 * H, 1.2, 2 * H, '#e8c99c')
+    // walls, 150 high (five metres), thicker at the foot, with a walkway and battlements
+    for (const [px, pz, w, d] of [[0, -H, 2 * H, 34], [-H, 0, 34, 2 * H], [H, 0, 34, 2 * H], [-H / 2 - 40, H, H - 80, 34], [H / 2 + 40, H, H - 80, 34]]) { m.box(px, 75, pz, w, 150, d, MUD); m.box(px, 17, pz, w + (w < d ? 12 : 0), 34, d + (w < d ? 0 : 12), DARK); m.box(px, 128, pz, w + (w < d ? 5 : 0), 6, d + (w < d ? 0 : 5), LIGHT) }
+    for (let i = -H + 92; i <= H - 92; i += 32) for (const [px, pz] of [[i, -H], [i, H], [-H, i], [H, i]]) if (pz !== H || Math.abs(px) > 96) tooth(px + (pz ? 0 : Math.sign(px) * 9), 150, pz + (Math.abs(pz) === H && Math.abs(px) < H ? Math.sign(pz) * 9 : 0), 17)
+    for (let i = -H + 110; i <= H - 110; i += 65) for (const s of [-1, 1]) { m.box(s * (H + 18), 92, i, 4, 26, 7, WOOD); m.box(i, 92, -H - 18, 7, 26, 4, WOOD); m.box(s * (H + 24), 120, i + 30, 22, 4, 4, WOOD) }
+    for (const s of [-1, 1]) m.box(s * 132, 92, H + 18, 7, 26, 4, WOOD)
+    // gatehouse with a carved door
+    m.box(0, 100, H, 180, 200, 68, MUD); m.box(0, 20, H, 192, 40, 78, DARK); m.box(0, 166, H + 1, 186, 7, 72, LIGHT); for (let i = -78; i <= 78; i += 26) { tooth(i, 200, H + 26, 16); tooth(i, 200, H - 26, 16) }
+    m.box(0, 58, H + 36, 104, 116, 6, LIGHT); m.cyl(0, 116, H + 36, 52, 52, 6, LIGHT, Math.PI / 2, 0, 24); m.box(0, 54, H + 41, 84, 108, 5, WOOD); m.cyl(0, 108, H + 41, 42, 42, 5, WOOD, Math.PI / 2, 0, 24)
+    for (const k of [-28, 0, 28]) m.box(k, 58, H + 45, 3, 112, 3, '#8a5a2e'); for (const k of [16, 40, 64, 88]) for (const q of [-35, -21, -7, 7, 21, 35]) m.ell(q, k, H + 45, 2.6, 2.6, 2.2, GOLDEN); for (const s of [-1, 1]) { m.box(s * 72, 96, H + 35, 8, 34, 4, WOOD); m.box(s * 30, 178, H + 36, 10, 16, 4, WOOD) }; m.box(0, 178, H + 36, 10, 16, 4, WOOD)
+    // corner towers
+    for (const a of [-1, 1]) for (const b of [-1, 1]) { round(a * H, b * H, 58, R, 216, 14); slits(a * H, 168, b * H, 61, 10, 24, .2); slits(a * H, 92, b * H, 68, 8, 20) }
+    // the great tower and the rooms beside it
+    round(-50, -42, 104, 122, 310, 24); slits(-50, 262, -42, 106, 14, 30, .1); slits(-50, 180, -42, 111, 12, 24, .3); m.cyl(-50, 330, -42, 92, 92, 4, DARK, 0, 0, 24)
+    m.box(140, 95, -85, 132, 190, 210, LIGHT); m.box(140, 193, -85, 140, 8, 218, MUD); for (let i = -178; i <= 8; i += 31) { tooth(78, 196, i, 14); tooth(202, 196, i, 14); m.box(140 + 67, 150, i, 4, 28, 12, WOOD) } for (const i of [92, 124, 156, 188]) { m.box(i, 148, 21, 14, 30, 4, WOOD); m.box(i, 84, 21, 12, 24, 4, WOOD) }
+    flag(m, -50, 330, -42, 2.4, 150)
   })
 }
+const fortSolid = (x, z) => { const e = G.FORT.h + 30, r = G.FORT.t + 6, L = [{ x, z, a: 0, x0: -e, x1: e, z0: -e, z1: e + 20, h: 205 }]; for (const a of [-1, 1]) for (const b of [-1, 1]) L.push({ x: x + a * G.FORT.h, z: z + b * G.FORT.h, r, h: 255 }); return L }
 function rockAt(m, x, z, s, r, tone = ['#a58d79', '#97806c']) {
   for (const [ox, oz, k, h] of [[0, 0, 1, 1], [26, 14, .55, .7], [-24, 18, .5, .6]]) { const g = SPHLOW.clone(), P = g.attributes.position; for (let i = 0; i < P.count; i++) { const a = P.getX(i), b = P.getY(i), c = P.getZ(i), j = 1 + .2 * Math.sin(a * 7 + b * 5 + r) * Math.cos(c * 6 + r); P.setXYZ(i, a * j, b * j, c * j) } m.geo(g, tone[k === 1 ? 0 : 1], x + ox * s, 6 * s * h, z + oz * s, 40 * s * k, 38 * s * h, 32 * s * k, 0, r + ox, 0) }
 }
@@ -155,7 +171,7 @@ function buildRace(T) {
   for (const o of T.corners) m.at(o.x, 0, o.y, -o.a, () => { m.box(0, 26, 0, 38, 20, 3, '#d4202c'); m.box(-14, 9, 0, 3, 18, 3, '#6b4a2c'); m.box(14, 9, 0, 3, 18, 3, '#6b4a2c'); for (const k of [-10, 6]) for (const f of [-1, 1]) { m.box(k + 3, 29.5, f * 2, 9, 3.4, 1, '#ffffff', 0, -.75); m.box(k + 3, 23.5, f * 2, 9, 3.4, 1, '#ffffff', 0, .75) } })
   const pl = []
   if (T.theme === 'oval') { for (const [r, h, y] of [[170, '#f8d68e', 1], [110, '#e9a184', 1.6]]) for (let k = 0; k < 2; k++) m.box(0, y - .4 + k * .1, 0, r * 1.4, 1, r * 1.4, h, k * Math.PI / 4); pl.push(...G.TPALMS) }
-  if (T.fort) { fort(m, T.fort[0], T.fort[1]); solids.push({ x: T.fort[0], z: T.fort[1], a: 0, x0: -200, x1: 200, z0: -200, z1: 200, h: 140 }) }
+  if (T.fort) { fort(m, T.fort[0], T.fort[1]); solids.push(...fortSolid(T.fort[0], T.fort[1])) }
   for (const o of T.deco) { if (o.k === 'palm') pl.push([o.x, o.y, o.s]); else if (o.k === 'rock') { rockAt(rk, o.x, o.y, o.s * 1.7, o.r); solids.push({ x: o.x, z: o.y, r: 60 * o.s, h: 70 * o.s }) } else { s.geo(SPH, '#f0c27a', o.x, -4, o.y, 150 * o.s, 58 * o.s, 95 * o.s, 0, -o.r, 0); solids.push({ x: o.x, z: o.y, r: 95 * o.s, h: 50 * o.s }) } }
   if (pl.length) g.add(palms(pl))
   g.add(s.mesh(M.sand, false), m.mesh(M.solid)); if (rk.p.length) g.add(rk.mesh(M.rock))
@@ -230,7 +246,7 @@ function buildExplore() {
   const rk = new Mold(); for (let i = 0; i < 60; i++) { const k = i / 60 * (G.WADI.length - 1), a = G.WADI[Math.floor(k)], b = G.WADI[Math.min(G.WADI.length - 1, Math.floor(k) + 1)], f = k % 1, x = a[0] + (b[0] - a[0]) * f + Math.sin(i * 7) * 34, z = a[1] + (b[1] - a[1]) * f + Math.cos(i * 5) * 16, r = 4 + (i % 4) * 2; rk.geo(SPHLOW, i % 3 ? '#a99a8a' : '#94867a', x, h(x, z) + r * .3, z, r * 1.3, r * .8, r, 0, i, 0) }
   for (const [x, z, k] of [[2720, 420, .8], [3010, 520, .7], [2560, 1180, .6], [3020, 980, .6]]) rockAt(rk, x, z, k, x)
   const wm = fw.mesh(M.sea, false); g.add(wm)
-  fort(m, 2200, 700); solids.push({ x: 2200, z: 700, a: 0, x0: -200, x1: 200, z0: -200, z1: 200, h: 140 })
+  fort(m, 2200, 700); solids.push(...fortSolid(2200, 700))
   // souq
   const aw = [['#d4202c', '#ffffff'], ['#0e7f86', '#ffffff'], ['#f2a516', '#ffffff']], goods = ['#e0a030', '#8a5a2e', '#c0c0c0']
   for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) { const x = 2150 + c * 120, z = 1310 + r * 95, [c1, c2] = aw[(r + c) % 3]; awning(m, x, z, 90, 62, 66, c1, c2); m.box(x + 45, 11, z + 52, 84, 22, 20, '#9b6a3a'); m.box(x + 45, 22.8, z + 52, 88, 2, 24, '#c48a52'); m.box(x + 45, 30, z + 4, 88, 60, 3, '#e9d2ab'); for (let k = 0; k < 6; k++) { const gx = x + 10 + k * 14, hx = goods[(r * 3 + c + (k >> 1)) % 3]; if (k % 2) m.cyl(gx, 29, z + 52, 4, 5.4, 11, hx); else m.ell(gx, 27, z + 52, 6.4, 5, 6.4, hx) } person(m, x + 30 + c * 12, 0, z + 28, -Math.PI / 2, ['#fdfaf2', '#d9e6ea', '#f0e2c6'][(r + c) % 3]) }
@@ -408,7 +424,7 @@ function labels() {
   const L = all.filter(c => !c.isP).map(c => [c, project(c.x, (actors.get(c)?.y ?? 0) + 116, c.y)]).filter(q => q[1]).sort((a, b) => a[1][2] - b[1][2])
   for (const [c, [x, y, d]] of L) { if (d < (G.mode === 'race' ? 900 : 2600) && free(x, y)) { const [tx, bg] = G.mode === 'race' ? G.tag(c) : [c.name, c.color]; G.pill(x, y, tx, bg, '#fff', 13) }; if (c.bub && d < 1200) G.pill(x, y - 28, c.bub.txt, '#fff', '#d4202c', 17) }
   const p = G.player; if (p && p.bub) { const q = project(p.x, (actors.get(p)?.y ?? 0) + 122, p.y); if (q) G.pill(q[0], q[1], p.bub.txt, '#fff', '#d4202c', 19) }
-  if (G.mode === 'explore') { const PL = G.PLACES.map(o => [o, project(o.x, hAt(o.x, o.y) + 150, o.y)]).filter(q => q[1] && q[1][2] < 1900).sort((a, b) => a[1][2] - b[1][2]); for (const [o, [x, y, d]] of PL) { if (!free(x, y)) continue; const got = G.S.cards.includes(o.id); g.globalAlpha = clamp((1900 - d) / 500, .15, 1); G.pill(x, y, (got ? '\u2605 ' : '') + G.PT[G.L_()][o.id][0], got ? 'rgba(14,127,134,.92)' : 'rgba(58,20,16,.85)', '#fff', 15); g.globalAlpha = 1 } }
+  if (G.mode === 'explore') { const PL = G.PLACES.map(o => [o, project(o.x, hAt(o.x, o.y) + (o.h || 150), o.y)]).filter(q => q[1] && q[1][2] < 1900).sort((a, b) => a[1][2] - b[1][2]); for (const [o, [x, y, d]] of PL) { if (!free(x, y)) continue; const got = G.S.cards.includes(o.id); g.globalAlpha = clamp((1900 - d) / 500, .15, 1); G.pill(x, y, (got ? '\u2605 ' : '') + G.PT[G.L_()][o.id][0], got ? 'rgba(14,127,134,.92)' : 'rgba(58,20,16,.85)', '#fff', 15); g.globalAlpha = 1 } }
 }
 function draw(dt) {
   if (!R || lost) return false

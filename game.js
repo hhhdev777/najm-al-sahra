@@ -23,7 +23,9 @@ const PR={};
 // A text with {placeholders}. Texts that depend on a number have one form per plural rule of the language.
 function fill(d,k,v){let s=d[L_()]?.[k]??d.en[k]??k;if(typeof s==='object'){const n=Number(v?.count??0);s=s[(PR[L_()]??=new Intl.PluralRules(L_())).select(n)]??s.other}
   if(v)for(const x in v)s=s.replace('{'+x+'}',v[x]);return s}
-const PLACES=[{id:'track',x:2700,y:2050,r:210},{id:'oasis',x:1300,y:1060,r:230},{id:'falaj',x:1560,y:640,r:170},{id:'fort',x:2200,y:700,r:250},{id:'souq',x:2300,y:1420,r:220},{id:'majlis',x:1700,y:1650,r:190},{id:'falcon',x:900,y:1650,r:170},{id:'farm',x:650,y:720,r:240},{id:'dunes',x:600,y:2030,r:230},{id:'dhow',x:3540,y:900,r:220},{id:'turtles',x:3540,y:2400,r:230},{id:'frank',x:330,y:1260,r:220},{id:'camp',x:1520,y:2620,r:240},{id:'roses',x:830,y:400,r:200},{id:'pottery',x:1850,y:1200,r:170},{id:'wadi',x:2860,y:690,r:190},{id:'silver',x:3150,y:1500,r:180}];
+// The fort, in both views and on the Fort Hairpin track: half its length, and the foot of its corner towers.
+const FORT={h:240,t:76};
+const PLACES=[{id:'track',x:2700,y:2050,r:210},{id:'oasis',x:1300,y:1060,r:230},{id:'falaj',x:1560,y:640,r:170},{id:'fort',x:2200,y:700,r:400,h:380},{id:'souq',x:2300,y:1420,r:220},{id:'majlis',x:1700,y:1650,r:190},{id:'falcon',x:900,y:1650,r:170},{id:'farm',x:650,y:720,r:240},{id:'dunes',x:600,y:2030,r:230},{id:'dhow',x:3540,y:900,r:220},{id:'turtles',x:3540,y:2400,r:230},{id:'frank',x:330,y:1260,r:220},{id:'camp',x:1520,y:2620,r:240},{id:'roses',x:830,y:400,r:200},{id:'pottery',x:1850,y:1200,r:170},{id:'wadi',x:2860,y:690,r:190},{id:'silver',x:3150,y:1500,r:180}];
 const UPS=['speed','start','stamina','recovery','turning','sand','draft','yalla'];
 const POINTS=[100,75,50,25,10,10,10,10],POINTS3=[150,110,75,40,15,15,15,15];
 const ptsFor=i=>(LAPS===3?POINTS3:POINTS)[i];
@@ -125,7 +127,7 @@ function buildTrack(id){if(trkCache[id])return trkCache[id];
   const g0=ptAt(t.S0,W/2+190,t);
   const want={oval:[['palm',0]],wadi:[['rock',34],['palm',10]],fort:[['palm',22],['rock',8]],dunes:[['dune',22],['palm',8]]}[d.theme];
   for(const[k,cnt]of want)for(let tries=0,got=0;got<cnt&&tries<cnt*30;tries++){const x=t.x0-500+rnd()*(t.x1-t.x0+1000),y=t.y0-500+rnd()*(t.y1-t.y0+1000);
-    if(nearD(x,y)<W/2+(k==='dune'?230:170)||Math.hypot(x-g0.x,y-g0.y)<650||(d.fort&&Math.hypot(x-d.fort[0],y-d.fort[1])<280))continue;t.deco.push({k,x,y,s:.7+rnd()*.5,r:rnd()*6});got++}
+    if(nearD(x,y)<W/2+(k==='dune'?230:170)||Math.hypot(x-g0.x,y-g0.y)<650||(d.fort&&Math.hypot(x-d.fort[0],y-d.fort[1])<FORT.h*1.42+FORT.t+70))continue;t.deco.push({k,x,y,s:.7+rnd()*.5,r:rnd()*6});got++}
   seed=sv;return t}
 function setTrack(id){T=buildTrack(TRACKS[id]?id:'oval');P=T.P;S0=T.S0;
   SAND=[.14,.39,.63,.87].map((f,i)=>{const p=ptAt(S0+f*P,[-40,45,-35,40][i]);return{rx:125,ry:58,x:p.x,y:p.y,a:p.a}});
@@ -159,8 +161,8 @@ EPALMS.push([2500,1900,1],[2900,1900,.9],[400,1500,.9],[1100,1400,.8],[2000,1100
 const DUNES=[];for(let i=0;i<9;i++)DUNES.push([250+rnd()*800,1820+rnd()*500,70+rnd()*80,rnd()*.6-.3]);
 const OBST=[{x:1300,y:1060,r:125},{x:1700,y:1640,r:95},{x:900,y:1650,r:30},{x:1420,y:2560,r:70},{x:1620,y:2640,r:60},{x:1905,y:1165,r:32},
   // solid buildings (the same in 2D and 3D): fort towers, walls, stalls, workshop, farm fence, gate posts
-  {x:2050,y:550,r:50},{x:2350,y:550,r:50},{x:2050,y:850,r:50},{x:2350,y:850,r:50},{x:2620,y:1990,r:12},{x:2780,y:1990,r:12}];
-const WALLS=[[2050,550,300,300],[2145,1305,340,275],[1760,1150,180,110],[3080,1440,140,96],[476,586,348,8],[476,586,8,268],[816,586,8,268]];
+  ...[-1,1].flatMap(a=>[-1,1].map(b=>({x:2200+a*FORT.h,y:700+b*FORT.h,r:FORT.t}))),{x:2620,y:1990,r:12},{x:2780,y:1990,r:12}];
+const WALLS=[[2200-FORT.h,700-FORT.h,2*FORT.h,2*FORT.h],[2200-90,700+FORT.h,180,34],[2145,1305,340,275],[1760,1150,180,110],[3080,1440,140,96],[476,586,348,8],[476,586,8,268],[816,586,8,268]];
 const RED=[];for(let i=0;i<14;i++)RED.push([1000+rnd()*1300,2480+rnd()*480,70+rnd()*90,rnd()*.6-.3]);
 const FRANK=[[230,1180,1],[380,1150,.8],[300,1320,.9],[450,1290,1.1],[180,1350,.85],[420,1420,.9]];
 // tree trunks are solid too, but only push the camel aside
@@ -404,11 +406,20 @@ function rock(x,y,sc,r){g.save();g.translate(x,y);g.rotate(r);g.scale(sc,sc);g.f
 function dune(x,y,sc,r){g.save();g.translate(x,y);g.rotate(r);g.scale(sc,sc);g.fillStyle='#e2a95a';g.beginPath();g.ellipse(0,0,150,95,0,0,TAU);g.fill();g.fillStyle='#f6d28e';g.beginPath();g.ellipse(-36,-22,118,68,0,0,TAU);g.fill();g.restore()}
 function chevron(o){g.save();g.translate(o.x,o.y);g.rotate(o.a);g.fillStyle='rgba(60,30,10,.3)';g.fillRect(-15,-5,34,14);g.fillStyle='#d4202c';g.fillRect(-18,-8,36,14);
   g.strokeStyle='#fff';g.lineWidth=3;g.lineJoin='round';for(const dx of[-8,4]){g.beginPath();g.moveTo(dx,-6);g.lineTo(dx+6,-1);g.lineTo(dx,4);g.stroke()}g.restore()}
-function drawFort(x,y){g.save();g.translate(x,y);g.fillStyle='rgba(90,50,20,.25)';g.fillRect(-140,-130,300,300);
-  g.fillStyle='#c89a6a';g.fillRect(-150,-150,300,300);g.fillStyle='#e8c99c';g.fillRect(-118,-118,236,236);
-  g.fillStyle='#b5875a';for(let i=-150;i<150;i+=24){g.fillRect(i,-150,12,10);g.fillRect(i,140,12,10);g.fillRect(-150,i,10,12);g.fillRect(140,i,10,12)}
-  for(const[x,y]of[[-150,-150],[150,-150],[-150,150],[150,150]]){g.fillStyle='#b5875a';g.beginPath();g.arc(x,y,50,0,TAU);g.fill();g.fillStyle='#d9b083';g.beginPath();g.arc(x,y,36,0,TAU);g.fill()}
-  g.fillStyle='#5a3420';g.beginPath();g.roundRect(-26,130,52,24,8);g.fill();flag(130,-210,1.1);g.restore();}
+function drawFort(x,y){const H=FORT.h,R=FORT.t;g.save();g.translate(x,y);
+  const disc=(x,y,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,TAU);g.fill()},teeth=(x,y,r,n,w,c)=>{g.fillStyle=c;for(let k=0;k<n;k++){g.save();g.translate(x,y);g.rotate(k/n*TAU);g.fillRect(r-8,-w/2,11,w);g.restore()}};
+  g.fillStyle='rgba(90,50,20,.26)';g.fillRect(-H+10,-H+14,2*H+44,2*H+44);for(const a of[-1,1])for(const b of[-1,1]){g.beginPath();g.arc(a*H+24,b*H+28,R,0,TAU);g.fill()}
+  g.fillStyle='#b98a5b';g.fillRect(-H-17,-H-17,2*H+34,2*H+34);g.fillStyle='#d6ab7c';g.fillRect(-H-7,-H-7,2*H+14,2*H+14);g.fillStyle='#a67a4e';g.fillRect(-H+17,-H+17,2*H-34,2*H-34);g.fillStyle='#ead0a6';g.fillRect(-H+24,-H+26,2*H-41,2*H-43);
+  g.fillStyle='#a67a4e';for(let i=-H+12;i<H;i+=27){g.fillRect(i,-H-17,15,11);g.fillRect(i,H+6,15,11);g.fillRect(-H-17,i,11,15);g.fillRect(H+6,i,11,15)}
+  // rooms along the walls, a well and palms in the yard
+  g.fillStyle='rgba(90,50,20,.22)';g.fillRect(84,-176,132,210);g.fillStyle='#c99c6c';g.fillRect(74,-190,132,210);g.fillStyle='#deb98c';g.fillRect(84,-180,112,190);g.fillStyle='#b98a5b';for(let k=0;k<4;k++)g.fillRect(84,-136+k*46,112,4);
+  disc(-150,150,20,'#a67a4e');disc(-150,150,13,'#2f8fae');
+  // the great round tower
+  disc(-32,-22,124,'rgba(90,50,20,.28)');disc(-50,-42,122,'#b08052');disc(-50,-42,108,'#d9b083');teeth(-50,-42,110,22,16,'#b08052');disc(-50,-42,84,'#c99c6c');disc(-50,-42,78,'#e2c094');g.fillStyle='#5a3420';g.beginPath();g.roundRect(-66,-6,32,22,5);g.fill();
+  for(const a of[-1,1])for(const b of[-1,1]){disc(a*H,b*H,R,'#a67a4e');disc(a*H,b*H,R-10,'#d9b083');teeth(a*H,b*H,R-9,14,14,'#a67a4e');disc(a*H,b*H,R-32,'#c99c6c')}
+  // the gatehouse
+  g.fillStyle='#a67a4e';g.fillRect(-90,H-36,180,70);g.fillStyle='#d6ab7c';g.fillRect(-80,H-26,160,48);g.fillStyle='#a67a4e';for(let i=-80;i<80;i+=27)g.fillRect(i,H-36,15,11);g.fillStyle='#5a3420';g.beginPath();g.roundRect(-46,H+20,92,20,6);g.fill();g.fillStyle='#d9a441';for(const k of[-30,-10,10,30])g.fillRect(k-2,H+22,4,16);
+  flag(-50,-150,1.9);g.restore();}
 function drawTrack(vb){
   const th=T.theme;
   g.fillStyle=th==='wadi'?'#e6bd80':th==='dunes'?'#f0b866':'#efc172';g.fillRect(vb.x0,vb.y0,vb.x1-vb.x0,vb.y1-vb.y0);
@@ -713,7 +724,7 @@ async function boot(d){await load(d);window.claude?.hot?.snapshot?.(()=>({save:S
 globalThis.NajmGame={net,t,L_,fill,dict,num,age,toast,show,screens,startExplore,toMenu,makeCamel,COLORS,beep,isTouch,bootP,get player(){return player},get mode(){return mode},get cur(){return cur},
   // for view3d.js: read-only access to what the game draws
   langRow,startNetRace,backdrop,chatMsg,renderSetup,tag,sunNow,near,TRACK_IDS,PHRASES,TEAMGRID,TEAMC,TEAMMARK,bubble,
-  gfx,cname,ptAt,calm,pill,g,PLACES,PT,W,EW,EH,SEA,WADI,FALAJ,EPALMS,DUNES,RED,FRANK,BABY,TPALMS,CROWD,OBST,WALLS,buildTrack,
+  FORT,gfx,cname,ptAt,calm,pill,g,PLACES,PT,W,EW,EH,SEA,WADI,FALAJ,EPALMS,DUNES,RED,FRANK,BABY,TPALMS,CROWD,OBST,WALLS,buildTrack,
   get S(){return S},get T(){return T},get S0(){return S0},get SAND(){return SAND},get DATES(){return DATES},get camels(){return camels},get farm(){return farm},get cars(){return cars},get parts(){return parts},get race(){return race},get gp(){return gp},get size(){return[VW,VH,dpr]}};
 /* Test hooks used by IU Arena's automatic checks. They only observe the real game. */
 globalThis.IUArenaTest={

@@ -1,7 +1,7 @@
 // The saddle blanket, bridle and reins, the Omani rider and the robot jockey, all fitted to the sculpted camel.
 'use strict'
 const C = require('./core'), { smooth, mix, clamp, fbm, loft, ell, rbox, body, hex, mixc, part, vert, join, tube, skin } = C, camel = require('./camel'), { B } = camel
-const PLAIN = [.93, .93], GOLD = hex('#e0a638'), LEATHER = hex('#6d4124'), SILVER = hex('#cfd3d6'), ROPE = hex('#7a4a28')
+const PLAIN = [.93, .93], GOLD = hex('#e0a638'), LEATHER = hex('#6d4124'), SILVER = hex('#cfd3d6'), ROPE = hex('#d9c9a4'), BLACK = hex('#1d1715'), ORANGE = hex('#c9642c'), IVORY = hex('#efe6d2')
 const fixed = b => () => [[b, 1]]
 const uvBand = (u, v) => [u, (386 + v * 60) / 512]
 const cbones = p => camel.bones(p, camel.F.groups(...p))
@@ -35,23 +35,48 @@ function blanket(nx, ns) {
   const I = [...Array(nx + 1).keys()], J = [...Array(M).keys()]; side(I.map(i => [i, 0]), () => [0, -1, 0]); side(I.map(i => [i, M - 1]), () => [0, -1, 0]); side(J.map(j => [0, j]), () => [-1, 0, 0]); side(J.map(j => [nx, j]), () => [1, 0, 0])
   // make every triangle face outwards
   for (let k = 0; k < top.length ? 1 : 0; k++) for (let t = 0; t < q.i.length; t += 3) { const [a, b, c] = [q.i[t], q.i[t + 1], q.i[t + 2]], g = (v, m) => q.p[v * 3 + m], e1 = [0, 1, 2].map(m => g(b, m) - g(a, m)), e2 = [0, 1, 2].map(m => g(c, m) - g(a, m)), n = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]]; if (n[0] * q.n[a * 3] + n[1] * q.n[a * 3 + 1] + n[2] * q.n[a * 3 + 2] < 0) { q.i[t + 1] = c; q.i[t + 2] = b } }
-  const hang = []; for (const s of [0, M - 1]) for (let x = x0 + .8; x < x1; x += 1.72) { const f = (x - x0) / (x1 - x0) * nx, i = Math.min(nx - 1, Math.floor(f)), a = P(i, s, .5), b = P(i + 1, s, .5), t = f - i, p = a.map((v, k) => mix(v, b[k], t)); const odd = Math.round((x - x0) / 1.72) % 2; hang.push(tassel([p[0], p[1] + .3, p[2]], 3.1, .5, odd ? GOLD : [1, 1, 1], () => cbones([p[0], p[1], 0]), odd ? 0 : 1)) }
+  const hang = []; for (const s of [0, M - 1]) for (let x = x0 + .8; x < x1; x += 1.72) { const f = (x - x0) / (x1 - x0) * nx, i = Math.min(nx - 1, Math.floor(f)), a = P(i, s, .5), b = P(i + 1, s, .5), t = f - i, p = a.map((v, k) => mix(v, b[k], t)); const k = Math.round((x - x0) / 1.72) % 4, [c, tn] = [[[1, 1, 1], 1], [BLACK, 0], [IVORY, 0], [ORANGE, 0]][k]; hang.push(tassel([p[0], p[1] + .3, p[2]], 4.6 + (k % 2) * 1.5 + Math.abs(Math.sin(x * 3)) * 1.2, .52, c, () => cbones([p[0], p[1], 0]), tn)) }
   return { cloth: q, hang: join(...hang) }
+}
+// the woven saddlebag in front of the rider's leg, one on each side, with a long fringe
+function bags(lo) {
+  const F = camel.F, L = [], nx = lo ? 3 : 9, ny = lo ? 4 : 13, X0 = -3.4, X1 = 8.2, Y0 = 52.5, Y1 = 35.5
+  for (const s of [1, -1]) {
+    const q = part(), raw = []; let zmax = []
+    for (let j = 0; j <= ny; j++) { const row = []; for (let i = 0; i <= nx; i++) { const x = mix(X0, X1, i / nx), y = mix(Y0, Y1, j / ny); let z = 20; for (let k = 0; k < 90; k++) { const e = F(x, y, z * s); if (e < .03 || z < 2) break; z -= Math.max(.03, e * .7) } zmax[i] = Math.max(zmax[i] || 0, z); row.push([x, y, zmax[i]]) } raw.push(row) }
+    const puff = (i, j) => { const u = i / nx, v = j / ny, r = Math.min(1, 4.5 * u * (1 - u) + .12) * Math.min(1, 4.2 * (1 - v) * v + .2); return .9 + 1.7 * Math.sqrt(r) * mix(.55, 1, v) + (fbm(u * 3, v * 3 + 7, s * 2) - .5) * .5 }
+    const pos = raw.map((row, j) => row.map(([x, y, z], i) => [x, y, (z + puff(i, j)) * s])), at = (i, j) => pos[clamp(j, 0, ny)][clamp(i, 0, nx)]
+    const nr = (i, j) => { const a = at(i - 1, j), b = at(i + 1, j), c = at(i, j - 1), d = at(i, j + 1), u = b.map((v, k) => v - a[k]), w = d.map((v, k) => v - c[k]), n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]], l = Math.hypot(...n) * Math.sign(n[2] * s || 1); return n.map(v => v / l) }
+    const V = (i, j, p, n) => vert(q, p, n, { c: [1, 1, 1], tint: 1, fur: .38, uv: [(394 + (s > 0 ? i / nx : 1 - i / nx) * 112) / 512, (4 + j / ny * 246) / 512] }, cbones([p[0], Math.max(40, p[1]), 0]))
+    const id = pos.map((row, j) => row.map((p, i) => V(i, j, p, nr(i, j)))), tri = (a, b, c) => s > 0 ? q.i.push(a, b, c) : q.i.push(a, c, b)
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const a = id[j][i], b = id[j][i + 1], c = id[j + 1][i], d = id[j + 1][i + 1]; tri(a, c, b); tri(b, c, d) }
+    const ring = [...Array(nx).keys()].map(i => [i, 0]).concat([...Array(ny).keys()].map(j => [nx, j]), [...Array(nx).keys()].map(i => [nx - i, ny]), [...Array(ny).keys()].map(j => [0, ny - j])), N = ring.length
+    const e = ring.map(([i, j]) => { const p = at(i, j), n = [i === 0 ? -1 : i === nx ? 1 : 0, j === 0 ? 1 : j === ny ? -1 : 0, .2 * s]; return [V(i, j, p, n), V(i, j, [p[0], p[1], p[2] - 2.2 * s], n)] })
+    for (let k = 0; k < N; k++) { const [a, b] = e[k], [c, d] = e[(k + 1) % N]; tri(a, c, b); tri(b, c, d) }
+    L.push(q)
+    const m = lo ? 5 : 12; for (let k = 0; k < m; k++) for (const back of lo ? [0] : [0, 1]) { const u = (k + .5 + back * .5) / (m + .5), i = u * nx, a = at(Math.floor(i), ny), b = at(Math.ceil(i), ny), p = a.map((v, h) => mix(v, b[h], i - Math.floor(i))), [c, tn] = [[IVORY, 0], [[1, 1, 1], 1], [BLACK, 0], [ORANGE, 0], [[1, 1, 1], 1]][(k * 2 + back) % 5]; const len = 9 + Math.abs(Math.sin(k * 2.3 + back)) * 4.5, a0 = [p[0], p[1] + .4, p[2] - (.5 + back * 1) * s], w = lo ? .75 : .55, lean = Math.sin(k * 1.7 + back) * .7; L.push(tube([a0, [a0[0] + lean * .3, a0[1] - len * .5, a0[2]], [a0[0] + lean, a0[1] - len, a0[2] - .6 * s]], t => w * (t < .1 ? .8 : mix(.6, 1.2, t)), t => { const ring = Math.abs(t - .25) < .1; return { c: (ring ? BLACK : c).map(v => v * mix(1, .8, t)), tint: ring ? 0 : tn, fur: .8, flow: 1, uv: PLAIN } }, () => cbones([p[0], 42, 0]), 4, lo ? 2 : 3)) }
+  }
+  return join(...L)
 }
 function bridle(lo) {
   const F = camel.F, n = lo ? 12 : 26, ax = (a) => [[-Math.sin(a), Math.cos(a), 0], [0, 0, 1]], L = []
   L.push(band(F, [55.7, 70.4, 0], ...ax(-.42), 1.25, { n, r: 7, rep: 1, off: .2 }), band(F, [46.6, 72.4, 0], ...ax(.32), 1.2, { n, r: 9, rep: 1, off: .2 }))
   for (const s of [1, -1]) { L.push(tube([[55.5, 70.6, 1.9 * s], [52, 71.6, 2.4 * s], [48.8, 71.9, 3 * s], [46.6, 72.6, 2.9 * s]].map(p => skin(F, p)), .34, () => ({ c: [1, 1, 1], tint: 1, uv: PLAIN, fur: .3 }), (t, p) => cbones(p), lo ? 4 : 6, 3)); if (!lo) { const p = skin(F, [46.6, 71.6, 3 * s]); L.push(tassel([p[0], p[1], p[2] + .3 * s], 4.4, .62, [1, 1, 1], () => [[B.head, 1]], 1), tassel([p[0] + 1.1, p[1] - .3, p[2] + .3 * s], 3.4, .5, GOLD, () => [[B.head, 1]])) } }
-  // collar with pompoms, girths
-  L.push(band(F, [25.4, 47.4, 0], ...ax(.05), 1.9, { n: lo ? 14 : 34, r: 13, rep: 2, off: .3 }))
-  if (!lo) for (let k = -4; k <= 4; k++) { const a = Math.PI + k * .3, U = ax(.05)[0], d = [U[0] * Math.cos(a), U[1] * Math.cos(a), Math.sin(a)]; let r = 13; while (F(25.4 + d[0] * r, 47.4 + d[1] * r, d[2] * r) > .05 && r > 1) r -= .05; const p = [25.4 + d[0] * (r + .5), 47.4 + d[1] * (r + .5), d[2] * (r + .5)]; L.push(tassel(p, k % 2 ? 2.8 : 3.8, .58, k % 2 ? GOLD : [1, 1, 1], () => cbones([25.4, 47, 0]), k % 2 ? 0 : 1)) }
+  // black and coloured pompoms hang all round the headstall and from a cord behind the jaw
+  const pom = (p, c, tn, r, b) => { L.push(C.ball(p, [r, r * 1.05, r], [0, 1, 0], a => ({ c: c.map(v => v * mix(1.1, .7, a)), tint: tn, fur: 1, uv: PLAIN }), b, lo ? 5 : 9, lo ? 3 : 6)) }
+  const cord = (c, a, r, from, to, n, drop, sz) => { const [U, W] = ax(a); for (let k = 0; k < n; k++) { const t = mix(from, to, n > 1 ? k / (n - 1) : 0), d = [0, 1, 2].map(i => U[i] * Math.cos(t) + W[i] * Math.sin(t)); let h = r; while (F(c[0] + d[0] * h, c[1] + d[1] * h, d[2] * h) > .05 && h > .5) h -= .05; const q = [c[0] + d[0] * (h + .45), c[1] + d[1] * (h + .45), d[2] * (h + .45)], b = cbones([c[0], c[1], 0]), K = k % 3, [col, tn] = K === 1 ? [[1, 1, 1], 1] : [BLACK, 0], len = drop * (K === 1 ? 1.15 : .8); L.push(tube([q, [q[0] + .2, q[1] - len, q[2] * 1.06]], .12, () => ({ c: BLACK, fur: .5, uv: PLAIN }), () => b, 3, 1)); pom([q[0] + .2, q[1] - len - sz * .6, q[2] * 1.06], col, tn, sz, () => b) } }
+  L.push(band(F, [43.6, 67.4, 0], ...ax(.42), 1, { n, r: 9, rep: 1, off: .25 }))
+  cord([46.6, 72.4, 0], .32, 9, .75, Math.PI - .5, lo ? 2 : 5, 1.5, .85); cord([46.6, 72.4, 0], .32, 9, -.75, -Math.PI + .5, lo ? 2 : 5, 1.5, .85)
+  cord([43.6, 67.4, 0], .42, 9, .5, Math.PI * 2 - .5, lo ? 5 : 15, 1.9, 1.02); if (!lo) cord([55.7, 70.4, 0], -.42, 7, Math.PI - .9, Math.PI + .9, 3, 1, .6)
+  // pale ropes from the saddle to the front of the chest, then girths
+  for (const s of [1, -1]) L.push(tube([[4, 59, 5.6 * s], [9, 54.5, 8.4 * s], [14.5, 50, 7.2 * s], [20, 45.6, 5.4 * s], [23.4, 42.4, 2.6 * s], [24.2, 41.4, 0]].map(p => { const q = skin(F, skin(F, p)), g = C.grad(F, ...q, .3); return q.map((v, i) => v + g[i] * .22) }), .27, () => ({ c: ROPE, fur: .6, uv: PLAIN }), (t, p) => cbones(p), lo ? 4 : 6, lo ? 2 : 5))
   const trunk = body([{ f: (() => { const f = (x, y, z) => camel.F(x, y, z); f.lo = camel.F.lo; f.hi = camel.F.hi; return f })(), k: 0 }]), tb = p => cbones([p[0], p[1], 0])
   L.push(band(trunk, [4.6, 46, 0], [0, 1, 0], [0, 0, 1], 1.7, { n: lo ? 18 : 40, r: 24, off: .25, plain: LEATHER, tint: 0, bones: tb }), band(trunk, [-9.5, 48, 0], [0, 1, 0], [0, 0, 1], 1.5, { n: lo ? 18 : 40, r: 24, off: .25, plain: LEATHER, tint: 0, bones: tb }))
   return join(...L)
 }
 // the sheepskin the rider sits on
 const fleece = body([{ f: loft([[-24.4, 55.4, 0, 1.6, 2.4, 6.6], [-20, 58, 0, 1.9, 2.6, 7.8], [-15, 59, 0, 1.8, 2.8, 8], [-10.6, 60.6, 0, 1.6, 2.8, 7.2], [-8.4, 62, 0, 1.1, 2, 5.8]], { cap: .9 }), k: 0, g: 'a' }, { f: ell(-15.6, 55.4, 7.6, 6.6, 4.4, 2.2, .1, 0, -.35), k: 3, g: 'a' }, { f: ell(-15.6, 55.4, -7.6, 6.6, 4.4, 2.2, .1, 0, .35), k: 3, g: 'a' }], (x, y, z) => (fbm(x * 1.05, y * 1.05, z * 1.05, 2) - .5) * 1.15)
-const fleecePaint = (p, n) => { const t = fbm(p[0] * 1.05, p[1] * 1.05, p[2] * 1.05, 2); return { c: mixc(hex('#dcc6a0'), hex('#fff6e2'), smooth(.3, .6, t)), fur: 1, uv: PLAIN } }
+const fleecePaint = (p, n) => { const t = fbm(p[0] * 1.05, p[1] * 1.05, p[2] * 1.05, 2); return { c: mixc(hex('#1b1512'), hex('#4b3a2e'), smooth(.3, .6, t)), fur: 1, uv: PLAIN } }
 
 function reins(z0, sides) {
   const q = []; for (const s of [1, -1]) q.push(tube([[56, 69.8, 2.2 * s], [51, 69.4, 3.5 * s], [45, 68.4, 4 * s], [32, 65.6, 3.9 * s], [14, 66.2, 3.4 * s], [z0[0] + 1, z0[1], z0[2] * s], [z0[0] - 1.6, z0[1] - 1.4, z0[2] * s]], .2, () => ({ c: ROPE, fur: .6, uv: PLAIN }), (t) => { const k = smooth(.12, .84, t), a = s > 0 ? B.foreL : B.foreR; return [[B.head, 1 - k], [a, k]] }, sides, 4)); return q
@@ -150,7 +175,7 @@ const cloth = p => ({ c: [1, 1, 1], coat: 1, fur: .12, uv: PLAIN }), shift = (o,
 
 exports.build = async (put, only) => {
   const S = async (F, o) => C.sculpt(F, { h: .2, cw: 1, ao: .8, ...o }), want = k => !only || only.includes(k)
-  if (want('tack')) { const [f0, f1] = await S(fleece, { h: .26, tris: [1700, 300], paint: fleecePaint, bones: fixed(B.body), cw: .2 }), b0 = blanket(26, 17), b1 = blanket(9, 7); put('tack0', join(b0.cloth, b0.hang, bridle(false), f0)); put('tack1', join(b1.cloth, bridle(true), f1)) }
+  if (want('tack')) { const [f0, f1] = await S(fleece, { h: .26, tris: [1700, 300], paint: fleecePaint, bones: fixed(B.body), cw: .2 }), b0 = blanket(26, 17), b1 = blanket(9, 7); put('tack0', join(b0.cloth, b0.hang, bags(false), bridle(false), f0)); put('tack1', join(b1.cloth, bags(true), bridle(true), f1)) }
   if (want('human')) {
     const [r0, r1] = await S(robe, { h: .2, tris: [4600, 900], paint: robePaint, bones: robeBones, cw: .1 }), [s0, s1] = await S(human.skin, { h: .1, tris: [2000, 320], paint: skinPaint, bones: skinBones }), [h0, h1] = await S(head, { h: .085, tris: [3300, 340], paint: headPaint, bones: fixed(B.rhead), ne: .05, ao: .55 })
     const wb = p => { const t = smooth(60, 65, p[1]); return [[B.rider, 1 - t], [B.rchest, t]] }, belt = n => band(robeT, [-15.3, 64.2, 0], [1, 0, 0], [0, 0, 1], 1.5, { n, r: 9, rep: 1, off: .16, bones: wb }), collar = n => neckline(robeT, [-12.98, 77.45, 0], 1.95, TINT([1, 1, 1], { fur: .3 }), fixed(B.rchest), n), at = (y, z, o) => front(robeT, y, z, o)

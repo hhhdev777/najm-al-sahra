@@ -64,22 +64,25 @@ function detail(x, y, z) {
   return d
 }
 const F = body(sym, detail)
+// where long dark hair hangs: the front of the chest, the elbows, and a little under the throat
+const shag = (x, y, a) => smooth(4.6, 2, Math.hypot((x - 19) * .8, (y - 40.5) * .7, Math.max(0, a - 4) * .8)) + smooth(3.4, 1.6, Math.hypot((x - 14.6) * .8, (y - 38) * .6, a - 7.4)) * .8
 const near = (p, q, r0, r1) => smooth(r1, r0, Math.hypot(p[0] - q[0], p[1] - q[1], Math.abs(p[2]) - q[2]))
-const HOOF = hex('#5b4632'), PAD = hex('#8d7255'), DARK = hex('#2a1a12'), NAIL = hex('#3b2c22'), LIP = hex('#8a6a52'), INNER = hex('#b88a6c')
+const HOOF = hex('#5b4632'), CREAM = hex('#efdcb4'), SHAG = hex('#4a3626'), PAD = hex('#8d7255'), DARK = hex('#2a1a12'), NAIL = hex('#3b2c22'), LIP = hex('#8a6a52'), INNER = hex('#b88a6c')
 function paint(p, n) {
   const [x, y, z] = p, a = Math.abs(z); let c = [.9, .9, .9], coat = 1, fur = 1, gloss = 0
   const mul = (t, r, g = r, b = r) => { c = [c[0] * mix(1, r, t), c[1] * mix(1, g, t), c[2] * mix(1, b, t)] }, put = (t, q, f = 0) => { if (t <= 0) return; c = mixc(c, q, t); coat *= 1 - t; fur = mix(fur, f, t) }
   const m = fbm(x * .16 + 3, y * .16, z * .16); mul(1, .93 + m * .14)
   mul(smooth(.55, .95, n[1]) * smooth(40, 52, y) * (x < 24 ? 1 : 0), .9, .87, .84)                                   // back a little darker
   mul(smooth(60, 67.5, y) * smooth(9, 4, Math.abs(x + 2)), .66, .58, .52)                                            // hump crest
-  mul(smooth(-.2, -.9, n[1]) * (y > 28 ? 1 : 0), 1.14, 1.15, 1.17); mul(smooth(34, 26, y) * (x > -28 ? 1 : 0), 1.06, 1.08, 1.1)
+  mul(smooth(-.2, -.9, n[1]) * (y > 28 ? 1 : 0), 1.14, 1.15, 1.17); put(smooth(36, 20, y) * (x > -28 ? 1 : 0) * .62, CREAM, 1)                 // pale legs
   if (x > 19) { mul(smooth(.2, .85, x > 38 ? -n[0] : n[1]) * smooth(70, 64, y) * smooth(1.8, .2, a), .84, .78, .72); mul(neckLow(x, y) * .8, .82, .76, .7) }
   if (x < -26.5) mul(smooth(40, 35, y), .5, .4, .36)
   if (x > 42 && y > 65) {
     mul(smooth(75.6, 77, y) * smooth(48, 46, x) * smooth(2.4, 1.4, a), .74, .66, .6)
-    mul(smooth(54, 60, x), 1.12, 1.1, 1.1); put(near(p, [60, 69.9, 1.5], .25, .85) * .85, DARK); 
+    put(smooth(51, 58, x) * .5, CREAM, .8); put(near(p, [60, 69.9, 1.5], .25, .85) * .85, DARK); 
     put(smooth(58.6, 60.6, x) * smooth(69.4, 68.2, y) * .55, LIP, .2); put(near(p, [44, 76.3, 3.7], .3, .8) * .7, INNER, .3)
     const e = Math.hypot((x - eye[0]) / 1.9, (y - eye[1]) / 1.35, (a - eye[2]) / 1.6); mul(smooth(1.5, .8, e), .6, .5, .44); put(smooth(1, .78, e) * .9, DARK) }
+  put(shag(x, y, a) * .6, SHAG, 1)
   const cal = (q, r0, r1, s = .85) => put(near(p, q, r0, r1) * s, PAD, .25)
   cal([13.2, 31.6, 0], 2, 3.6); cal([16, 20.8, 5.5], .6, 2, .7); cal([12.4, 35.4, 8.6], .5, 1.8, .5); cal([-11.4, 37.4, 6.4], .8, 2.4, .7)
   if (y < 4) { put(smooth(2.7, .9, y) * .8, HOOF, .2); const fx = x > 0 ? 15.4 : -20.4; put(smooth(3.2, 3.7, x - fx) * smooth(2.2, 1.8, y), NAIL); if (smooth(3.2, 3.7, x - fx) > .5) gloss = .35 }
@@ -108,4 +111,12 @@ function face(lo) {
   if (!lo) for (const s of [1, -1]) L.push(C.tube([[52, 70.5, 2.2], [53.4, 69.8, 2], [55.6, 69.15, 1.9], [58, 68.5, 1.9], [59.8, 67.95, 1.7], [60.9, 67.7, 1.15]].map(([x, y, z]) => { const p = C.skin(F, C.skin(F, [x, y, z * s])); return [p[0], p[1], p[2] - .22 * s] }), t => .16 * Math.sin(Math.PI * Math.min(1, .15 + t * 1.6) * .5), () => ({ c: hex('#24140d'), fur: 0 }), () => [[B.head, 1]], 5, 4))
   return C.join(...L)
 }
-module.exports = { face, F, paint, bones, B, BONES, eye }
+function tufts(lo) {
+  let sd = 77; const rnd = () => (sd = sd * 16807 % 2147483647) / 2147483647, L = []
+  const lock = (p, len, r, c, out) => { const q = C.skin(F, C.skin(F, p)), g = C.grad(F, ...q, .3), b = bones(q, F.groups(...q)), k = (rnd() - .5) * 1.4; L.push(C.tube([q.map((v, i) => v - g[i] * .5), [q[0] + g[0] * out + k * .3, q[1] - len * .4, q[2] + g[2] * out], [q[0] + g[0] * out * .9 + k, q[1] - len, q[2] + g[2] * out * .7]], t => r * mix(1, .12, t) * (t < .05 ? .6 : 1), t => ({ c: c.map(v => v * mix(.8, 1.35, t)), fur: 1, flow: 1 }), () => b, 3, lo ? 1 : 2)) }
+  const n = lo ? 16 : 74, brown = () => mixc(hex('#33241a'), hex('#6d5238'), rnd())
+  for (let i = 0; i < n; i++) { const s = i % 2 ? 1 : -1, t = rnd(); if (i % 5 < 3) lock([mix(22.5, 15.5, t) + rnd() * 1.5, mix(43.5, 34.5, t) + rnd() * 2, s * rnd() * 6], 3 + rnd() * 3, .62 + rnd() * .35, brown(), .9); else lock([13 + rnd() * 4, 35 + rnd() * 6.5, s * (7.5 + rnd() * 2)], 2.6 + rnd() * 2.8, .5 + rnd() * .35, brown(), .7) }
+  for (let i = 0; i < (lo ? 6 : 30); i++) { const t = rnd(); lock([mix(27, 42.5, t), mix(40.5, 62, t * t * .7 + t * .3), (rnd() - .5) * 4], 1.6 + rnd() * 2, .42 + rnd() * .25, mixc(hex('#5a4430'), hex('#8d7150'), rnd()), .5) }
+  return C.join(...L)
+}
+module.exports = { tufts, face, F, paint, bones, B, BONES, eye }

@@ -45,7 +45,12 @@ function textures() {
     const dia = (y, t, n, a, b, d) => { row(y, t, a); for (let i = 0; i < n; i++) { const s = w / n, x = (i + .5) * s, m = y + t / 2; for (const [k, col] of [[1, b], [.62, a], [.34, d]]) { c.fillStyle = col; c.beginPath(); c.moveTo(x - s / 2 * k, m); c.lineTo(x, m - t / 2 * k); c.lineTo(x + s / 2 * k, m); c.lineTo(x, m + t / 2 * k); c.fill() } } }
     row(0, h, R)
     // rows 0-383: the saddle blanket, from the back (top) to the edge (bottom)
-    row(10, 3, K); dia(18, 44, 8, R, Y, K); row(66, 3, K); row(73, 4, W); zig(100, 18, 24, R, K); row(118, 4, Y); row(150, 5, W); row(158, 3, K); zig(166, 22, 16, R, W); row(192, 4, K); dia(200, 54, 8, R, W, Y); row(258, 4, K); zig(266, 20, 20, W, K); row(290, 5, Y); dia(299, 34, 14, R, Y, W); row(337, 4, W); row(345, 8, K); zig(356, 16, 26, R, W); row(374, 9, Y)
+const cross = (x, y, a, t, col) => { c.fillStyle = col; for (const k of [1, -1]) { c.beginPath(); c.moveTo(x - a * k - t, y - a); c.lineTo(x - a * k + t, y - a); c.lineTo(x + a * k + t, y + a); c.lineTo(x + a * k - t, y + a); c.fill() } }
+    const tiles = (x0, y, w2, t, n, L) => { const q = w2 / n; for (let i = 0; i < n; i++) { const [a, b] = L[i % L.length], x = x0 + i * q; c.fillStyle = K; c.fillRect(x, y, q, t); c.fillStyle = a; c.fillRect(x + 3, y + 3, q - 6, t - 6); if (b) cross(x + q / 2, y + t / 2, Math.min(q, t) * .26, 2.6, b) } }
+    // the team's colour stays strong on the back, where it is seen from above; lower down the cloth is dark like old Bedouin weaving
+    row(6, 5, K); row(22, 3, Y); dia(32, 36, 8, R, K, Y); row(76, 3, W); row(84, 10, K); zig(100, 16, 24, R, K); row(122, 4, Y); row(132, 84, K); tiles(0, 138, 384, 46, 8, [[R, W], [Y, K], [R, W], [R, Y]]); row(188, 3, W); zig(194, 18, 20, K, R); row(218, 4, Y); row(226, 64, K); dia(232, 50, 8, K, R, W); row(292, 4, W); row(300, 34, R); zig(304, 24, 18, R, K); row(338, 5, Y); row(346, 38, K); tiles(0, 349, 384, 24, 16, [[R, 0], [Y, 0], [W, 0]])
+    // the saddlebag, in the corner the blanket does not use
+    c.fillStyle = K; c.fillRect(384, 0, 128, 256); tiles(396, 10, 108, 44, 3, [[R, 0], [Y, K], [R, 0]]); c.fillStyle = W; c.fillRect(396, 58, 108, 5); c.fillStyle = R; c.fillRect(396, 68, 108, 84); c.fillStyle = K; c.fillRect(402, 74, 96, 72); cross(450, 110, 27, 7, W); cross(450, 110, 13, 3, R); for (const [x, y] of [[414, 110], [486, 110], [450, 84], [450, 136]]) { c.fillStyle = Y; c.beginPath(); c.moveTo(x - 8, y); c.lineTo(x, y - 8); c.lineTo(x + 8, y); c.lineTo(x, y + 8); c.fill() } c.fillStyle = Y; c.fillRect(396, 157, 108, 5); tiles(396, 167, 108, 30, 4, [[R, W], [W, K]]); c.fillStyle = W; c.fillRect(396, 201, 108, 4); tiles(396, 209, 108, 32, 5, [[Y, 0], [R, 0]])
     // rows 384-447: bands and bridle; rows 448-511: cap embroidery (left) and plain (right)
     row(384, 64, R); row(388, 5, Y); row(439, 5, Y); dia(396, 40, 32, R, W, Y)
     c.fillStyle = W; c.fillRect(0, 448, 440, 64); for (let i = 0; i < 20; i++) { const x = 11 + i * 22, y = 480; c.strokeStyle = R; c.lineWidth = 3; c.beginPath(); c.arc(x, y, 8, 0, TAU); c.stroke(); for (let k = 0; k < 6; k++) { c.fillStyle = k % 2 ? R : Y; c.beginPath(); c.arc(x + Math.cos(k / 6 * TAU) * 12.5, y + Math.sin(k / 6 * TAU) * 12.5, 2.4, 0, TAU); c.fill() } c.fillStyle = Y; c.beginPath(); c.arc(x, y, 3, 0, TAU); c.fill() } c.fillStyle = R; c.fillRect(0, 451, 440, 4); c.fillRect(0, 505, 440, 4)
@@ -105,7 +110,7 @@ const ghost = new X.MeshBasicMaterial({ colorWrite: false, depthWrite: false })
 
 /* ---------- skeleton and movement ---------- */
 const B = { root: 0, body: 1, chest: 2, neck1: 3, neck2: 4, neck3: 5, head: 6, tail1: 7, tail2: 8, LF: 9, RF: 13, LH: 17, RH: 21, rider: 25, rchest: 26, rhead: 27, armL: 28, foreL: 29, armR: 30, foreR: 31, jaw: 32 }
-const COATS = ['#efbd80', '#f4d5a2', '#cf8f50', '#f7e6c8'], REST = D.bones.map(b => b.slice(1))
+const COATS = ['#e6be84', '#efd3a0', '#c6945c', '#f6e6c4'], REST = D.bones.map(b => b.slice(1))
 const lenAng = (i, j) => { const x = REST[j][0] - REST[i][0], y = REST[j][1] - REST[i][1]; return [Math.hypot(x, y), Math.atan2(y, x)] }
 // a foot's path: on the ground it moves straight back, in the air it swings forward in an arc. Returns [x, y, toe]
 function step(u, reach, lift, duty) { u -= Math.floor(u); if (u < duty) { const t = u / duty; return [reach * (1 - 2 * t), 0, t > .82 ? (t - .82) / .18 * .55 : 0] } const t = (u - duty) / (1 - duty), e = t * t * (3 - 2 * t); return [reach * (2 * e - 1), lift * Math.sin(Math.PI * Math.pow(t, .8)), mix(.55, -.12, smooth(0, .7, t)) * (1 - smooth(.85, 1, t)) + Math.sin(t * Math.PI) * .5] }
@@ -131,7 +136,7 @@ function pose(a, s, v, turn, now, cheer) {
   b[1].position.y = 50 + bob + idle * br * .12 - amp * 1.2; b[1].rotation.set(roll, 0, pit); b[2].rotation.set(-roll * .5, turn * .05, -g * .06 * S(w + 1.2) + br * .004); b[2].scale.set(1, 1, 1 + br * .006)
   // neck: stretched forward at speed, nodding with the steps; the head stays level
   const nod = amp * mix(.05 * S(w * 2 + .4), .11 * S(w + 3.3), gal), low = -.1 * amp - .25 * g, look = S(now * .31 + a.blink * 2) * S(now * .17 + a.blink) * idle, dip = idle * .06 * S(now * .23 + a.blink * 3)
-  const n1 = low * .55 + nod * .6 + dip - pit * .5, n2 = low * .75 + nod * .7 + dip, n3 = low * .9 + nod * .5 + .03 * br * idle; put(b[3], n1); put(b[4], n2); put(b[5], n3); put(b[6], -(n1 + n2 + n3) * .82 - pit * .8 + .05 * S(now * .9 + a.blink) * idle - g * .1)
+  const up = 1 - .85 * g, n1 = -.16 * up + low * .55 + nod * .6 + dip - pit * .5, n2 = .1 * up + low * .75 + nod * .7 + dip, n3 = .2 * up + low * .9 + nod * .5 + .03 * br * idle; put(b[3], n1); put(b[4], n2); put(b[5], n3); put(b[6], .3 * up - (n1 + n2 + n3) * .82 - pit * .8 + .05 * S(now * .9 + a.blink) * idle - g * .1)
   b[3].rotation.y = look * .16 - turn * .06; b[4].rotation.y = look * .2 - turn * .08; b[5].rotation.y = look * .22 - turn * .08; b[6].rotation.y = look * .3 - turn * .1; b[32].rotation.z = -Math.max(0, idle * S(now * 5.2 + a.blink) * smooth(.2, .7, S(now * .4 + a.blink))) * .1 - g * .05
   b[7].rotation.set(S(now * 2.1 + a.blink) * .16 * idle + roll * 2, S(now * 2.3) * .06, -.3 * amp - .45 * g + S(w * 2) * .1 * amp); b[8].rotation.set(S(now * 2.1 + a.blink - .8) * .3 * idle, 0, -.2 * amp + S(w * 2 - 1) * .2 * amp)
   // legs: pace = both legs of one side together, gallop = hind pair then front pair
