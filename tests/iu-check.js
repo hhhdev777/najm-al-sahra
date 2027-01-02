@@ -31,8 +31,29 @@ async function collectFalaj(p) {   // ride north from the start to the falaj and
   await p.page.keyboard.up('KeyW'); await p.page.click('#bPrompt'); await p.page.click('#bCollect'); await p.page.click('#bCardClose')
 }
 
+// IU nicknames: two accounts, odd and missing names, a rename while playing and before reopening
+async function nicknames(browser) {
+  const sim = new IUSim(), odd = '<img src=x onerror=alert(1)> $& {n}'; sim.names = { n1: 'Salma 7', n2: odd }
+  let A = await open(browser, sim, 'n1'); const B = await open(browser, sim, 'n2', { touch: true }), all = [B]
+  try {
+    await toMenu(A); await toMenu(B); await collectFalaj(A); await A.page.click('#bPause'); await A.page.click('#bQuit'); const points = (await prog(A)).points
+    const code = await createRoom(A); await joinRoom(B, code); await B.page.waitForSelector('#room:not([hidden])'); await until(async () => (await others(A)).length === 1)
+    const plain = odd.slice(0, 24).trim(), bare = s => s.replace(/[\u2068\u2069]/g, '')
+    ok('nicknames: a name with HTML and signs is plain, short text everywhere', (await others(A))[0].name === plain && bare(await A.page.textContent('#toast')) === plain + ' joined' && await A.page.locator('#roster img, #toast img').count() === 0, await A.page.textContent('#toast'))
+    await B.page.click('#roomChip'); ok('nicknames: the room list shows "You" with the own nickname and the friend\'s', /You – Salma 7/.test(bare(await A.page.textContent('#roster'))) && bare(await B.page.textContent('#roster')).includes('Salma 7'), bare(await B.page.textContent('#roster')))
+    sim.names.n2 = 'Noor'; sim.roster(sim.member(A.page).room); ok('nicknames: a rename shows at once, same player', !!await until(async () => (await others(A))[0]?.name === 'Noor' && (await others(A)).length === 1))
+    delete sim.names.n2; sim.roster(sim.member(A.page).room); ok('nicknames: without one the game says Player', !!await until(async () => (await others(A))[0]?.name === 'Player'))
+    sim.names.n2 = '$& Omar'; sim.roster(sim.member(A.page).room); await until(async () => (await others(A))[0]?.name === '$& Omar'); await B.page.click('#leaveBtn'); ok('nicknames: a player who leaves is named correctly', !!await until(async () => bare(await A.page.textContent('#toast')) === '$& Omar left'), await A.page.textContent('#toast'))
+    await A.page.click('#bPause'); await A.page.click('#bQuit'); await A.ctx.close(); ok('nicknames: none is ever saved', ![...sim.store('n1').store.values()].some(v => /Salma|Omar|Noor/.test(v)))
+    sim.names.n1 = 'Salma Al Harthy'; A = await open(browser, sim, 'n1'); await A.page.waitForSelector('#s-menu.on'); const again = (await prog(A)).points; await createRoom(A); await A.page.click('#roomChip')
+    ok('nicknames: renamed on the profile and reopened: new name, same progress', /Salma Al Harthy/.test(await A.page.textContent('#roster')) && again === points && points >= 20, points + ' then ' + again)
+    await A.page.click('#leaveBtn'); await A.page.click('#bTeam'); await A.page.click('#tMake'); await A.page.waitForSelector('#lStart:not(:disabled)'); ok('nicknames: the team room shows it too', /You – Salma Al Harthy/.test(bare(await A.page.textContent('#lTeams'))))
+    ok('nicknames: no errors', !A.errors.length && !B.errors.length, [...A.errors, ...B.errors].join(' | '))
+  } finally { all.push(A); for (const p of all) await p.ctx.close().catch(() => {}) }
+}
+
 async function rooms(browser) {
-  const sim = new IUSim(), all = []
+  const sim = new IUSim(), all = []; sim.names = { a: 'Salma 7', b: 'فهد', c: 'Zed' }
   const A = await open(browser, sim, 'a'), B = await open(browser, sim, 'b'); all.push(A, B)
   try {
     await toMenu(A); await toMenu(B)
@@ -42,7 +63,7 @@ async function rooms(browser) {
     ok('Arena: in a room the game is in explore mode and counts as playing', await A.page.evaluate(() => NajmGame.mode + '/' + document.documentElement.dataset.iuPlaying) === 'explore/true')
     await joinRoom(B, code.replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d])); ok('Arena: Arabic numerals work in the code box', (await B.page.inputValue('#oCode')).length === 4); await B.page.waitForSelector('#room:not([hidden])')
     ok('Arena: a friend joins by typing the code', !!await until(async () => (await others(A)).length === 1 && (await others(B)).length === 1))
-    ok('Arena: preset names and slots match the website (Falcon, Oryx)', (await others(B))[0]?.name === 'Falcon' && (await others(A))[0]?.name === 'Oryx')
+    ok('Arena: friends see each other\'s IU nickname', (await others(B))[0]?.name === 'Salma 7' && (await others(A))[0]?.name === 'فهد')
     const before = (await others(B))[0]
     await A.page.keyboard.down('KeyW'); await sleep(1200); await A.page.keyboard.up('KeyW'); await sleep(500)
     const after = (await others(B))[0], moved = Math.hypot(after.x - before.x, after.y - before.y)
@@ -73,7 +94,7 @@ async function rooms(browser) {
     ok('Arena: a dropped connection pauses the game', await A.page.evaluate(() => NajmGame.cur + '/' + document.documentElement.dataset.iuPlaying) === 'pause/false')
     await drop; await A.page.click('#bResume')
     ok('Arena: after a dropped connection the player is back in the same room', !!await until(async () => (await others(A)).length === 1 && (await A.page.textContent('#roomCodeBig')) === code && await A.page.evaluate(() => NajmGame.mode) === 'explore', 8000))
-    ok('Arena: the friend sees the player come back with the same name', !!await until(async () => (await others(B)).length === 1 && (await others(B))[0].name === 'Falcon'))
+    ok('Arena: the friend sees the player come back with the same name', !!await until(async () => (await others(B)).length === 1 && (await others(B))[0].name === 'Salma 7'))
     // leaving
     await B.page.click('#leaveBtn')
     ok('Arena: Leave room goes back to the menu', await B.page.isVisible('#s-menu.on') && await B.page.evaluate(() => document.documentElement.dataset.iuPlaying) === 'false')
@@ -143,7 +164,7 @@ async function saves(browser) {
   const browser = await chromium.launch()
   const timed = (p, ms, n) => Promise.race([p, new Promise((_, r) => setTimeout(() => r(Error(n + ' timed out')), ms))])
   try {
-    await timed(rooms(browser), 120000, 'rooms')
+    await Promise.all([timed(rooms(browser), 120000, 'rooms'), timed(nicknames(browser), 90000, 'nicknames')])
     await timed(hooks(browser), 60000, 'hooks')
     await timed(saves(browser), 120000, 'saves')
   } catch (e) { ok('test run', false, e.message) }

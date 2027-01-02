@@ -23,7 +23,7 @@ The game code is shared. Only the packaging, the save storage and the online con
   - *With friends:* one player makes a team room and shares its 4-digit code. Everyone picks a team, and computer camels fill the empty places.
   - *With random players:* the race starts by itself 15 seconds after a second player arrives.
   - Online, all camels are equally strong. One player's game moves the computer camels and calls the result; if that player leaves, the next player's game takes over. If a player drops out, a robot jockey rides on until they return. Results are not checked by a server rule, so they are for fun: upgrade points are each player's own progress and never make a camel faster in an online race.
-- **Explore with friends online:** make a room, share its code (a 4-digit number), and explore together with up to 8 players. Riders get preset names (Falcon, Oryx, Gazelle…), never real names, and talk only with preset friendly phrases. There is no voice chat and no free chat in rooms.
+- **Explore with friends online:** make a room, share its code (a 4-digit number), and explore together with up to 8 players. On the website riders get preset names (Falcon, Oryx, Gazelle…), never real names; on IU Arena they are shown with their IU nickname. They talk only with preset friendly phrases. There is no voice chat and no free chat in rooms.
 - **Upgrades** are bought with race points: 1st 100, 2nd 75, 3rd 50, 4th 25, 5th–8th 10 (3-lap races: 150, 110, 75, 40, 15).
 - **Controls:** WASD or arrow keys, Space for the "Yalla!" boost, E to interact, Esc to pause. Game controllers and touch screens are supported.
 - **Age rules:** players enter their age. Under 7 cannot play. Under 10 only see preset friendly phrases after a race; from 10, a free-text box appears there (only the computer replies). Rooms only have preset phrases. Online races are team races only; an everyone-for-themselves online race is not built yet.
@@ -80,7 +80,7 @@ node tools/sculpt/sprites.js
 
 ## Room codes
 
-A friends' room has a 4-digit number (1000 to 9999), typed with English or Arabic numerals. The website's server hands it out and blocks an address for a minute after 10 wrong tries. On IU Arena the number is part of the room's IU mode (`team-4821`, `explore-4821`), because IU's own codes always have 12 characters; a new room takes another number if somebody is already there. A 4-digit number can be guessed, so rooms only ever show preset names and preset phrases.
+A friends' room has a 4-digit number (1000 to 9999), typed with English or Arabic numerals. The website's server hands it out and blocks an address for a minute after 10 wrong tries. On IU Arena the number is part of the room's IU mode (`team-4821`, `explore-4821`), because IU's own codes always have 12 characters; a new room takes another number if somebody is already there. A 4-digit number can be guessed, so everyone in a room only talks with preset phrases. On IU Arena, somebody who guesses a number can see the IU nicknames in that room. Nicknames come from IU's room events, are shown as plain text and are never saved.
 
 ## Progress
 

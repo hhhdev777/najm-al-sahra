@@ -80,6 +80,7 @@ select,input[type=text]{width:100%;min-height:52px;font-size:18px;border:3px sol
 .ctl{font-size:15px;color:#5b2f24;margin:2px 0}
 .ctl b{color:var(--deep)}
 table{width:100%;border-collapse:collapse;margin:10px 0}
+td{overflow-wrap:anywhere}
 td,th{padding:6px 8px;text-align:start;border-bottom:2px solid #f0dcb8}
 th{font-size:14px;color:#8a5a40}
 tr.me td{background:#ffe0d6;font-weight:800;color:var(--red)}

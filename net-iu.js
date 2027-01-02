@@ -10,6 +10,9 @@ if (iu && typeof iu.join === 'function' && typeof iu.on === 'function') {
   let mode = 'explore', host = null, h = null, code = '', active = false, joined = false, everJoined = false, self = null, mySlot = -1, wantSlot = -1, waitT = 0
   let roster = []                      // ids in the IU room
   const slots = new Map()              // id -> slot, learned from each player's "hi"
+  // Players' IU nicknames, straight from IU's room events. Only ever shown as text: never saved, sent on or used to recognise anybody.
+  const nick = new Map()
+  const cleanName = v => typeof v === 'string' ? [...v.replace(/\p{C}/gu, ' ').replace(/\s+/g, ' ').trim()].slice(0, 24).join('').trim() : ''
   const okId = v => typeof v === 'string' || Number.isInteger(v)
   /* A friends' room has a 4-digit number. IU's own room codes always have 12 characters, so the number is part of the
      room's mode instead ("team-4821"): IU brings players with the same mode together. */
@@ -19,7 +22,7 @@ if (iu && typeof iu.join === 'function' && typeof iu.on === 'function') {
   function fail(e) { active = false; joined = false; clearTimeout(waitT); try { iu.leave() } catch (err) {} h.error(e, false) }
   const free = () => { const used = new Set(slots.values()); if (wantSlot >= 0 && !used.has(wantSlot)) return wantSlot; let s = 0; while (used.has(s)) s++; return s }
 
-  // Each player picks the lowest free slot (colour and preset name) and tells the others with "hi".
+  // Each player picks the lowest free slot (colour) and tells the others with "hi".
   function finishJoin() {
     clearTimeout(waitT); if (!active || joined) return
     mySlot = free(); wantSlot = mySlot; joined = true
@@ -30,11 +33,13 @@ if (iu && typeof iu.join === 'function' && typeof iu.on === 'function') {
   iu.on('room', r => {
     if (!active || !r || !Array.isArray(r.players) || typeof r.mode === 'string' && r.mode !== wanted) return
     self = r.self
+    let renamed = false; for (const p of r.players) if (p && okId(p.id)) { const n = cleanName(p.playerName); if (nick.get(p.id) !== n) { renamed = nick.has(p.id); nick.set(p.id, n) } }
     const newHost = okId(r.host) ? r.host : null, hostMoved = newHost !== host; host = newHost
     const now = r.players.map(p => p && p.id).filter(okId)
     for (const id of roster) if (!now.includes(id) && slots.has(id)) { slots.delete(id); if (joined) h.left(id) }
     roster = now
     if (joined && hostMoved && h.host) h.host(host)
+    if (joined && renamed && h.renamed) h.renamed()
     if (!joined) {                     // ask the players already here which slots they use
       const alone = roster.length < 2
       if (trying === 'create' && !everJoined && !alone) { if (++tries > 12) return fail('failed'); try { iu.leave() } catch (e) {} code = number(); return enter() }   // that number is in use: take another
@@ -77,8 +82,10 @@ if (iu && typeof iu.join === 'function' && typeof iu.on === 'function') {
     codeLen: 4,
     clean: v => String(v).replace(/[\u0660-\u0669\u06f0-\u06f9]/g, d => d.charCodeAt(0) & 15).replace(/\D/g, '').slice(0, 4),   // Arabic numerals too
     show: c => c || '—',
+    // the nickname of a player in the room, also just after they left; '' when IU gives none (the game then says "Player")
+    name: id => nick.get(id) || (id === self ? cleanName(iu.playerName) : ''),
     open(action, handlers) {           // action: {t:'create'}, {t:'join', code} or {t:'quick'} for the public pool; kind: 'explore' (default) or 'team'
-      h = handlers; active = true; joined = false; everJoined = false; slots.clear(); roster = []; wantSlot = -1
+      h = handlers; active = true; nick.clear(); joined = false; everJoined = false; slots.clear(); roster = []; wantSlot = -1
       mode = action.kind === 'team' ? 'team' : 'explore'; tries = 0
       code = action.t === 'create' ? number() : action.code || ''
       trying = action.t === 'create' ? 'create' : /^\d{4}$/.test(code) ? 'join' : ''

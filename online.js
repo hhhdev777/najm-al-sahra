@@ -1,6 +1,7 @@
 /* Najm Al Sahra – online "explore with friends". Shared by both versions:
    the website connects through net-ws.js (the game's own server), the IU Arena build through net-iu.js (IU rooms).
-   Players only see preset names and preset phrases; there is no free chat or voice in rooms. */
+   On the website riders have preset names; on IU Arena they have their IU nicknames. Everyone talks with preset phrases:
+   there is no free chat or voice in rooms. */
 {
 const G = globalThis.NajmGame, NET = globalThis.NajmNet
 if (G && NET) {
@@ -9,9 +10,11 @@ const TAU = Math.PI * 2
 const angDiff = (t, a) => { let d = (t - a) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return d }
 
 /* ---------- text ---------- */
-const OT = G.dict('online'), NAMES = G.dict('riders'), PH = G.dict('roomPhrases')   // lang/<code>.js; riders get preset names, so nobody shares a real name
+const OT = G.dict('online'), NAMES = G.dict('riders'), PH = G.dict('roomPhrases')   // lang/<code>.js
 const tt = (k, v) => G.fill(OT, k, v)
-const nm = slot => NAMES[G.L_()][slot % 8]
+// The name of a rider {id, slot}: the IU nickname on Arena ("Player" without one), a preset name on the website, where nobody shares a real name.
+const who = o => NET.name ? NET.name(o.id) || tt('player') : NAMES[G.L_()][o.slot % 8]
+const iso = name => '\u2068' + name + '\u2069'   // keeps an Arabic name in order inside a Latin sentence, and the other way round
 
 /* ---------- interface ---------- */
 const st = document.createElement('style')
@@ -27,6 +30,7 @@ st.textContent = `
 #roomCodeBig{font-size:24px;font-weight:800;letter-spacing:.1em;color:var(--red);direction:ltr;display:inline-block;text-transform:uppercase}
 #roster{list-style:none;margin:6px 0 10px;padding:0}
 #roster li{display:flex;align-items:center;gap:8px;padding:4px 0;font-weight:700}
+#roster li span{overflow-wrap:anywhere}
 #roster li i{width:14px;height:14px;border-radius:50%;flex:none}
 #roomPanel .btn{font-size:17px;min-height:46px;padding:6px 14px}
 #oPhr{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}#oPhr .btn{flex:1 1 40%;min-height:40px;font-size:15px}`
@@ -69,7 +73,7 @@ const syncOthers = () => { G.net.others.length = 0; for (const o of others.value
 function applyTexts() {
   document.querySelectorAll('[data-ot]').forEach(e => { e.textContent = tt(e.dataset.ot) })
   $('oCode').placeholder = tt('codePh'); $('oCode').setAttribute('aria-label', tt('codePh'))
-  for (const o of others.values()) o.camel.name = nm(o.slot)
+  for (const o of others.values()) o.camel.name = who(o)
   err(errKey); if (G.cur === 'online') renderScreen()
   renderRoom()
 }
@@ -97,9 +101,10 @@ const handlers = {
     if (G.player) G.player.color = G.COLORS[slot % G.COLORS.length]
     syncOthers(); renderRoom()
   },
-  player(p) { addOther(p); syncOthers(); renderRoom(); G.toast(() => tt('joined', { n: nm(p.slot) })); G.beep(740, .08) },
-  left(id) { const o = others.get(id); if (!o) return; others.delete(id); syncOthers(); renderRoom(); G.toast(() => tt('left', { n: nm(o.slot) })) },
+  player(p) { addOther(p); syncOthers(); renderRoom(); G.toast(() => tt('joined', { n: iso(who(p)) })); G.beep(740, .08) },
+  left(id) { const o = others.get(id); if (!o) return; others.delete(id); syncOthers(); renderRoom(); G.toast(() => tt('left', { n: iso(who(o)) })) },
   reslot(s) { slot = s; if (G.player) G.player.color = G.COLORS[slot % G.COLORS.length]; renderRoom() },
+  renamed() { for (const o of others.values()) o.camel.name = who(o); renderRoom() },
   lost() {
     others.clear(); syncOthers(); renderRoom(); G.toast(() => tt('lost'))
     const pb = document.getElementById('bPause')   // pause while the connection is down (the normal pause screen)
@@ -128,7 +133,7 @@ function addOther(p) {
   if (p.id === self || !Number.isInteger(p.slot) || p.slot < 0 || p.slot > 7) return
   const lv = { speed: 0, start: 0, turning: 0, stamina: 0, recovery: 0, yalla: 0, sand: 0, draft: 0 }
   const camel = G.makeCamel({ color: G.COLORS[p.slot % G.COLORS.length], rider: 'human', lv, x: 1305 + (p.slot % 4) * 130, y: 1330 + (p.slot >> 2) * 110, a: -Math.PI / 2 })
-  camel.name = nm(p.slot)
+  camel.name = who(p)
   others.set(p.id, { id: p.id, slot: p.slot, camel, tx: camel.x, ty: camel.y, ta: camel.a, tv: 0, seen: false, lastN: 0 })
 }
 function openRoom(action) {
@@ -155,8 +160,8 @@ function renderRoom() {
     const li = document.createElement('li'), dot = document.createElement('i'), sp = document.createElement('span')
     dot.style.background = color; sp.textContent = label; li.append(dot, sp); ul.append(li)
   }
-  row(G.COLORS[slot % G.COLORS.length], `${tt('you')} – ${nm(slot)}`)
-  for (const o of [...others.values()].sort((a, b) => a.slot - b.slot)) row(o.camel.color, nm(o.slot))
+  row(G.COLORS[slot % G.COLORS.length], `${tt('you')} – ${iso(who({ id: self, slot }))}`)
+  for (const o of [...others.values()].sort((a, b) => a.slot - b.slot)) row(o.camel.color, who(o))
 }
 function sayPhrase(i) {
   if (room === null) return false
@@ -222,7 +227,7 @@ if (T) {
   T.received = async () => heard                                // phrases from other players handled here
 }
 
-globalThis.NajmRooms = { tt, nm }   // texts and preset names, shared with team.js
+globalThis.NajmRooms = { tt, who, iso }   // texts and riders' names, shared with team.js
 G.bootP.then(applyTexts)   // after the save has loaded (the language comes from it)
 }
 }

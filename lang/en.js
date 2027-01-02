@@ -153,6 +153,7 @@ globalThis.NajmLang.en = {
   },
   online: {
     onlineSub: 'Explore with friends',
+    player: 'Player',
     title: 'Play with friends',
     back: 'Back',
     intro: 'Make a room and give its code to your friends, or type a friend\'s code. Then explore the desert together.',

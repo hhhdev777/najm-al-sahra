@@ -4,7 +4,7 @@
 // relayed between real browser windows by this Node process. Not part of the game.
 'use strict'
 
-function pageScript({ account, initial, language }) {
+function pageScript({ account, initial, language, playerName }) {
   const ls = {}, store = new Map(initial)
   let rev = 0
   const emit = (e, d) => (ls[e] || []).forEach(f => { try { f(d) } catch (err) { setTimeout(() => { throw err }) } })
@@ -12,7 +12,7 @@ function pageScript({ account, initial, language }) {
   window.__iuStoreSync = (k, v) => store.set(k, v)
   window.__iuStore = store
   globalThis.IUArena = {
-    gameId: 'local-test-game', language, playerId: 'player-' + account,
+    gameId: 'local-test-game', language, playerName, playerId: 'player-' + account,
     storage: {
       getItem: k => store.has(k) ? store.get(k) : null,
       setItem: (k, v) => { v = String(v); if (v.length > 512 * 1024) throw Error('size'); store.set(k, v); window.__iuRelay('store', { k, v }); setTimeout(() => emit('saved', { rev: ++rev }), 30) }
@@ -27,7 +27,7 @@ function pageScript({ account, initial, language }) {
 }
 
 class IUSim {
-  constructor() { this.accounts = new Map(); this.rooms = new Map(); this.members = new Map(); this.n = 0; this.log = [] }
+  constructor() { this.accounts = new Map(); this.rooms = new Map(); this.members = new Map(); this.n = 0; this.log = []; this.names = {} }   // names: account -> IU nickname
   store(account) { if (!this.accounts.has(account)) this.accounts.set(account, { store: new Map(), pages: new Set() }); return this.accounts.get(account) }
   // Call before page.goto: installs the simulated IUArena in that page.
   async attach(page, account, initial = {}, language = undefined) {
@@ -37,13 +37,13 @@ class IUSim {
     this.members.set(page, me); acc.pages.add(me)
     page.on('close', () => { this.drop(me); acc.pages.delete(me) })
     await page.exposeBinding('__iuRelay', (src, type, payload) => this.relay(me, type, payload))
-    await page.addInitScript(pageScript, { account, initial: [...acc.store], language })
+    await page.addInitScript(pageScript, { account, initial: [...acc.store], language, playerName: this.names[account] })
     return me
   }
   deliver(me, e, d) { me.q = me.q.then(() => me.page.evaluate(([e, d]) => window.__iuDeliver && window.__iuDeliver(e, d), [e, d]).catch(() => {})); return me.q }
   roster(key) {
     const r = this.rooms.get(key); if (!r) return
-    const players = r.list.map(m => ({ id: m.id }))
+    const players = r.list.map(m => ({ id: m.id, playerName: this.names[m.account] }))
     for (const m of r.list) if (m.page) this.deliver(m, 'room', { self: m.id, players, host: players[0] && players[0].id, mode: r.mode, limit: r.limit })
   }
   drop(me) {

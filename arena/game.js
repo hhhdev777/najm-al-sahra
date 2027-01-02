@@ -4560,6 +4560,7 @@ globalThis.NajmLang.en = {
   },
   online: {
     onlineSub: 'Explore with friends',
+    player: 'Player',
     title: 'Play with friends',
     back: 'Back',
     intro: 'Make a room and give its code to your friends, or type a friend\'s code. Then explore the desert together.',
@@ -4811,6 +4812,7 @@ globalThis.NajmLang.ru = {
   },
   online: {
     onlineSub: 'Путешествуй с друзьями',
+    player: 'Игрок',
     title: 'Игра с друзьями',
     back: 'Назад',
     intro: 'Создай комнату и передай её код друзьям или введи код друга. А потом вместе исследуйте пустыню.',
@@ -5061,6 +5063,7 @@ globalThis.NajmLang.ar = {
   },
   online: {
     onlineSub: 'استكشف مع أصدقائك',
+    player: 'لاعب',
     title: 'العب مع أصدقائك',
     back: 'رجوع',
     intro: 'أنشئ غرفة وأعطِ رمزها لأصدقائك، أو اكتب رمز غرفة صديقك. ثم استكشفوا الصحراء معًا.',
@@ -5312,6 +5315,7 @@ globalThis.NajmLang.es = {
   },
   online: {
     onlineSub: 'Explora con amigos',
+    player: 'Jugador',
     title: 'Jugar con amigos',
     back: 'Volver',
     intro: 'Crea una sala y da el código a tus amigos, o escribe el código de un amigo. Después, exploren juntos el desierto.',
@@ -5431,7 +5435,7 @@ const num=n=>lng==='en'?String(n):Number(n).toLocaleString({ar:'ar-OM',ru:'ru-RU
 const PR={};
 // A text with {placeholders}. Texts that depend on a number have one form per plural rule of the language.
 function fill(d,k,v){let s=d[L_()]?.[k]??d.en[k]??k;if(typeof s==='object'){const n=Number(v?.count??0);s=s[(PR[L_()]??=new Intl.PluralRules(L_())).select(n)]??s.other}
-  if(v)for(const x in v)s=s.replace('{'+x+'}',v[x]);return s}
+  if(v)for(const x in v)s=s.replace('{'+x+'}',()=>v[x]);return s}
 // The fort, in both views and on the Fort Hairpin track: half its length, and the foot of its corner towers.
 const FORT={h:240,t:76};
 const PLACES=[{id:'track',x:2700,y:2050,r:210},{id:'oasis',x:1300,y:1060,r:230},{id:'falaj',x:1560,y:640,r:170},{id:'fort',x:2200,y:700,r:400,h:380},{id:'souq',x:2300,y:1420,r:220},{id:'majlis',x:1700,y:1650,r:190},{id:'falcon',x:900,y:1650,r:170},{id:'farm',x:650,y:720,r:240},{id:'dunes',x:600,y:2030,r:230},{id:'dhow',x:3540,y:900,r:220},{id:'turtles',x:3540,y:2400,r:230},{id:'frank',x:330,y:1260,r:220},{id:'camp',x:1520,y:2620,r:240},{id:'roses',x:830,y:400,r:200},{id:'pottery',x:1850,y:1200,r:170},{id:'wadi',x:2860,y:690,r:190},{id:'silver',x:3150,y:1500,r:180}];
@@ -5583,6 +5587,7 @@ function stats(lv){return{top:300*(1+.035*lv.speed),acc:150*(1+.1*lv.start),turn
 function makeCamel(o){const c=Object.assign({x:0,y:0,a:0,v:0,prog:0,lastS:0,boostT:0,ph:Math.random()*6,amp:0,bub:null,wallCd:0,fin:null,mult:1,lane:0},o);c.st=stats(c.lv);c.stam=c.st.smax;return c}
 const cname=c=>c.isP?t('you'):c.name||NAMES[L_()][c.nameI];
 // name label: text and colour (team races show the team's mark and colour)
+const short=n=>{const a=[...n];return a.length>16?a.slice(0,15).join('')+'\u2026':n};   // long nicknames, above the camels only
 const tag=c=>c.team!=null?[TEAMMARK[c.team]+' '+cname(c),TEAMC[c.team]]:[cname(c),c.isP?'#d4202c':'rgba(58,20,16,.75)'];
 const teamScore=ord=>{const r=[0,0];ord.forEach((c,i)=>r[c.team]+=TEAMPTS[i]);return r};
 
@@ -5985,10 +5990,10 @@ function draw(){
   if(mode==='explore'){for(const p of PLACES){const[sx,sy]=scr(p.x,p.y-p.r*.55);if(sx<-80||sx>VW+80||sy<-40||sy>VH+40)continue;const got=S.cards.includes(p.id);pill(sx,sy,(got?'\u2605 ':'')+PT[L_()][p.id][0],got?'rgba(14,127,134,.92)':'rgba(58,20,16,.85)','#fff',15)}}
   const used=[];
   if(mode!=='attract')for(const c of [...camels].sort((a,b)=>(b.isP?1:0)-(a.isP?1:0))){const[sx,sy]=scr(c.x,c.y);
-    if(mode==='race'&&!used.some(([ux,uy])=>Math.abs(ux-sx)<70&&Math.abs(uy-sy)<26)){used.push([sx,sy]);const[tx,bg]=tag(c);pill(sx,sy-40*z,tx,bg,'#fff',c.isP?15:13)}
+    if(mode==='race'&&!used.some(([ux,uy])=>Math.abs(ux-sx)<70&&Math.abs(uy-sy)<26)){used.push([sx,sy]);const[tx,bg]=tag(c);pill(sx,sy-40*z,short(tx),bg,'#fff',c.isP?15:13)}
     if(c.isP&&mode==='race'){g.fillStyle='#d4202c';g.beginPath();g.moveTo(sx-7,sy-40*z+13);g.lineTo(sx+7,sy-40*z+13);g.lineTo(sx,sy-40*z+21);g.fill()}
     if(c.bub){const by=sy-70*z;pill(sx,by,c.bub.txt,'#fff','#d4202c',18)}}
-  if(mode==='explore')for(const c of net.others){const[sx,sy]=scr(c.x,c.y);pill(sx,sy-40*z,c.name,c.color,'#fff',14);if(c.bub)pill(sx,sy-70*z,c.bub.txt,'#fff','#d4202c',18)}
+  if(mode==='explore')for(const c of net.others){const[sx,sy]=scr(c.x,c.y);pill(sx,sy-40*z,short(c.name),c.color,'#fff',14);if(c.bub)pill(sx,sy-70*z,c.bub.txt,'#fff','#d4202c',18)}
   drawMini();
 }
 function drawMini(){
@@ -6132,7 +6137,7 @@ let bootDone;const bootP=new Promise(r=>bootDone=r);
 async function boot(d){await load(d);window.claude?.hot?.snapshot?.(()=>({save:S}));resize();setupRace(true);const l=camels[0];cam.x=l.x;cam.y=l.y;route();bootDone();requestAnimationFrame(t=>{last=t;loop(t)})}
 globalThis.NajmGame={net,t,L_,fill,dict,num,age,toast,show,screens,startExplore,toMenu,makeCamel,COLORS,beep,isTouch,bootP,get player(){return player},get mode(){return mode},get cur(){return cur},
   // for view3d.js: read-only access to what the game draws
-  langRow,startNetRace,backdrop,chatMsg,renderSetup,tag,sunNow,near,TRACK_IDS,PHRASES,TEAMGRID,TEAMC,TEAMMARK,bubble,
+  langRow,startNetRace,backdrop,chatMsg,renderSetup,tag,sunNow,near,TRACK_IDS,PHRASES,TEAMGRID,TEAMC,TEAMMARK,bubble,short,
   FORT,gfx,cname,ptAt,calm,pill,g,PLACES,PT,W,EW,EH,SEA,WADI,FALAJ,EPALMS,DUNES,RED,FRANK,BABY,TPALMS,CROWD,OBST,WALLS,buildTrack,
   get S(){return S},get T(){return T},get S0(){return S0},get SAND(){return SAND},get DATES(){return DATES},get camels(){return camels},get farm(){return farm},get cars(){return cars},get parts(){return parts},get race(){return race},get gp(){return gp},get size(){return[VW,VH,dpr]}};
 /* Test hooks used by IU Arena's automatic checks. They only observe the real game. */
@@ -6740,7 +6745,7 @@ function labels() {
   if (G.mode === 'attract') return
   const all = G.mode === 'race' ? G.camels : G.net.others
   const L = all.filter(c => !c.isP).map(c => [c, project(c.x, (actors.get(c)?.y ?? 0) + 116, c.y)]).filter(q => q[1]).sort((a, b) => a[1][2] - b[1][2])
-  for (const [c, [x, y, d]] of L) { if (d < (G.mode === 'race' ? 900 : 2600) && free(x, y)) { const [tx, bg] = G.mode === 'race' ? G.tag(c) : [c.name, c.color]; G.pill(x, y, tx, bg, '#fff', 13) }; if (c.bub && d < 1200) G.pill(x, y - 28, c.bub.txt, '#fff', '#d4202c', 17) }
+  for (const [c, [x, y, d]] of L) { if (d < (G.mode === 'race' ? 900 : 2600) && free(x, y)) { const [tx, bg] = G.mode === 'race' ? G.tag(c) : [c.name, c.color]; G.pill(x, y, G.short(tx), bg, '#fff', 13) }; if (c.bub && d < 1200) G.pill(x, y - 28, c.bub.txt, '#fff', '#d4202c', 17) }
   const p = G.player; if (p && p.bub) { const q = project(p.x, (actors.get(p)?.y ?? 0) + 122, p.y); if (q) G.pill(q[0], q[1], p.bub.txt, '#fff', '#d4202c', 19) }
   if (G.mode === 'explore') { const PL = G.PLACES.map(o => [o, project(o.x, hAt(o.x, o.y) + (o.h || 150), o.y)]).filter(q => q[1] && q[1][2] < 1900).sort((a, b) => a[1][2] - b[1][2]); for (const [o, [x, y, d]] of PL) { if (!free(x, y)) continue; const got = G.S.cards.includes(o.id); g.globalAlpha = clamp((1900 - d) / 500, .15, 1); G.pill(x, y, (got ? '\u2605 ' : '') + G.PT[G.L_()][o.id][0], got ? 'rgba(14,127,134,.92)' : 'rgba(58,20,16,.85)', '#fff', 15); g.globalAlpha = 1 } }
 }
@@ -6773,6 +6778,9 @@ if (iu && typeof iu.join === 'function' && typeof iu.on === 'function') {
   let mode = 'explore', host = null, h = null, code = '', active = false, joined = false, everJoined = false, self = null, mySlot = -1, wantSlot = -1, waitT = 0
   let roster = []                      // ids in the IU room
   const slots = new Map()              // id -> slot, learned from each player's "hi"
+  // Players' IU nicknames, straight from IU's room events. Only ever shown as text: never saved, sent on or used to recognise anybody.
+  const nick = new Map()
+  const cleanName = v => typeof v === 'string' ? [...v.replace(/\p{C}/gu, ' ').replace(/\s+/g, ' ').trim()].slice(0, 24).join('').trim() : ''
   const okId = v => typeof v === 'string' || Number.isInteger(v)
   /* A friends' room has a 4-digit number. IU's own room codes always have 12 characters, so the number is part of the
      room's mode instead ("team-4821"): IU brings players with the same mode together. */
@@ -6782,7 +6790,7 @@ if (iu && typeof iu.join === 'function' && typeof iu.on === 'function') {
   function fail(e) { active = false; joined = false; clearTimeout(waitT); try { iu.leave() } catch (err) {} h.error(e, false) }
   const free = () => { const used = new Set(slots.values()); if (wantSlot >= 0 && !used.has(wantSlot)) return wantSlot; let s = 0; while (used.has(s)) s++; return s }
 
-  // Each player picks the lowest free slot (colour and preset name) and tells the others with "hi".
+  // Each player picks the lowest free slot (colour) and tells the others with "hi".
   function finishJoin() {
     clearTimeout(waitT); if (!active || joined) return
     mySlot = free(); wantSlot = mySlot; joined = true
@@ -6793,11 +6801,13 @@ if (iu && typeof iu.join === 'function' && typeof iu.on === 'function') {
   iu.on('room', r => {
     if (!active || !r || !Array.isArray(r.players) || typeof r.mode === 'string' && r.mode !== wanted) return
     self = r.self
+    let renamed = false; for (const p of r.players) if (p && okId(p.id)) { const n = cleanName(p.playerName); if (nick.get(p.id) !== n) { renamed = nick.has(p.id); nick.set(p.id, n) } }
     const newHost = okId(r.host) ? r.host : null, hostMoved = newHost !== host; host = newHost
     const now = r.players.map(p => p && p.id).filter(okId)
     for (const id of roster) if (!now.includes(id) && slots.has(id)) { slots.delete(id); if (joined) h.left(id) }
     roster = now
     if (joined && hostMoved && h.host) h.host(host)
+    if (joined && renamed && h.renamed) h.renamed()
     if (!joined) {                     // ask the players already here which slots they use
       const alone = roster.length < 2
       if (trying === 'create' && !everJoined && !alone) { if (++tries > 12) return fail('failed'); try { iu.leave() } catch (e) {} code = number(); return enter() }   // that number is in use: take another
@@ -6840,8 +6850,10 @@ if (iu && typeof iu.join === 'function' && typeof iu.on === 'function') {
     codeLen: 4,
     clean: v => String(v).replace(/[\u0660-\u0669\u06f0-\u06f9]/g, d => d.charCodeAt(0) & 15).replace(/\D/g, '').slice(0, 4),   // Arabic numerals too
     show: c => c || '—',
+    // the nickname of a player in the room, also just after they left; '' when IU gives none (the game then says "Player")
+    name: id => nick.get(id) || (id === self ? cleanName(iu.playerName) : ''),
     open(action, handlers) {           // action: {t:'create'}, {t:'join', code} or {t:'quick'} for the public pool; kind: 'explore' (default) or 'team'
-      h = handlers; active = true; joined = false; everJoined = false; slots.clear(); roster = []; wantSlot = -1
+      h = handlers; active = true; nick.clear(); joined = false; everJoined = false; slots.clear(); roster = []; wantSlot = -1
       mode = action.kind === 'team' ? 'team' : 'explore'; tries = 0
       code = action.t === 'create' ? number() : action.code || ''
       trying = action.t === 'create' ? 'create' : /^\d{4}$/.test(code) ? 'join' : ''
@@ -6856,7 +6868,8 @@ if (iu && typeof iu.join === 'function' && typeof iu.on === 'function') {
 
 /* Najm Al Sahra – online "explore with friends". Shared by both versions:
    the website connects through net-ws.js (the game's own server), the IU Arena build through net-iu.js (IU rooms).
-   Players only see preset names and preset phrases; there is no free chat or voice in rooms. */
+   On the website riders have preset names; on IU Arena they have their IU nicknames. Everyone talks with preset phrases:
+   there is no free chat or voice in rooms. */
 {
 const G = globalThis.NajmGame, NET = globalThis.NajmNet
 if (G && NET) {
@@ -6865,9 +6878,11 @@ const TAU = Math.PI * 2
 const angDiff = (t, a) => { let d = (t - a) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return d }
 
 /* ---------- text ---------- */
-const OT = G.dict('online'), NAMES = G.dict('riders'), PH = G.dict('roomPhrases')   // lang/<code>.js; riders get preset names, so nobody shares a real name
+const OT = G.dict('online'), NAMES = G.dict('riders'), PH = G.dict('roomPhrases')   // lang/<code>.js
 const tt = (k, v) => G.fill(OT, k, v)
-const nm = slot => NAMES[G.L_()][slot % 8]
+// The name of a rider {id, slot}: the IU nickname on Arena ("Player" without one), a preset name on the website, where nobody shares a real name.
+const who = o => NET.name ? NET.name(o.id) || tt('player') : NAMES[G.L_()][o.slot % 8]
+const iso = name => '\u2068' + name + '\u2069'   // keeps an Arabic name in order inside a Latin sentence, and the other way round
 
 /* ---------- interface ---------- */
 const st = document.createElement('style')
@@ -6883,6 +6898,7 @@ st.textContent = `
 #roomCodeBig{font-size:24px;font-weight:800;letter-spacing:.1em;color:var(--red);direction:ltr;display:inline-block;text-transform:uppercase}
 #roster{list-style:none;margin:6px 0 10px;padding:0}
 #roster li{display:flex;align-items:center;gap:8px;padding:4px 0;font-weight:700}
+#roster li span{overflow-wrap:anywhere}
 #roster li i{width:14px;height:14px;border-radius:50%;flex:none}
 #roomPanel .btn{font-size:17px;min-height:46px;padding:6px 14px}
 #oPhr{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}#oPhr .btn{flex:1 1 40%;min-height:40px;font-size:15px}`
@@ -6925,7 +6941,7 @@ const syncOthers = () => { G.net.others.length = 0; for (const o of others.value
 function applyTexts() {
   document.querySelectorAll('[data-ot]').forEach(e => { e.textContent = tt(e.dataset.ot) })
   $('oCode').placeholder = tt('codePh'); $('oCode').setAttribute('aria-label', tt('codePh'))
-  for (const o of others.values()) o.camel.name = nm(o.slot)
+  for (const o of others.values()) o.camel.name = who(o)
   err(errKey); if (G.cur === 'online') renderScreen()
   renderRoom()
 }
@@ -6953,9 +6969,10 @@ const handlers = {
     if (G.player) G.player.color = G.COLORS[slot % G.COLORS.length]
     syncOthers(); renderRoom()
   },
-  player(p) { addOther(p); syncOthers(); renderRoom(); G.toast(() => tt('joined', { n: nm(p.slot) })); G.beep(740, .08) },
-  left(id) { const o = others.get(id); if (!o) return; others.delete(id); syncOthers(); renderRoom(); G.toast(() => tt('left', { n: nm(o.slot) })) },
+  player(p) { addOther(p); syncOthers(); renderRoom(); G.toast(() => tt('joined', { n: iso(who(p)) })); G.beep(740, .08) },
+  left(id) { const o = others.get(id); if (!o) return; others.delete(id); syncOthers(); renderRoom(); G.toast(() => tt('left', { n: iso(who(o)) })) },
   reslot(s) { slot = s; if (G.player) G.player.color = G.COLORS[slot % G.COLORS.length]; renderRoom() },
+  renamed() { for (const o of others.values()) o.camel.name = who(o); renderRoom() },
   lost() {
     others.clear(); syncOthers(); renderRoom(); G.toast(() => tt('lost'))
     const pb = document.getElementById('bPause')   // pause while the connection is down (the normal pause screen)
@@ -6984,7 +7001,7 @@ function addOther(p) {
   if (p.id === self || !Number.isInteger(p.slot) || p.slot < 0 || p.slot > 7) return
   const lv = { speed: 0, start: 0, turning: 0, stamina: 0, recovery: 0, yalla: 0, sand: 0, draft: 0 }
   const camel = G.makeCamel({ color: G.COLORS[p.slot % G.COLORS.length], rider: 'human', lv, x: 1305 + (p.slot % 4) * 130, y: 1330 + (p.slot >> 2) * 110, a: -Math.PI / 2 })
-  camel.name = nm(p.slot)
+  camel.name = who(p)
   others.set(p.id, { id: p.id, slot: p.slot, camel, tx: camel.x, ty: camel.y, ta: camel.a, tv: 0, seen: false, lastN: 0 })
 }
 function openRoom(action) {
@@ -7011,8 +7028,8 @@ function renderRoom() {
     const li = document.createElement('li'), dot = document.createElement('i'), sp = document.createElement('span')
     dot.style.background = color; sp.textContent = label; li.append(dot, sp); ul.append(li)
   }
-  row(G.COLORS[slot % G.COLORS.length], `${tt('you')} – ${nm(slot)}`)
-  for (const o of [...others.values()].sort((a, b) => a.slot - b.slot)) row(o.camel.color, nm(o.slot))
+  row(G.COLORS[slot % G.COLORS.length], `${tt('you')} – ${iso(who({ id: self, slot }))}`)
+  for (const o of [...others.values()].sort((a, b) => a.slot - b.slot)) row(o.camel.color, who(o))
 }
 function sayPhrase(i) {
   if (room === null) return false
@@ -7078,7 +7095,7 @@ if (T) {
   T.received = async () => heard                                // phrases from other players handled here
 }
 
-globalThis.NajmRooms = { tt, nm }   // texts and preset names, shared with team.js
+globalThis.NajmRooms = { tt, who, iso }   // texts and riders' names, shared with team.js
 G.bootP.then(applyTexts)   // after the save has loaded (the language comes from it)
 }
 }
@@ -7112,7 +7129,7 @@ st.textContent = `
 .tcols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
 .tcol{background:#fff;border-radius:18px;border:3px solid var(--tc);overflow:hidden;display:flex;flex-direction:column}
 .tcol h3{margin:0;color:#fff;padding:6px 12px;font-size:19px}
-.tcol ul{list-style:none;margin:0;padding:6px 12px;flex:1}.tcol li{padding:3px 0;font-weight:700;color:var(--deep)}.tcol li.cpu{font-weight:500;color:#7a5a4a}
+.tcol ul{list-style:none;margin:0;padding:6px 12px;flex:1}.tcol li{overflow-wrap:anywhere;padding:3px 0;font-weight:700;color:var(--deep)}.tcol li.cpu{font-weight:500;color:#7a5a4a}
 .tcol .btn{margin:4px 10px 12px;min-height:46px;font-size:17px;padding:4px 10px;background:var(--tc);box-shadow:0 5px 0 var(--td)}
 #lMsg{font-weight:800;font-size:19px;color:var(--teal);margin:14px 0 8px;text-align:center;min-height:1.4em}
 #lFeed{min-height:1.4em;font-size:16px;margin-top:4px}
@@ -7145,6 +7162,8 @@ const newLob = () => ({ track: G.S.track, laps: G.S.laps, sun: G.S.sunset ? 1 : 
 let lob = { track: 'oval', laps: 2, sun: 0, teams: new Map(), racing: false, rid: 0, go: -1 }   // the player's own choices are filled in on joining, once the save has loaded
 const send = m => NET.send({ ...m, n: ++seq })
 const bySlot = s => [...others.values()].find(o => o.slot === s)
+// the name of the player in a place; a camel whose player left keeps the name it had
+const was = new Map(), nameOf = s => { const o = s === slot ? { id: self, slot } : bySlot(s); if (o) was.set(s, { id: o.id, slot: s }); return R.who(was.get(s) || { slot: s }) }
 const inRace = () => inRoom && G.mode === 'race' && !!G.race.net
 const live = () => inRace() && !G.race.shown
 const mine = () => G.race.net.rid
@@ -7167,12 +7186,13 @@ const handlers = {
     if (!j.again) { lob = newLob(); lastRid = 0; G.backdrop('lobby'); fed = ''; feedText() }
     comeBack(); render()
   },
-  player(p) { add(p); note(() => tt('joined', { n: R.nm(p.slot) })); if (G.cur === 'lobby') G.beep(740, .08); teams() },
+  player(p) { add(p); note(() => tt('joined', { n: R.iso(R.who(p)) })); if (G.cur === 'lobby') G.beep(740, .08); teams(); names() },
   left(id) {
     const o = others.get(id); if (!o) return; others.delete(id)
-    const why = live() && camelOf(o.slot) ? 'robot' : 'left'; note(() => tt(why, { n: R.nm(o.slot) })); teams()
+    const why = live() && camelOf(o.slot) ? 'robot' : 'left'; note(() => tt(why, { n: R.iso(R.who(o)) })); teams()
   },
   reslot(s) { const t = lob.teams.get(slot); lob.teams.delete(slot); slot = s; if (t !== undefined) lob.teams.set(s, t); render() },
+  renamed() { names(); render() },
   host(id) { hostId = id; teams() },
   lost() {
     others.clear(); G.toast(() => tt('lost'))
@@ -7266,7 +7286,7 @@ const MSG = {
   },
   phrase(m, o) {
     if (!int(m.i, 0, 5) || now() - o.said < .5) return
-    o.said = now(); heardPhrases++; const txt = () => phrases()[m.i], n = () => R.nm(o.slot)
+    o.said = now(); heardPhrases++; const txt = () => phrases()[m.i], n = () => R.who(o)
     if (G.cur === 'res' && G.race.net) G.chatMsg(n, txt, false)
     else if (live()) { const c = camelOf(o.slot); if (c) G.bubble(c, txt) }
     else feed(() => n() + ': ' + txt())
@@ -7316,7 +7336,7 @@ function begin(m) {
   G.startNetRace({ net: { rid: m.rid }, me, track: m.track, laps: m.laps, sun: m.sun, grid: m.grid.map(e => ({ slot: e[0], team: e[1], nameI: e[2] })) })
   names(); control()
 }
-function names() { if (inRace()) for (const c of G.camels) if (c.slot >= 0) c.name = R.nm(c.slot) }
+function names() { if (inRace()) for (const c of G.camels) if (c.slot >= 0) c.name = nameOf(c.slot) }
 // who moves which camel: players their own, the leader the computer camels and those without a player
 function control() {
   const lead = leading()
@@ -7355,7 +7375,7 @@ function render() {
   if (!inRoom) return
   message(); const lead = leading() && !lob.racing
   // rebuild the buttons only when something changed, so a tap is never lost
-  const key = JSON.stringify([G.L_(), code, pub, lead, known, slot, [...lob.teams], lob.track, lob.laps, lob.sun, lob.racing, [...others.values()].map(o => [o.slot, o.away])])
+  const key = JSON.stringify([G.L_(), code, pub, lead, known, slot, [...lob.teams], lob.track, lob.laps, lob.sun, lob.racing, [...others.values()].map(o => [o.slot, o.away]), [...lob.teams.keys()].map(nameOf)])
   if (key === seen) return; seen = key
   $('lTitle').textContent = tt(pub ? 'pub' : 'room'); $('lShare').hidden = pub; $('lCode').textContent = NET.show(code)
   const box = $('lTeams'); box.textContent = ''
@@ -7363,7 +7383,7 @@ function render() {
     const col = document.createElement('div'), h = document.createElement('h3'), ul = document.createElement('ul'); col.className = 'tcol tm' + t
     h.textContent = G.TEAMMARK[t] + ' ' + G.t('tm' + t)
     const list = [...lob.teams].filter(e => e[1] === t).map(e => e[0]).sort()
-    for (let i = 0; i < 4; i++) { const li = document.createElement('li'), s = list[i]; if (s === undefined) { li.className = 'cpu'; li.textContent = '\u{1F916} ' + tt('computer') } else li.textContent = '\u{1F42A} ' + (s === slot ? `${tt('you')} – ${R.nm(s)}` : R.nm(s)); ul.append(li) }
+    for (let i = 0; i < 4; i++) { const li = document.createElement('li'), s = list[i]; if (s === undefined) { li.className = 'cpu'; li.textContent = '\u{1F916} ' + tt('computer') } else li.textContent = '\u{1F42A} ' + (s === slot ? `${tt('you')} – ${R.iso(nameOf(s))}` : nameOf(s)); ul.append(li) }
     col.append(h, ul)
     if (known && !lob.racing && lob.teams.get(slot) !== t) { const full = list.length >= 4, b = btn(tt(full ? 'fullTeam' : 'joinTeam'), null, full, () => leading() ? setTeam(slot, t) : send({ t: 'pick', team: t })); b.dataset.pick = t; col.append(b) }
     box.append(col)
@@ -7378,7 +7398,7 @@ function render() {
 function message() {
   const left = lob.go >= 0 ? Math.max(0, Math.ceil(lob.goAt - now())) : -1, lead = leading()
   const id = leaderId(), o = others.get(id)
-  $('lMsg').textContent = !known ? tt('syncing') : lob.racing ? tt('racing') : left >= 0 ? tt('go', { n: G.num(left) }) : lead ? tt(pub && !others.size ? 'waitMore' : 'iStart') : tt('waitStart', { n: o ? R.nm(o.slot) : '…' })
+  $('lMsg').textContent = !known ? tt('syncing') : lob.racing ? tt('racing') : left >= 0 ? tt('go', { n: G.num(left) }) : lead ? tt(pub && !others.size ? 'waitMore' : 'iStart') : tt('waitStart', { n: o ? R.iso(R.who(o)) : '…' })
 }
 function say(i) {
   if (!inRoom || now() - phT < .7) return false

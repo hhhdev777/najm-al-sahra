@@ -22,7 +22,7 @@ const num=n=>lng==='en'?String(n):Number(n).toLocaleString({ar:'ar-OM',ru:'ru-RU
 const PR={};
 // A text with {placeholders}. Texts that depend on a number have one form per plural rule of the language.
 function fill(d,k,v){let s=d[L_()]?.[k]??d.en[k]??k;if(typeof s==='object'){const n=Number(v?.count??0);s=s[(PR[L_()]??=new Intl.PluralRules(L_())).select(n)]??s.other}
-  if(v)for(const x in v)s=s.replace('{'+x+'}',v[x]);return s}
+  if(v)for(const x in v)s=s.replace('{'+x+'}',()=>v[x]);return s}
 // The fort, in both views and on the Fort Hairpin track: half its length, and the foot of its corner towers.
 const FORT={h:240,t:76};
 const PLACES=[{id:'track',x:2700,y:2050,r:210},{id:'oasis',x:1300,y:1060,r:230},{id:'falaj',x:1560,y:640,r:170},{id:'fort',x:2200,y:700,r:400,h:380},{id:'souq',x:2300,y:1420,r:220},{id:'majlis',x:1700,y:1650,r:190},{id:'falcon',x:900,y:1650,r:170},{id:'farm',x:650,y:720,r:240},{id:'dunes',x:600,y:2030,r:230},{id:'dhow',x:3540,y:900,r:220},{id:'turtles',x:3540,y:2400,r:230},{id:'frank',x:330,y:1260,r:220},{id:'camp',x:1520,y:2620,r:240},{id:'roses',x:830,y:400,r:200},{id:'pottery',x:1850,y:1200,r:170},{id:'wadi',x:2860,y:690,r:190},{id:'silver',x:3150,y:1500,r:180}];
@@ -174,6 +174,7 @@ function stats(lv){return{top:300*(1+.035*lv.speed),acc:150*(1+.1*lv.start),turn
 function makeCamel(o){const c=Object.assign({x:0,y:0,a:0,v:0,prog:0,lastS:0,boostT:0,ph:Math.random()*6,amp:0,bub:null,wallCd:0,fin:null,mult:1,lane:0},o);c.st=stats(c.lv);c.stam=c.st.smax;return c}
 const cname=c=>c.isP?t('you'):c.name||NAMES[L_()][c.nameI];
 // name label: text and colour (team races show the team's mark and colour)
+const short=n=>{const a=[...n];return a.length>16?a.slice(0,15).join('')+'\u2026':n};   // long nicknames, above the camels only
 const tag=c=>c.team!=null?[TEAMMARK[c.team]+' '+cname(c),TEAMC[c.team]]:[cname(c),c.isP?'#d4202c':'rgba(58,20,16,.75)'];
 const teamScore=ord=>{const r=[0,0];ord.forEach((c,i)=>r[c.team]+=TEAMPTS[i]);return r};
 
@@ -576,10 +577,10 @@ function draw(){
   if(mode==='explore'){for(const p of PLACES){const[sx,sy]=scr(p.x,p.y-p.r*.55);if(sx<-80||sx>VW+80||sy<-40||sy>VH+40)continue;const got=S.cards.includes(p.id);pill(sx,sy,(got?'\u2605 ':'')+PT[L_()][p.id][0],got?'rgba(14,127,134,.92)':'rgba(58,20,16,.85)','#fff',15)}}
   const used=[];
   if(mode!=='attract')for(const c of [...camels].sort((a,b)=>(b.isP?1:0)-(a.isP?1:0))){const[sx,sy]=scr(c.x,c.y);
-    if(mode==='race'&&!used.some(([ux,uy])=>Math.abs(ux-sx)<70&&Math.abs(uy-sy)<26)){used.push([sx,sy]);const[tx,bg]=tag(c);pill(sx,sy-40*z,tx,bg,'#fff',c.isP?15:13)}
+    if(mode==='race'&&!used.some(([ux,uy])=>Math.abs(ux-sx)<70&&Math.abs(uy-sy)<26)){used.push([sx,sy]);const[tx,bg]=tag(c);pill(sx,sy-40*z,short(tx),bg,'#fff',c.isP?15:13)}
     if(c.isP&&mode==='race'){g.fillStyle='#d4202c';g.beginPath();g.moveTo(sx-7,sy-40*z+13);g.lineTo(sx+7,sy-40*z+13);g.lineTo(sx,sy-40*z+21);g.fill()}
     if(c.bub){const by=sy-70*z;pill(sx,by,c.bub.txt,'#fff','#d4202c',18)}}
-  if(mode==='explore')for(const c of net.others){const[sx,sy]=scr(c.x,c.y);pill(sx,sy-40*z,c.name,c.color,'#fff',14);if(c.bub)pill(sx,sy-70*z,c.bub.txt,'#fff','#d4202c',18)}
+  if(mode==='explore')for(const c of net.others){const[sx,sy]=scr(c.x,c.y);pill(sx,sy-40*z,short(c.name),c.color,'#fff',14);if(c.bub)pill(sx,sy-70*z,c.bub.txt,'#fff','#d4202c',18)}
   drawMini();
 }
 function drawMini(){
@@ -723,7 +724,7 @@ let bootDone;const bootP=new Promise(r=>bootDone=r);
 async function boot(d){await load(d);window.claude?.hot?.snapshot?.(()=>({save:S}));resize();setupRace(true);const l=camels[0];cam.x=l.x;cam.y=l.y;route();bootDone();requestAnimationFrame(t=>{last=t;loop(t)})}
 globalThis.NajmGame={net,t,L_,fill,dict,num,age,toast,show,screens,startExplore,toMenu,makeCamel,COLORS,beep,isTouch,bootP,get player(){return player},get mode(){return mode},get cur(){return cur},
   // for view3d.js: read-only access to what the game draws
-  langRow,startNetRace,backdrop,chatMsg,renderSetup,tag,sunNow,near,TRACK_IDS,PHRASES,TEAMGRID,TEAMC,TEAMMARK,bubble,
+  langRow,startNetRace,backdrop,chatMsg,renderSetup,tag,sunNow,near,TRACK_IDS,PHRASES,TEAMGRID,TEAMC,TEAMMARK,bubble,short,
   FORT,gfx,cname,ptAt,calm,pill,g,PLACES,PT,W,EW,EH,SEA,WADI,FALAJ,EPALMS,DUNES,RED,FRANK,BABY,TPALMS,CROWD,OBST,WALLS,buildTrack,
   get S(){return S},get T(){return T},get S0(){return S0},get SAND(){return SAND},get DATES(){return DATES},get camels(){return camels},get farm(){return farm},get cars(){return cars},get parts(){return parts},get race(){return race},get gp(){return gp},get size(){return[VW,VH,dpr]}};
 /* Test hooks used by IU Arena's automatic checks. They only observe the real game. */

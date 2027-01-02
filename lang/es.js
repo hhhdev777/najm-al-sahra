@@ -154,6 +154,7 @@ globalThis.NajmLang.es = {
   },
   online: {
     onlineSub: 'Explora con amigos',
+    player: 'Jugador',
     title: 'Jugar con amigos',
     back: 'Volver',
     intro: 'Crea una sala y da el código a tus amigos, o escribe el código de un amigo. Después, exploren juntos el desierto.',

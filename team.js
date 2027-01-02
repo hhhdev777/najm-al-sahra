@@ -27,7 +27,7 @@ st.textContent = `
 .tcols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
 .tcol{background:#fff;border-radius:18px;border:3px solid var(--tc);overflow:hidden;display:flex;flex-direction:column}
 .tcol h3{margin:0;color:#fff;padding:6px 12px;font-size:19px}
-.tcol ul{list-style:none;margin:0;padding:6px 12px;flex:1}.tcol li{padding:3px 0;font-weight:700;color:var(--deep)}.tcol li.cpu{font-weight:500;color:#7a5a4a}
+.tcol ul{list-style:none;margin:0;padding:6px 12px;flex:1}.tcol li{overflow-wrap:anywhere;padding:3px 0;font-weight:700;color:var(--deep)}.tcol li.cpu{font-weight:500;color:#7a5a4a}
 .tcol .btn{margin:4px 10px 12px;min-height:46px;font-size:17px;padding:4px 10px;background:var(--tc);box-shadow:0 5px 0 var(--td)}
 #lMsg{font-weight:800;font-size:19px;color:var(--teal);margin:14px 0 8px;text-align:center;min-height:1.4em}
 #lFeed{min-height:1.4em;font-size:16px;margin-top:4px}
@@ -60,6 +60,8 @@ const newLob = () => ({ track: G.S.track, laps: G.S.laps, sun: G.S.sunset ? 1 : 
 let lob = { track: 'oval', laps: 2, sun: 0, teams: new Map(), racing: false, rid: 0, go: -1 }   // the player's own choices are filled in on joining, once the save has loaded
 const send = m => NET.send({ ...m, n: ++seq })
 const bySlot = s => [...others.values()].find(o => o.slot === s)
+// the name of the player in a place; a camel whose player left keeps the name it had
+const was = new Map(), nameOf = s => { const o = s === slot ? { id: self, slot } : bySlot(s); if (o) was.set(s, { id: o.id, slot: s }); return R.who(was.get(s) || { slot: s }) }
 const inRace = () => inRoom && G.mode === 'race' && !!G.race.net
 const live = () => inRace() && !G.race.shown
 const mine = () => G.race.net.rid
@@ -82,12 +84,13 @@ const handlers = {
     if (!j.again) { lob = newLob(); lastRid = 0; G.backdrop('lobby'); fed = ''; feedText() }
     comeBack(); render()
   },
-  player(p) { add(p); note(() => tt('joined', { n: R.nm(p.slot) })); if (G.cur === 'lobby') G.beep(740, .08); teams() },
+  player(p) { add(p); note(() => tt('joined', { n: R.iso(R.who(p)) })); if (G.cur === 'lobby') G.beep(740, .08); teams(); names() },
   left(id) {
     const o = others.get(id); if (!o) return; others.delete(id)
-    const why = live() && camelOf(o.slot) ? 'robot' : 'left'; note(() => tt(why, { n: R.nm(o.slot) })); teams()
+    const why = live() && camelOf(o.slot) ? 'robot' : 'left'; note(() => tt(why, { n: R.iso(R.who(o)) })); teams()
   },
   reslot(s) { const t = lob.teams.get(slot); lob.teams.delete(slot); slot = s; if (t !== undefined) lob.teams.set(s, t); render() },
+  renamed() { names(); render() },
   host(id) { hostId = id; teams() },
   lost() {
     others.clear(); G.toast(() => tt('lost'))
@@ -181,7 +184,7 @@ const MSG = {
   },
   phrase(m, o) {
     if (!int(m.i, 0, 5) || now() - o.said < .5) return
-    o.said = now(); heardPhrases++; const txt = () => phrases()[m.i], n = () => R.nm(o.slot)
+    o.said = now(); heardPhrases++; const txt = () => phrases()[m.i], n = () => R.who(o)
     if (G.cur === 'res' && G.race.net) G.chatMsg(n, txt, false)
     else if (live()) { const c = camelOf(o.slot); if (c) G.bubble(c, txt) }
     else feed(() => n() + ': ' + txt())
@@ -231,7 +234,7 @@ function begin(m) {
   G.startNetRace({ net: { rid: m.rid }, me, track: m.track, laps: m.laps, sun: m.sun, grid: m.grid.map(e => ({ slot: e[0], team: e[1], nameI: e[2] })) })
   names(); control()
 }
-function names() { if (inRace()) for (const c of G.camels) if (c.slot >= 0) c.name = R.nm(c.slot) }
+function names() { if (inRace()) for (const c of G.camels) if (c.slot >= 0) c.name = nameOf(c.slot) }
 // who moves which camel: players their own, the leader the computer camels and those without a player
 function control() {
   const lead = leading()
@@ -270,7 +273,7 @@ function render() {
   if (!inRoom) return
   message(); const lead = leading() && !lob.racing
   // rebuild the buttons only when something changed, so a tap is never lost
-  const key = JSON.stringify([G.L_(), code, pub, lead, known, slot, [...lob.teams], lob.track, lob.laps, lob.sun, lob.racing, [...others.values()].map(o => [o.slot, o.away])])
+  const key = JSON.stringify([G.L_(), code, pub, lead, known, slot, [...lob.teams], lob.track, lob.laps, lob.sun, lob.racing, [...others.values()].map(o => [o.slot, o.away]), [...lob.teams.keys()].map(nameOf)])
   if (key === seen) return; seen = key
   $('lTitle').textContent = tt(pub ? 'pub' : 'room'); $('lShare').hidden = pub; $('lCode').textContent = NET.show(code)
   const box = $('lTeams'); box.textContent = ''
@@ -278,7 +281,7 @@ function render() {
     const col = document.createElement('div'), h = document.createElement('h3'), ul = document.createElement('ul'); col.className = 'tcol tm' + t
     h.textContent = G.TEAMMARK[t] + ' ' + G.t('tm' + t)
     const list = [...lob.teams].filter(e => e[1] === t).map(e => e[0]).sort()
-    for (let i = 0; i < 4; i++) { const li = document.createElement('li'), s = list[i]; if (s === undefined) { li.className = 'cpu'; li.textContent = '\u{1F916} ' + tt('computer') } else li.textContent = '\u{1F42A} ' + (s === slot ? `${tt('you')} – ${R.nm(s)}` : R.nm(s)); ul.append(li) }
+    for (let i = 0; i < 4; i++) { const li = document.createElement('li'), s = list[i]; if (s === undefined) { li.className = 'cpu'; li.textContent = '\u{1F916} ' + tt('computer') } else li.textContent = '\u{1F42A} ' + (s === slot ? `${tt('you')} – ${R.iso(nameOf(s))}` : nameOf(s)); ul.append(li) }
     col.append(h, ul)
     if (known && !lob.racing && lob.teams.get(slot) !== t) { const full = list.length >= 4, b = btn(tt(full ? 'fullTeam' : 'joinTeam'), null, full, () => leading() ? setTeam(slot, t) : send({ t: 'pick', team: t })); b.dataset.pick = t; col.append(b) }
     box.append(col)
@@ -293,7 +296,7 @@ function render() {
 function message() {
   const left = lob.go >= 0 ? Math.max(0, Math.ceil(lob.goAt - now())) : -1, lead = leading()
   const id = leaderId(), o = others.get(id)
-  $('lMsg').textContent = !known ? tt('syncing') : lob.racing ? tt('racing') : left >= 0 ? tt('go', { n: G.num(left) }) : lead ? tt(pub && !others.size ? 'waitMore' : 'iStart') : tt('waitStart', { n: o ? R.nm(o.slot) : '…' })
+  $('lMsg').textContent = !known ? tt('syncing') : lob.racing ? tt('racing') : left >= 0 ? tt('go', { n: G.num(left) }) : lead ? tt(pub && !others.size ? 'waitMore' : 'iStart') : tt('waitStart', { n: o ? R.iso(R.who(o)) : '…' })
 }
 function say(i) {
   if (!inRoom || now() - phT < .7) return false
