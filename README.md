@@ -38,6 +38,7 @@ The game code is shared. Only the packaging, the save storage and the online con
 | `team.js` | Online team race: rooms, teams and the shared race (shared by both packages) |
 | `demo.js` | The 29-second trailer for IU Arena's recorder, played by the real game. Off in normal play; see `IU-VIDEO.md` |
 | `gfx3d.js` | The look of the 3D view: surfaces, HDR sky, shadows, water, particles, and the last pass over the picture |
+| `atlas.js`, `lang/*-atlas.js` | The Culture Atlas: customs, words and practice, in four languages |
 | `photos/` | Real photos for the fact cards, with credits in `PHOTOS.md` |
 | `view3d.js` | The 3D view (shared by both packages). It only draws; the rules stay in `game.js` |
 | `camel3d.js` | Camels, riders and people in 3D: fur, wool and linen, the bones, and the way a camel paces and gallops |
@@ -113,6 +114,7 @@ npm test
 | `tests/iu-check.js` | Arena package: IU rooms (codes, joining, movement, phrases, repeated messages, full rooms, separate rooms, reconnecting, leaving), the multiplayer test hooks, two accounts, another device, older saves, stale windows |
 | `tests/parity-check.js` | The website version and the Arena package side by side in every scene at both sizes, with IU's `checkParity`, a 2D canvas check, and paired screenshots in `tests/out/parity/` |
 | `tests/view3d-check.js` | The 3D view on the Arena package: camera, steering, mouse, touch, switching, solid walls, a full race, a sandboxed frame, two friends in a room, and a browser without WebGL |
+| `tests/atlas-check.js` | The Culture Atlas in every language at both sizes (every page and question, points once, a fresh window) and the open fort: gate, walls, people, well, date store, lookout, lost things. Pictures in `tests/out/atlas/` |
 | `tests/team-check.js` | Team race: a full race with the computer, then with friends and random players on the real server and in simulated IU rooms, including leaving, reconnecting, a hidden page, late players and false messages |
 | `tests/lang-check.js` | Languages: the four dictionaries compared without fallback, every screen, a race and the results in each language at both sizes (clipped, overlapping or untranslated text), Auto, switching during play, storage, and IU's `setLanguage` hook. Pictures in `tests/out/lang/` |
 | `tests/demo-check.js` | The trailer: IU's format, the same pictures in two recordings and in any order, full-size opaque pictures, no saves, points or connections, and nothing of it in normal play |

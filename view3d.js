@@ -81,7 +81,7 @@ function flag(m, x, y, z, s = 1, h = 95) {            // Omani flag colours, as 
 let folk = []
 function person(m, x, y, z, ry, robe = '#fdfaf2', sit = false, cap = '#ffffff', band = '#d4202c') { folk.push([x, y, z, ry, robe, sit, band]) }
 function people(g) { for (const [x, y, z, ry, robe, sit, band] of folk) { const q = new X.Mesh(A.geo(sit ? 'sitter' : 'person'), A.material(robe, band)); q.position.set(x, y, z); q.rotation.y = ry; q.scale.setScalar(.86); q.castShadow = q.receiveShadow = true; g.add(q) } folk = [] }
-function fort(m, x, z) {                             // after the great forts of Nizwa and Bahla: sloping mud-brick walls, round towers, one huge tower inside
+function fort(m, x, z, open = false) {                             // after the great forts of Nizwa and Bahla: sloping mud-brick walls, round towers, one huge tower inside
   const H = G.FORT.h, R = G.FORT.t, MUD = '#cfa274', DARK = '#b98a5b', LIGHT = '#dcb588', WOOD = '#5a3420', GOLDEN = '#d9a441'
   // a stepped battlement tooth
   const tooth = (x, y, z, w, a = 0) => { m.box(x, y + 9, z, w, 18, w, LIGHT, a); m.box(x, y + 22, z, w * .55, 9, w * .55, LIGHT, a) }
@@ -99,19 +99,49 @@ function fort(m, x, z) {                             // after the great forts of
     for (let i = -H + 92; i <= H - 92; i += 32) for (const [px, pz] of [[i, -H], [i, H], [-H, i], [H, i]]) if (pz !== H || Math.abs(px) > 96) tooth(px + (pz ? 0 : Math.sign(px) * 9), 150, pz + (Math.abs(pz) === H && Math.abs(px) < H ? Math.sign(pz) * 9 : 0), 17)
     for (let i = -H + 110; i <= H - 110; i += 65) for (const s of [-1, 1]) { m.box(s * (H + 18), 92, i, 4, 26, 7, WOOD); m.box(i, 92, -H - 18, 7, 26, 4, WOOD); m.box(s * (H + 24), 120, i + 30, 22, 4, 4, WOOD) }
     for (const s of [-1, 1]) m.box(s * 132, 92, H + 18, 7, 26, 4, WOOD)
-    // gatehouse with a carved door
-    m.box(0, 100, H, 180, 200, 68, MUD); m.box(0, 20, H, 192, 40, 78, DARK); m.box(0, 166, H + 1, 186, 7, 72, LIGHT); for (let i = -78; i <= 78; i += 26) { tooth(i, 200, H + 26, 16); tooth(i, 200, H - 26, 16) }
-    m.box(0, 58, H + 36, 104, 116, 6, LIGHT); m.cyl(0, 116, H + 36, 52, 52, 6, LIGHT, Math.PI / 2, 0, 24); m.box(0, 54, H + 41, 84, 108, 5, WOOD); m.cyl(0, 108, H + 41, 42, 42, 5, WOOD, Math.PI / 2, 0, 24)
-    for (const k of [-28, 0, 28]) m.box(k, 58, H + 45, 3, 112, 3, '#8a5a2e'); for (const k of [16, 40, 64, 88]) for (const q of [-35, -21, -7, 7, 21, 35]) m.ell(q, k, H + 45, 2.6, 2.6, 2.2, GOLDEN); for (const s of [-1, 1]) { m.box(s * 72, 96, H + 35, 8, 34, 4, WOOD); m.box(s * 30, 178, H + 36, 10, 16, 4, WOOD) }; m.box(0, 178, H + 36, 10, 16, 4, WOOD)
+    // gatehouse. In the explore world the gate stands open and you can ride in; beside the track it is shut
+    if (open) {
+      const arch = x => 112 + Math.sqrt(Math.max(0, 46 * 46 - x * x))
+      for (const s of [-1, 1]) { m.box(s * 68, 100, H, 44, 200, 68, MUD); m.box(s * 71, 20, H, 50, 40, 78, DARK); m.box(s * 49, 74, H - 54, 5, 148, 46, WOOD); for (const y of [20, 52, 84, 116]) { m.box(s * 46, y, H - 54, 3, 5, 46, '#8a5a2e'); for (const q of [-16, -5, 6, 17]) m.ell(s * 45, y + 15, H - 54 + q, 2.2, 2.6, 2.6, GOLDEN) } }
+      for (let i = 0; i < 23; i++) { const q = -44 + i * 4, y = arch(q); m.box(q, (y + 200) / 2, H, 4.1, 200 - y, 68, MUD); m.box(q, y + 4, H + 35, 4.1, 8, 4, LIGHT) }
+      m.box(0, .9, H, 92, 1.8, 84, '#d9b88c'); for (const k of [-24, 0, 24]) m.box(k, 176, H + 36, 9, 13, 4, WOOD)
+    } else {
+      m.box(0, 100, H, 180, 200, 68, MUD); m.box(0, 20, H, 192, 40, 78, DARK)
+      m.box(0, 58, H + 36, 104, 116, 6, LIGHT); m.cyl(0, 116, H + 36, 52, 52, 6, LIGHT, Math.PI / 2, 0, 24); m.box(0, 54, H + 41, 84, 108, 5, WOOD); m.cyl(0, 108, H + 41, 42, 42, 5, WOOD, Math.PI / 2, 0, 24)
+      for (const k of [-28, 0, 28]) m.box(k, 58, H + 45, 3, 112, 3, '#8a5a2e'); for (const k of [16, 40, 64, 88]) for (const q of [-35, -21, -7, 7, 21, 35]) m.ell(q, k, H + 45, 2.6, 2.6, 2.2, GOLDEN); for (const s of [-1, 1]) { m.box(s * 72, 96, H + 35, 8, 34, 4, WOOD); m.box(s * 30, 178, H + 36, 10, 16, 4, WOOD) }; m.box(0, 178, H + 36, 10, 16, 4, WOOD)
+    }
+    m.box(0, 184, H + 1, 186, 7, 72, LIGHT); for (let i = -78; i <= 78; i += 26) { tooth(i, 200, H + 26, 16); tooth(i, 200, H - 26, 16) }
     // corner towers
     for (const a of [-1, 1]) for (const b of [-1, 1]) { round(a * H, b * H, 58, R, 216, 14); slits(a * H, 168, b * H, 61, 10, 24, .2); slits(a * H, 92, b * H, 68, 8, 20) }
-    // the great tower and the rooms beside it
-    round(-50, -42, 104, 122, 310, 24); slits(-50, 262, -42, 106, 14, 30, .1); slits(-50, 180, -42, 111, 12, 24, .3); m.cyl(-50, 330, -42, 92, 92, 4, DARK, 0, 0, 24)
-    m.box(140, 95, -85, 132, 190, 210, LIGHT); m.box(140, 193, -85, 140, 8, 218, MUD); for (let i = -178; i <= 8; i += 31) { tooth(78, 196, i, 14); tooth(202, 196, i, 14); m.box(140 + 67, 150, i, 4, 28, 12, WOOD) } for (const i of [92, 124, 156, 188]) { m.box(i, 148, 21, 14, 30, 4, WOOD); m.box(i, 84, 21, 12, 24, 4, WOOD) }
-    flag(m, -50, 330, -42, 2.4, 150)
+    // the great tower in the yard, with its door
+    const kx = G.KEEP.x - G.FX, kz = G.KEEP.y - G.FY
+    round(kx, kz, 84, 100, 310, 20); slits(kx, 262, kz, 86, 12, 30, .1); slits(kx, 180, kz, 91, 10, 24, .3); m.cyl(kx, 318, kz, 76, 76, 4, DARK, 0, 0, 24)
+    m.box(kx + 20, 36, kz + 95, 42, 74, 12, LIGHT); m.box(kx + 20, 32, kz + 98, 30, 64, 10, WOOD); for (const y of [16, 34, 52]) for (const q of [-9, 0, 9]) m.ell(kx + 20 + q, y, kz + 103.5, 1.9, 1.9, 1.6, GOLDEN); m.box(kx + 20, 3, kz + 112, 50, 6, 18, DARK)
+    // open rooms along the east wall: the date store and a majlis
+    for (const q of [-218, -81, 60]) m.box(184, 54, q, 84, 108, 9, MUD); m.box(182, 112, -79, 92, 9, 292, LIGHT); for (let i = -214; i <= 56; i += 27) tooth(138, 116, i, 12)
+    for (const [a, b] of [[-214, -85], [-77, 56]]) { const c = (a + b) / 2, w = (b - a) / 2 - 6; for (const q of [a + 3, b - 3, c]) m.box(143, 50, q, 11, 100, 9, LIGHT); for (const o of [-1, 1]) for (let i = 0; i < 9; i++) { const t = (i + .5) / 9 * 2 - 1, y = 72 + Math.sqrt(1 - t * t) * 28; m.box(143, (y + 108) / 2, c + o * w / 2 + t * w / 2, 11, 108 - y, w / 9 + .3, LIGHT) } }
+    // dates: sacks on ridges, big jars for the syrup
+    for (let i = 0; i < 9; i++) m.box(186, 2.2, -206 + i * 14, 76, 3, 7, '#c79a68')
+    for (let i = 0; i < 9; i++) { const X = 168 + (i % 3) * 21, Z = -192 + Math.floor(i / 3) * 21; m.ell(X, 13, Z, 11, 12, 11, i % 2 ? '#b98f5c' : '#a67c4b'); m.cyl(X, 25, Z, 4, 6, 5, '#8a6238'); if (i % 3 === 0) m.ell(X, 24, Z, 7, 4, 7, '#6b3012') }
+    for (const [X, Z, r] of [[164, -106, 13], [192, -104, 15], [212, -124, 11]]) { m.ell(X, r, Z, r, r * 1.2, r, '#b5653a'); m.cyl(X, r * 2.15, Z, r * .6, r * .45, r * .5, '#c97a4c'); m.cyl(X, r * 2.42, Z, r * .5, r * .5, 1, '#3a1408') }
+    // majlis: carpet, cushions along the walls, coffee and dates, lanterns
+    m.box(184, 1.6, -10, 74, 2, 124, '#8e1b24'); m.box(184, 2.2, -10, 62, 2, 110, '#c9393f'); for (let i = 0; i < 5; i++) m.box(178, 2.8, -52 + i * 21, 20, 2, 12, i % 2 ? '#f2a516' : '#1c1412', Math.PI / 4)
+    for (let i = 0; i < 5; i++) { m.box(212, 9, -62 + i * 26, 20, 13, 24, '#0e7f86'); m.box(220, 24, -62 + i * 26, 8, 20, 23, i % 2 ? '#d4202c' : '#f2a516') }
+    m.cyl(166, 6, -12, 14, 14, 3, '#d9a441', 0, 0, 20); dallah(m, 166, 8, -16); m.ell(171, 9, -6, 6, 3, 6, '#6b3012'); for (const q of [-7, -2]) m.cyl(160 + q * .5, 9.5, -6 + q, 2.3, 1.5, 3.6, '#ffffff')
+    for (const q of [-44, 24]) { m.cyl(176, 100, q, .5, .5, 14, '#5a3420'); m.cyl(176, 88, q, 4, 5.5, 11, '#ffcf6a'); m.cyl(176, 95.5, q, 1, 6, 5, '#b8862e') }
+    // the well, and stairs to the walls
+    m.cyl(-128, 11, 138, 23, 25, 22, DARK, 0, 0, 20, true); m.cyl(-128, 21, 138, 25, 25, 5, LIGHT, 0, 0, 20, true); m.cyl(-128, 21, 138, 17, 17, 5, MUD, 0, 0, 20, true); m.disc(-128, 23.6, 138, 24, 24, LIGHT); m.disc(-128, 24, 138, 17, 17, '#1d5f74')
+    for (const q of [-1, 1]) m.box(-128 + q * 27, 38, 138, 6, 76, 6, WOOD); m.bar([-158, 74, 138], [-98, 74, 138], 3.2, 3.2, WOOD); m.cyl(-128, 74, 138, 7, 7, 12, '#8a5a2e', 0, Math.PI / 2, 12); m.cyl(-122, 52, 138, .7, .7, 44, '#d9c199'); m.cyl(-122, 32, 138, 6, 5, 11, '#6b4a2c')
+    for (let k = 0; k < 8; k++) m.box(92 + k * 15.5, (k + 1) * 9, 211, 15.6, (k + 1) * 18, 30, k % 2 ? LIGHT : MUD)
+    // jars and a rug in the yard
+    for (const [X, Z, r] of [[-212, 92, 11], [-206, 66, 8], [118, 78, 9]]) { m.ell(X, r, Z, r, r * 1.15, r, '#b5653a'); m.cyl(X, r * 2.1, Z, r * .6, r * .45, r * .5, '#c97a4c') }
+    flag(m, kx, 318, kz - 62, 2.4, 150)
   })
 }
-const fortSolid = (x, z) => { const e = G.FORT.h + 30, r = G.FORT.t + 6, L = [{ x, z, a: 0, x0: -e, x1: e, z0: -e, z1: e + 20, h: 205 }]; for (const a of [-1, 1]) for (const b of [-1, 1]) L.push({ x: x + a * G.FORT.h, z: z + b * G.FORT.h, r, h: 255 }); return L }
+const fortSolid = (x, z) => {   // where the camera may not go: walls, towers, gatehouse, rooms; the yard itself is free
+  const H = G.FORT.h, r = G.FORT.t + 6, b = (x0, x1, z0, z1, h, lo = 0) => ({ x, z, a: 0, x0, x1, z0, z1, h, lo }), L = [b(-H - 17, H + 17, -H - 17, -H + 17, 180), b(-H - 17, -H + 17, -H, H, 180), b(H - 17, H + 17, -H, H, 180), b(-H, -52, H - 17, H + 17, 180), b(52, H, H - 17, H + 17, 180), b(-90, -52, H - 36, H + 36, 228), b(52, 90, H - 36, H + 36, 228), b(-60, 60, H - 36, H + 36, 228, 128), b(140, H, -H, 64, 130), b(-56, -40, H - 84, H - 28, 156), b(40, 56, H - 84, H - 28, 156)]
+  for (const p of [-1, 1]) for (const q of [-1, 1]) L.push({ x: x + p * H, z: z + q * H, r, h: 255 }); L.push({ x: x + G.KEEP.x - G.FX, z: z + G.KEEP.y - G.FY, r: 104, h: 350 }); return L
+}
 function rockAt(m, x, z, s, r, tone = ['#a58d79', '#97806c']) {
   for (const [ox, oz, k, h] of [[0, 0, 1, 1], [26, 14, .55, .7], [-24, 18, .5, .6]]) { const g = SPHLOW.clone(), P = g.attributes.position; for (let i = 0; i < P.count; i++) { const a = P.getX(i), b = P.getY(i), c = P.getZ(i), j = 1 + .2 * Math.sin(a * 7 + b * 5 + r) * Math.cos(c * 6 + r); P.setXYZ(i, a * j, b * j, c * j) } m.geo(g, tone[k === 1 ? 0 : 1], x + ox * s, 6 * s * h, z + oz * s, 40 * s * k, 38 * s * h, 32 * s * k, 0, r + ox, 0) }
 }
@@ -240,7 +270,13 @@ function buildExplore() {
   const rk = new Mold(); for (let i = 0; i < 60; i++) { const k = i / 60 * (G.WADI.length - 1), a = G.WADI[Math.floor(k)], b = G.WADI[Math.min(G.WADI.length - 1, Math.floor(k) + 1)], f = k % 1, x = a[0] + (b[0] - a[0]) * f + Math.sin(i * 7) * 34, z = a[1] + (b[1] - a[1]) * f + Math.cos(i * 5) * 16, r = 4 + (i % 4) * 2; rk.geo(SPHLOW, i % 3 ? '#a99a8a' : '#94867a', x, h(x, z) + r * .3, z, r * 1.3, r * .8, r, 0, i, 0) }
   for (const [x, z, k] of [[2720, 420, .8], [3010, 520, .7], [2560, 1180, .6], [3020, 980, .6]]) rockAt(rk, x, z, k, x)
   const wm = fw.mesh(M.sea, false); g.add(wm)
-  fort(m, 2200, 700); solids.push(...fortSolid(2200, 700))
+  fort(m, G.FX, G.FY, true); solids.push(...fortSolid(G.FX, G.FY)); for (const [x, y, a, robe, sit] of G.WHO) person(m, x, sit ? 4 : h(x, y), y, -a, robe, !!sit)
+  // the halwa seller's copper pot and the trader's table
+  m.cyl(2346, 12, 1272, 20, 13, 20, '#b87333', 0, 0, 20); m.cyl(2346, 22.5, 1272, 18, 18, 1.5, '#a3300f', 0, 0, 20); for (let k = 0; k < 7; k++) m.ell(2346 + Math.cos(k * 2.2) * 11, 23.6, 1272 + Math.sin(k * 2.2) * 11, 2, 1, 1.3, '#f6e2b8'); m.bar([2346, 23, 1272], [2358, 52, 1266], 1.4, 1.4, '#cfd3d6', 6)
+  m.box(2490, 12, 1272, 44, 24, 22, '#8a5a2e'); m.box(2490, 25, 1272, 48, 2, 26, '#0e7f86'); dallah(m, 2478, 26, 1272); m.cyl(2496, 30, 1272, 5, 6, 8, '#cfd5da'); m.cyl(2506, 29, 1268, 3, 4, 6, '#d9a441')
+  // the lost things
+  const lost3 = { dallah: q => dallah(q, 0, -8, 0), khanjar: q => khanjar(q, 0, 0, 0, 1), coin: q => { q.cyl(0, 0, 0, 8, 8, 2, '#e2e6ea', Math.PI / 2, 0, 20); q.cyl(0, 0, 0, 5.5, 5.5, 2.6, '#b9c0c6', Math.PI / 2, 0, 20) }, burner: q => { q.box(0, -6, 0, 13, 4, 13, '#8a5a2e'); q.box(0, 0, 0, 9, 9, 9, '#d9a441'); q.cyl(0, 7, 0, 9, 6, 5, '#b98449', 0, 0, 4); q.ell(0, 9.5, 0, 4, 2, 4, '#ff8a1f') }, key: q => { q.cyl(-9, 0, 0, 6, 6, 2.4, '#7c8288', Math.PI / 2, 0, 16); q.cyl(-9, 0, 0, 3, 3, 3, '#3a3f44', Math.PI / 2, 0, 12); q.box(5, 0, 0, 20, 2.6, 2.6, '#7c8288'); q.box(13, -4, 0, 2.6, 7, 2.6, '#7c8288'); q.box(8, -3, 0, 2.6, 5, 2.6, '#7c8288') } }
+  const finds = G.FINDS.map(f => { const q = new Mold(); lost3[f.id](q); const o = new X.Mesh(q.geometry(), M.solid); o.castShadow = true; o.position.set(f.x, 20, f.y); o.scale.setScalar(1.35); const r = new Mold(); r.disc(0, 0, 0, 20, 20, '#ffe08a'); const d = new X.Mesh(r.geometry(), M.glow); d.position.set(f.x, 1.8, f.y); g.add(o, d); return [f.id, o, d] })
   // souq
   const aw = [['#d4202c', '#ffffff'], ['#0e7f86', '#ffffff'], ['#f2a516', '#ffffff']], goods = ['#e0a030', '#8a5a2e', '#c0c0c0']
   for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) { const x = 2150 + c * 120, z = 1310 + r * 95, [c1, c2] = aw[(r + c) % 3]; awning(m, x, z, 90, 62, 66, c1, c2); m.box(x + 45, 11, z + 52, 84, 22, 20, '#9b6a3a'); m.box(x + 45, 22.8, z + 52, 88, 2, 24, '#c48a52'); m.box(x + 45, 30, z + 4, 88, 60, 3, '#e9d2ab'); for (let k = 0; k < 6; k++) { const gx = x + 10 + k * 14, hx = goods[(r * 3 + c + (k >> 1)) % 3]; if (k % 2) m.cyl(gx, 29, z + 52, 4, 5.4, 11, hx); else m.ell(gx, 27, z + 52, 6.4, 5, 6.4, hx) } person(m, x + 30 + c * 12, 0, z + 28, -Math.PI / 2, ['#fdfaf2', '#d9e6ea', '#f0e2c6'][(r + c) % 3]) }
@@ -284,6 +320,7 @@ function buildExplore() {
   people(g); g.add(palms(G.EPALMS, h), s.mesh(M.sand, false), m.mesh(M.leaf), rk.mesh(M.rock), horizon(1700, 1500, 5200, ['#e6ba7a', '#c79c80'], true))
   g.userData.solids = solids; g.userData.hAt = h; g.userData.wet = [seaM, wm]
   g.userData.tick = now => {
+    for (const [id, o, d] of finds) { o.visible = d.visible = !G.S.finds.includes(id); o.rotation.y = now * 1.3; o.position.y = 20 + Math.sin(now * 2 + o.position.x) * 2.5 }
     F.waterU.uT.value = now % 2000; ships.forEach((q, i) => { q.position.y = -6 + Math.sin(now * 1.4 + i * 2) * 2.2; q.rotation.x = Math.sin(now * 1.1 + i) * .03 })
     G.BABY.forEach((b, i) => { const f = (now * .08 + b.o) % 1, x = 3480 + f * 300, z = b.y + Math.sin(now * 4 + b.o * 9) * 3; baby[i].position.set(x, Math.max(h(x, z), -9), z); baby[i].rotation.y = Math.sin(now * 9 + i) * .16 })
     w1.rotation.x = -.25 + Math.sin(now * 3.4) * .35; w2.rotation.x = -w1.rotation.x; fire.scale.set(1, 1 + Math.sin(now * 13) * .16 + Math.sin(now * 7.3) * .1, 1); fire.rotation.y = now * 2; wheel.rotation.y = now * 3
@@ -358,7 +395,7 @@ addEventListener('pointermove', e => {
 for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => { if (drag && drag.id === e.pointerId) drag = null })
 document.addEventListener('pointerlockchange', () => { if (document.pointerLockElement === cv && !told) { told = true; G.toast(G.t('look3d')) } })
 function unlock() { if (document.pointerLockElement === cv) document.exitPointerLock() }
-function inside(s, x, z, y) { if (y > s.h) return false; const dx = x - s.x, dz = z - s.z; if (s.r) return dx * dx + dz * dz < s.r * s.r; const c = Math.cos(s.a), n = Math.sin(s.a), u = dx * c + dz * n, v = -dx * n + dz * c; return u > s.x0 - 8 && u < s.x1 + 8 && v > s.z0 - 8 && v < s.z1 + 8 }
+function inside(s, x, z, y) { if (y > s.h || y < (s.lo || 0)) return false; const dx = x - s.x, dz = z - s.z; if (s.r) return dx * dx + dz * dz < s.r * s.r; const c = Math.cos(s.a), n = Math.sin(s.a), u = dx * c + dz * n, v = -dx * n + dz * c; return u > s.x0 - 8 && u < s.x1 + 8 && v > s.z0 - 8 && v < s.z1 + 8 }
 function moveCamera(dt, now) {
   const p = G.player, hAt = world.userData.hAt, portrait = cam.aspect < 1; let tx, tz, ty, h, pitch, D
   if (G.mode === 'attract' || !p) {                       // menu: circle around the leader
@@ -377,6 +414,7 @@ function moveCamera(dt, now) {
   view.d = far < view.d ? far : view.d + (far - view.d) * Math.min(1, dt * 3)
   const [x, y, z] = at(view.d); cam.position.set(x, Math.max(y, hAt(x, z) + 16), z); cam.lookAt(tx + ca * 46, ty + 58, tz + sa * 46)
   const fov = G.mode === 'attract' ? 52 : view.fov, vf = portrait ? clamp(2 * Math.atan(Math.tan(fov / 2 * Math.PI / 180) * .62 / cam.aspect) * 180 / Math.PI, fov, 84) : fov; if (Math.abs(cam.fov - vf) > .05) { cam.fov = vf; cam.updateProjectionMatrix() }
+  if (G.lookout && G.mode === 'explore') { const e = .1 + view.oy * .8, k = G.KEEP; cam.position.set(k.x + ca * 58, 382, k.y + sa * 58); cam.lookAt(k.x + ca * 358, 382 - Math.tan(e) * 300, k.y + sa * 358); tx = k.x + ca * 250; tz = k.y + sa * 250 }   // on top of the great tower
   api.yaw = view.yaw + view.ox
   if (api.cine) { const q = api.cine(hAt); cam.position.set(...q.from); cam.lookAt(...q.at); tx = q.at[0]; tz = q.at[2]; if (Math.abs(cam.fov - q.fov) > .01) { cam.fov = q.fov; cam.updateProjectionMatrix() } }   // demo.js: a film camera
   sun.target.position.set(tx + ca * 230, ty, tz + sa * 230); sun.position.copy(sun.target.position).addScaledVector(sunDir, 1200); F.skyMesh.position.copy(cam.position)
@@ -417,6 +455,7 @@ function labels() {
   const L = all.filter(c => !c.isP).map(c => [c, project(c.x, (actors.get(c)?.y ?? 0) + (c.h || 0) + 116, c.y)]).filter(q => q[1]).sort((a, b) => a[1][2] - b[1][2])
   for (const [c, [x, y, d]] of L) { if (d < (G.mode === 'race' ? 900 : 2600) && free(x, y)) { const [tx, bg] = G.mode === 'race' ? G.tag(c) : [c.name, c.color]; G.pill(x, y, G.short(tx), bg, '#fff', 13) }; if (c.bub && d < 1200) G.pill(x, y - 28, c.bub.txt, '#fff', '#d4202c', 17) }
   const p = G.player; if (p && p.bub) { const q = project(p.x, (actors.get(p)?.y ?? 0) + (p.h || 0) + 122, p.y); if (q) G.pill(q[0], q[1], p.bub.txt, '#fff', '#d4202c', 19) }
+  if (G.mode === 'explore' && !G.lookout) for (const o of G.SPOTS) { const q = project(o.x, hAt(o.x, o.y) + 100, o.y); if (q && q[2] < 520 && Math.hypot(p.x - o.x, p.y - o.y) > o.r && free(q[0], q[1])) G.pill(q[0], q[1], o.ch ? '\u2026' : '!', '#fff', '#d4202c', 17) }
   if (G.mode === 'explore') { const PL = G.PLACES.map(o => [o, project(o.x, hAt(o.x, o.y) + (o.h || 150), o.y)]).filter(q => q[1] && q[1][2] < 1900).sort((a, b) => a[1][2] - b[1][2]); for (const [o, [x, y, d]] of PL) { if (!free(x, y)) continue; const got = G.S.cards.includes(o.id); g.globalAlpha = clamp((1900 - d) / 500, .15, 1); G.pill(x, y, (got ? '\u2605 ' : '') + G.PT[G.L_()][o.id][0], got ? 'rgba(14,127,134,.92)' : 'rgba(58,20,16,.85)', '#fff', 15); g.globalAlpha = 1 } }
 }
 function draw(dt) {
@@ -425,14 +464,14 @@ function draw(dt) {
   if (view.w !== VW || view.h !== VH) { view.w = VW; view.h = VH; R.setPixelRatio(Math.min(dpr, Q.steps[Q.lvl])); R.setSize(VW, VH, false); cam.aspect = VW / Math.max(1, VH); cam.updateProjectionMatrix() }
   if (G.cur) unlock()
   useWorld(); if (G.player !== view.who) { view.who = G.player; view.fresh = true }
-  const still = G.cur === 'pause' || G.cur === 'card', step = still ? 0 : dt
+  const still = ['pause', 'card', 'atlas', 'chapter'].includes(G.cur), step = still ? 0 : dt
   drawCamels(step, now); moveCamera(step, now)
   const u = world.userData; if (u.tick) u.tick(G.calm ? 0 : now)
   if (u.cars) { G.cars.forEach((c, i) => { const p = G.ptAt(c.s, W / 2 + 50 + (c.k % 2) * 30); u.cars[i].position.set(p.x, .8, p.y); u.cars[i].rotation.y = -p.a }); G.DATES.forEach((d, i) => { const k = u.dates[i]; if (!k) return; k.visible = d.on; k.position.set(d.x, 12 + Math.sin(now * 3 + d.x) * 2.5, d.y); k.rotation.y = now * 1.6 }); u.crowd.position.y = G.calm ? 0 : Math.abs(Math.sin(now * (G.race.won ? 9 : 3))) * (G.race.won ? 5 : 1.2) }
   cam.updateMatrixWorld(); R.info.reset(); F.particles(G.parts, u.hAt, cam, G.calm ? 0 : now, R.domElement.height, F.LEVEL[Q.lvl].some)
   F.render(R, { scene, cam, sun, lvl: Q.lvl, sky, dt: step, calm: G.calm, waterY: mirrored(), hide: [...(u.wet || []), F.puffs, F.grains, F.air] }); labels(); return true
 }
-const api = { start, draw, stop: unlock, yaw: 0, cine: null, reset() { F.cut(); Object.assign(view, { yaw: 0, ox: 0, oy: 0, idle: 9, d: 1, fresh: true, fov: 60, spin: 0 }); for (const [c, a] of actors) { scene.remove(a.root); actors.delete(c) } }, get info() { return { calls: R?.info.render.calls, triangles: R?.info.render.triangles, quality: Q.lvl, camels: actors.size, ox: view.ox, oy: view.oy, camera: cam && cam.position.toArray(), locked: document.pointerLockElement === cv } } }
+const api = { start, draw, look, stop: unlock, yaw: 0, cine: null, reset() { F.cut(); Object.assign(view, { yaw: 0, ox: 0, oy: 0, idle: 9, d: 1, fresh: true, fov: 60, spin: 0 }); for (const [c, a] of actors) { scene.remove(a.root); actors.delete(c) } }, get info() { return { calls: R?.info.render.calls, triangles: R?.info.render.triangles, quality: Q.lvl, camels: actors.size, ox: view.ox, oy: view.oy, camera: cam && cam.position.toArray(), locked: document.pointerLockElement === cv } } }
 G.gfx.register(api)
 }
 }

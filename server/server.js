@@ -20,7 +20,7 @@ const TRUST_PROXY = process.env.TRUST_PROXY === '1'
 
 // ---------- static files: only the game itself ----------
 const TYPES = { '.jpg': 'image/jpeg', '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8' }
-const PUBLIC = new Set(['index.html', 'style.css', 'game.js', 'online.js', 'net-ws.js', 'team.js', 'demo.js', 'view3d.js', 'camel3d.js', 'gfx3d.js', 'models3d.js', 'sprites2d.js', 'lang/en.js', 'lang/ru.js', 'lang/ar.js', 'lang/es.js', 'vendor/three.min.js'])
+const PUBLIC = new Set(['index.html', 'style.css', 'game.js', 'online.js', 'net-ws.js', 'team.js', 'demo.js', 'atlas.js', 'view3d.js', 'camel3d.js', 'gfx3d.js', 'models3d.js', 'sprites2d.js', 'lang/en.js', 'lang/ru.js', 'lang/ar.js', 'lang/es.js', 'lang/en-atlas.js', 'lang/ru-atlas.js', 'lang/ar-atlas.js', 'lang/es-atlas.js', 'vendor/three.min.js'])
 function staticFile(req, res) {
   let p = decodeURIComponent((req.url || '/').split('?')[0])
   if (p === '/') p = '/index.html'

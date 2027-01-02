@@ -45,6 +45,7 @@ button,select,input{font:inherit}
 .chip b{color:var(--gold)}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;width:100%}
 .grid2 .wide{grid-column:1/-1;min-height:76px;font-size:28px}
+.btn.gold{background:#f2a516;color:var(--deep);box-shadow:0 5px 0 #a86a08}
 .note{color:#fff;font-size:14px;text-align:center;text-shadow:0 1px 2px rgba(0,0,0,.6)}
 .row{display:flex;gap:10px;flex-wrap:wrap}
 .row>*{flex:1 1 120px}
@@ -158,6 +159,6 @@ tr.me td{background:#ffe0d6;font-weight:800;color:var(--red)}
 .has-touch #meter{bottom:auto;top:calc(max(12px,env(safe-area-inset-top)) + 84px);width:min(220px,46vw)}
 .link{background:none;border:0;color:#fff;text-decoration:underline;font-size:14px;cursor:pointer;min-height:44px}
 .panel .link{color:#8a5a40}
-@media(max-height:760px) and (min-width:760px){#s-menu .col{width:min(820px,100%)}#s-menu .grid2{grid-template-columns:repeat(4,minmax(0,1fr))}#s-menu .btn{padding:6px 8px}}
+@media(max-height:760px) and (min-width:760px){#s-menu .col{width:min(820px,100%)}#s-menu .grid2{grid-template-columns:repeat(4,minmax(0,1fr))}#s-menu .grid2 .half{grid-column:span 2}#s-menu .btn{padding:6px 8px}}
 @media(max-width:560px){#bView{top:calc(max(12px,env(safe-area-inset-top)) + 146px)}.btn.vcard{gap:8px;padding:8px}.vcard svg{width:62px;height:39px}.vcard b{font-size:24px}#mm{width:120px;height:76px}#hPos{font-size:24px}[dir=rtl] #hPos{font-size:17px}[lang=ru] #hPos{font-size:18px}[lang=ru] #hLap{font-size:15px}[lang=ru] .hl{padding:6px 10px 8px}.langs:not(.big){gap:5px}.langs:not(.big) .btn{font-size:15px;padding:4px 8px}[dir=rtl] .hl{padding:6px 12px 8px}.grid2 .wide{font-size:24px}.btn{font-size:19px}}
 @media(prefers-reduced-motion:reduce){#shade,#toast,#com{transition:none}}

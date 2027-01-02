@@ -4660,6 +4660,44 @@ globalThis.NajmLang.en = {
   teamPhrases: ['Hala! (Hi!)', 'Go team!']
 }
 
+/* Najm Al Sahra – Culture Atlas, English. In every question the first answer is the right one; the game mixes them. */
+globalThis.NajmLang.en.atlas = {
+  title: 'Culture Atlas', sub: 'Customs, words and manners', intro: 'Learn how people greet, share and show respect in Oman and the Arab world. Read, then practise!', done: '{a} of {b} chapters', stamp: 'Learned', read: 'Read', practise: 'Practise', next: 'Next', prev: 'Back', start: 'Let\'s practise!', right: 'Well done!', wrong: 'Not quite. Try again!', finish: 'Chapter learned!', again: 'Practise again', list: 'All chapters', words: 'Useful words', listen: 'Listen', reward: '+20 points', gentle: 'Families and countries differ. If you are not sure, watch the others or ask kindly.',
+  ch: {
+    hands: { t: 'Right hand, left hand', s: 'Give, take and eat politely',
+      p: [['The right hand', 'In Arab culture you eat, drink, greet, give and take with your right hand. The left hand is for cleaning yourself, so giving something with the left hand alone can feel rude.'], ['Two hands', 'Use both hands when something is heavy, or when you give a present to an older person. Two hands say: "This is important, and so are you."'], ['Oops!', 'Did you use your left hand by mistake? Don\'t worry. People know that visitors are still learning. Change hands, smile and say "Samihni" (sorry). Left-handed people may of course write with their left hand.']],
+      q: [['A friend offers you a date. What do you do?', ['Take it with my right hand', 'Take it with my left hand', 'Open my mouth and wait'], 'The right hand is for taking and for eating.'], ['You bring a heavy present for your friend\'s grandmother.', ['Give it with both hands', 'Push it over with one foot', 'Give it with my left hand'], 'Both hands show extra respect, above all to older people.'], ['You gave someone a pen with your left hand by mistake.', ['Change hands, smile and say sorry', 'Run away', 'Say that it doesn\'t matter to me'], 'A friendly "Samihni" makes everything fine again.']] },
+    kahwa: { t: 'Omani kahwa', s: 'How coffee is served and drunk',
+      p: [['A cup of welcome', 'Kahwa is light coffee with cardamom. It is served with dates to every guest. Offering coffee means: "You are welcome here." Gulf coffee hospitality is on UNESCO\'s heritage list.'], ['Serving', 'The host holds the pot, called a dallah, in the left hand and gives the small cup, called a finjan, with the right. Only a little coffee is poured. Older people and guests come first, then the cup goes round to the right.'], ['Drinking', 'Eat a date, then sip the coffee. Hold the cup in your right hand. One to three cups is polite. When you have had enough, gently shake the empty cup from side to side and give it back.']],
+      q: [['You are the host. How do you hold things?', ['Pot in the left hand, cup in the right', 'Cup in the left hand, pot in the right', 'Everything in the left hand'], 'The cup is what you give, so it comes from the right hand.'], ['How much coffee do you pour for a guest?', ['Just a little, and again when they want more', 'Right up to the edge', 'None, they can pour it themselves'], 'A little coffee stays hot and means "stay longer". A full cup can look like "drink up and go".'], ['You have had enough coffee. How do you show it?', ['Shake the empty cup gently', 'Turn it over on the carpet', 'Shout "Stop!"'], 'A small shake of the cup tells the host without any words.']] },
+    halwa: { t: 'Halwa, dates and eating together', s: 'Sharing food with respect',
+      p: [['Omani halwa', 'Omani halwa is a soft, shiny sweet made of sugar, starch, butter, saffron, cardamom, rose water and nuts. It is stirred in a big copper pot for hours. No Eid or wedding is complete without it.'], ['How to eat it', 'Halwa is offered before the coffee. Take a small piece with the fingers of your right hand, or with the little spoon. Its sweetness and the coffee\'s bitterness belong together.'], ['One big plate', 'Families often eat rice and meat from one large plate. Wash your hands, say "Bismillah" (in the name of God) or wait until the others begin, use your right hand, and eat from the part in front of you. At the end people say "Al-hamdu lillah" (thanks to God).']],
+      q: [['The halwa bowl comes to you first. What do you do?', ['Take a small piece with my right hand', 'Take the biggest piece with both hands', 'Say "Yuck"'], 'A small piece is polite, and there is enough for everyone.'], ['You eat rice from a shared plate. Where do you take it?', ['From the part in front of me', 'From the middle, all the best pieces', 'From my neighbour\'s side'], 'Everyone has their own place on the shared plate.'], ['You really are full, but the host offers more.', ['Say thank you, hand on my heart', 'Push the plate away', 'Hide the food'], 'A hand on the heart and "Shukran" is a warm way to say no.']] },
+    majlis: { t: 'The majlis', s: 'Being a good guest',
+      p: [['What is a majlis?', 'Majlis means "a place to sit". It is the room or tent where guests are welcomed, news is told, and problems are solved together. Homes, villages and even rulers have one. It is on UNESCO\'s heritage list.'], ['Coming in', 'Take off your shoes at the door. Say "As-salamu alaykum" to everyone. Then greet people one by one, starting on your right, or with the oldest person. If two people reach the door together, the one on the right goes first.'], ['Sitting', 'Leave the best seat for older people and guests. Don\'t point the soles of your feet at anyone. Listen, and don\'t interrupt. When you pass something round, begin with the person on your right.']],
+      q: [['You arrive at a majlis. What comes first?', ['Take off my shoes and greet everyone', 'Sit down in the best seat', 'Look at my phone'], 'A greeting to everyone opens the door to every heart.'], ['You have a plate of dates to share. Who gets it first?', ['The person on my right', 'The person on my left', 'Nobody, they are mine'], 'Things go round to the right, unless an older guest is served first.'], ['An old man comes in and there is no free seat.', ['Stand up and give him mine', 'Close my eyes', 'Tell him to come back tomorrow'], 'Standing up for older people is one of the most valued manners.']] },
+    greet: { t: 'Greetings and small talk', s: 'Say hello, ask and answer',
+      p: [['Peace be upon you', '"As-salamu alaykum" means "Peace be upon you". The answer is "Wa alaykum as-salam": "And upon you be peace". You can say it to one person or to a whole room.'], ['How are you?', 'Say "Kayf halak?" to a boy or man, and "Kayf halik?" to a girl or woman. A good answer is "Bikhair, al-hamdu lillah": "Fine, thanks to God". Then ask back! People like to ask about your health, your family and your trip before they talk about anything else.'], ['Hands and hearts', 'Friends shake hands with the right hand. Some men in Oman and the Gulf touch noses with close friends. A man waits to see if a woman offers her hand. A hand on the heart with a smile is always right.']],
+      q: [['Someone says: "As-salamu alaykum!"', ['Wa alaykum as-salam!', 'Shukran!', 'Ma\'a as-salama!'], 'Return peace with peace.'], ['A friend asks: "Kayf halak?"', ['Bikhair, al-hamdu lillah. And you?', 'Yalla!', 'La!'], 'Say that you are fine, then ask back. That is how small talk begins.'], ['You meet a friend\'s mother. She puts her hand on her heart.', ['Put my hand on my heart and smile', 'Grab her hand and shake it', 'Look away'], 'Her hand on her heart is her greeting. Answer in the same way.'], ['Which question is good for small talk?', ['How is your family?', 'How much money do you have?', 'Why is your car so old?'], 'Asking about the family as a whole is warm and polite.']] },
+    camel: { t: 'The camel, a respected friend', s: 'What camels mean to Arabs',
+      p: [['Ship of the desert', 'For thousands of years camels carried people, water and goods where nothing else could go. They gave milk, wool and company. Families could not live in the desert without them. Some people call the camel "Ata Allah": a gift from God.'], ['Words and songs', 'Arabic has a great many words for camels: for their age, colour and character. Riders sing to them. This singing, al-taghrooda, is on UNESCO\'s heritage list, and many camels have their own names and family trees.'], ['How to treat a camel', 'Camels are not holy and nobody prays to them, but they are deeply respected. Walk up calmly from the side so that it sees you. Ask the owner first. Give it water, food, shade and rest. Never hit it or shout at it. Islam teaches kindness to animals.']],
+      q: [['You want to stroke a camel. What do you do first?', ['Ask the owner, then come calmly from the side', 'Run at it from behind', 'Pull its tail'], 'A calm camel is a happy camel. Nobody likes a surprise from behind.'], ['Your camel is tired after the race.', ['Give it water, food and rest', 'Race again at once', 'Shout at it'], 'A good owner looks after the camel first and then after themselves.'], ['What is the camel for many Arab families?', ['A respected animal and a part of their history', 'A god', 'Just a machine'], 'It is loved and respected like an old friend, but it is not worshipped.']] },
+    family: { t: 'Family and traditions', s: 'Elders, Eid and neighbours',
+      p: [['Elders first', 'Grandparents have a special place. Children greet them first, kiss their hand or forehead, and help them. Families often eat together on Fridays, with cousins, aunts and uncles.'], ['Days to celebrate', 'At Eid people wear new clothes, visit each other and give children a little money, called eidiya. In Oman many families cook shuwa: meat with spices, baked in the ground for a day or two. In the middle of Ramadan, Omani children go from door to door for sweets: this is Qaranqasho.'], ['Guests and neighbours', 'A guest is an honour. Hosts offer the best they have, and neighbours share food. At the end of a visit, sweet incense called bukhoor is passed round. An old saying goes: "After the incense, no more sitting."']],
+      q: [['You visit a friend. The whole family is in the room. Who do you greet first?', ['The grandparents', 'The cat', 'Nobody'], 'The oldest people first: that is respect.'], ['What is Qaranqasho?', ['A night when children in Oman collect sweets', 'A kind of camel', 'A very long race'], 'It is in the middle of the month of Ramadan. Children sing, and neighbours give sweets and nuts.'], ['The host brings bukhoor after a long evening. What may it mean?', ['The visit is slowly coming to an end', 'Dinner starts now', 'The house is on fire'], 'The good smell goes home with the guests.']] },
+    dress: { t: 'Clothes that tell a story', s: 'Dishdasha, kumma, khanjar',
+      p: [['For men and boys', 'The dishdasha is a long, light robe that keeps you cool. The small tassel at the neck is called a farakha and is often scented with perfume. The kumma is a cap sewn by hand: every pattern is different. On special days a cloth called a massar is tied round the head.'], ['For women and girls', 'Omani women\'s traditional clothes are full of colour, with bright scarves, embroidery and silver. Every region has its own style, so clothes can show where someone comes from.'], ['The khanjar', 'The khanjar is a curved silver dagger worn on a belt at weddings and holidays. It is an ornament and a sign of pride, not for fighting. You can see it on Oman\'s flag.']],
+      q: [['What is a kumma?', ['A cap sewn by hand', 'A kind of coffee', 'A boat'], 'It can take weeks to sew all the tiny holes that keep the head cool.'], ['When do Omani men wear a khanjar?', ['At weddings and on holidays', 'In the swimming pool', 'At every football game'], 'It is part of the festive dress.'], ['You want to take a photo of someone in beautiful clothes.', ['Ask first', 'Take it secretly', 'Stand in their way'], 'Always ask before you take a photo of people, above all of women and families.']] },
+    fort: { t: 'Life in the fort', s: 'How a fort protected everyone',
+      p: [['More than walls', 'An Omani fort was a home, a school, a court and a safe place for the whole village. Thick mud walls kept the rooms cool in summer and warm in winter.'], ['Clever defence', 'The gate is strong and the way in has corners, so that attackers could not run straight through. Above some doors are holes for pouring hot water or boiling date juice. Round towers let guards see in every direction.'], ['Ready for a long time', 'With a well inside and a store full of dates, people could stay for months. Sacks of dates lay on ridges in the floor, and sweet syrup ran down between them into jars.']],
+      q: [['Why did forts have a well inside?', ['So that nobody had to go outside for water', 'To swim in', 'To keep fish'], 'Water inside the walls meant life.'], ['What ran down the ridges in the date store?', ['Sweet date syrup', 'Olive oil', 'Rain'], 'It is called dibs. It is good to eat, and when boiling it even helped to defend the gate.'], ['Why are the towers round?', ['Guards can see in every direction', 'It was the fashion', 'So that they can roll away'], 'A round tower has no blind corner, and cannon balls slide off more easily.']] }
+  },
+  say: [['As-salamu alaykum', 'Peace be upon you (hello)'], ['Wa alaykum as-salam', 'And upon you peace (the answer)'], ['Hala!', 'Hi!'], ['Kayf halak? / Kayf halik?', 'How are you? (to a boy / to a girl)'], ['Bikhair, al-hamdu lillah', 'Fine, thanks to God'], ['Ma ismak? / Ma ismik?', 'What is your name? (to a boy / to a girl)'], ['Ismi…', 'My name is…'], ['Min fadlak / Min fadlik', 'Please (to a boy / to a girl)'], ['Shukran', 'Thank you'], ['Afwan', 'You\'re welcome'], ['Samihni', 'I\'m sorry, forgive me'], ['Tafaddal / Tafaddali', 'Here you are, come in (to a boy / to a girl)'], ['Na\'am – La', 'Yes – No'], ['Mabrook!', 'Congratulations!'], ['Allah yibarik feek', 'The answer to "Mabrook": God bless you'], ['Ma\'a as-salama', 'Goodbye, go in peace']],
+  spot: { host: 'Coffee with the host', well: 'Draw water for your camel', tower: 'Climb the great tower', store: 'Look into the date store', guard: 'Greet the guard', down: 'Come down', halwa: 'Halwa seller', trader: 'Talk to the trader', feed: 'Look after the camels', elder: 'Sit with the elders', weaver: 'Ask about the clothes' },
+  msg: { well: 'Your camel drinks. Full Yalla!', store: 'You found dates! More Yalla!', find: 'Found: {n}!', all: 'You found everything in the fort!', hunt: 'Hidden things {a} of {b}', enter: 'Welcome to the fort! Look around.', look: 'The guards watched the whole land from here.' },
+  find: { dallah: ['a coffee pot', 'A dallah: no guest without coffee.'], khanjar: ['a silver khanjar', 'A khanjar: silver for holidays and weddings.'], burner: ['an incense burner', 'A majmar: it burns frankincense and bukhoor.'], coin: ['an old silver coin', 'Traders brought coins like this from far across the sea.'], key: ['the key to the gate', 'A wooden gate this big needed a very big key.'] }
+}
+
 /* Najm Al Sahra – Russian (Русский). Friendly "ты", no gendered forms about the player.
    The place "souq" is called базар: the Arabic word itself reads badly in Russian. */
 globalThis.NajmLang ??= {}
@@ -4916,6 +4954,44 @@ globalThis.NajmLang.ru = {
   teamPhrases: ['Хала! (Привет!)', 'Вперёд, команда!']
 }
 
+/* Najm Al Sahra – Culture Atlas, Russian. In every question the first answer is the right one; the game mixes them. */
+globalThis.NajmLang.ru.atlas = {
+  title: 'Атлас культуры', sub: 'Обычаи, слова и манеры', intro: 'Узнай, как в Омане и арабском мире здороваются, угощают и проявляют уважение. Читай, а потом тренируйся!', done: 'Главы: {a} из {b}', stamp: 'Пройдено', read: 'Читать', practise: 'Тренировка', next: 'Дальше', prev: 'Назад', start: 'Потренируемся!', right: 'Отлично!', wrong: 'Не совсем. Попробуй ещё!', finish: 'Глава пройдена!', again: 'Потренироваться ещё', list: 'Все главы', words: 'Полезные слова', listen: 'Слушать', reward: '+20 очков', gentle: 'В разных семьях и странах бывает по-разному. Если сомневаешься, посмотри на других или вежливо спроси.',
+  ch: {
+    hands: { t: 'Правая рука, левая рука', s: 'Как вежливо давать, брать и есть',
+      p: [['Правая рука', 'В арабской культуре едят, пьют, здороваются, дают и берут правой рукой. Левой рукой моются, поэтому подать что-то одной левой может выглядеть невежливо.'], ['Две руки', 'Бери обеими руками, если вещь тяжёлая или если даришь подарок пожилому человеку. Две руки говорят: «Это важно, и ты для меня важен».'], ['Ой!', 'Случайно взято левой рукой? Не волнуйся. Все понимают, что гости ещё учатся. Поменяй руку, улыбнись и скажи «Самихни» (прости). А писать левой рукой левшам, конечно, можно.']],
+      q: [['Друг протягивает тебе финик. Что ты сделаешь?', ['Возьму правой рукой', 'Возьму левой рукой', 'Открою рот и подожду'], 'Берут и едят правой рукой.'], ['У тебя тяжёлый подарок для бабушки друга.', ['Подам обеими руками', 'Подвину ногой', 'Подам левой рукой'], 'Две руки – знак особого уважения, прежде всего к старшим.'], ['Ручка случайно подана левой рукой.', ['Поменяю руку, улыбнусь и извинюсь', 'Убегу', 'Скажу, что мне всё равно'], 'Дружеское «Самихни» всё исправит.']] },
+    kahwa: { t: 'Оманская кахва', s: 'Как подают и пьют кофе',
+      p: [['Чашка гостеприимства', 'Кахва – это лёгкий кофе с кардамоном. Его подают с финиками каждому гостю. Угостить кофе значит сказать: «Мы тебе рады». Арабский кофе как символ щедрости входит в список наследия ЮНЕСКО.'], ['Как подают', 'Хозяин держит кофейник, даллу, в левой руке, а маленькую чашку, финджан, подаёт правой. Кофе наливают совсем немного. Сначала угощают старших и гостей, потом чашка идёт по кругу направо.'], ['Как пьют', 'Съешь финик, потом пей кофе маленькими глотками. Чашку держи в правой руке. Вежливо выпить от одной до трёх чашек. Когда хватит, слегка покачай пустую чашку из стороны в сторону и верни её.']],
+      q: [['Ты принимаешь гостей. Как держать посуду?', ['Кофейник в левой руке, чашку в правой', 'Чашку в левой руке, кофейник в правой', 'Всё в левой руке'], 'Подают чашку, поэтому она в правой руке.'], ['Сколько кофе налить гостю?', ['Немного, а потом ещё, если захочется', 'До самых краёв', 'Нисколько, пусть наливает сам'], 'Немного кофе не остынет и значит «побудь с нами». Полная чашка может означать «выпей и иди».'], ['Тебе уже хватит кофе. Как это показать?', ['Слегка покачать пустую чашку', 'Перевернуть её на ковёр', 'Крикнуть «Хватит!»'], 'Лёгкое движение чашкой скажет всё без слов.']] },
+    halwa: { t: 'Халва, финики и общий стол', s: 'Как делиться едой с уважением',
+      p: [['Оманская халва', 'Оманская халва мягкая и блестящая. Её делают из сахара, крахмала, масла, шафрана, кардамона, розовой воды и орехов и часами мешают в большом медном котле. Без неё не бывает ни праздника, ни свадьбы.'], ['Как её едят', 'Халву подают перед кофе. Возьми маленький кусочек пальцами правой руки или ложечкой. Её сладость и горечь кофе созданы друг для друга.'], ['Одно большое блюдо', 'Семьи часто едят рис с мясом с одного большого блюда. Вымой руки, скажи «Бисмиллях» (во имя Бога) или подожди, пока начнут другие, ешь правой рукой и бери с той стороны, что ближе к тебе. В конце говорят «Аль-хамду лиллях» (слава Богу).']],
+      q: [['Халву первым делом поднесли тебе. Что ты сделаешь?', ['Возьму маленький кусочек правой рукой', 'Возьму самый большой кусок двумя руками', 'Скажу «Фу»'], 'Маленький кусочек – это вежливо, и хватит всем.'], ['Ты ешь рис с общего блюда. Откуда брать?', ['С той стороны, что ближе ко мне', 'Из середины, всё самое вкусное', 'Со стороны соседа'], 'На общем блюде у каждого своё место.'], ['Ты уже не хочешь есть, а хозяин предлагает ещё.', ['Поблагодарю, приложив руку к сердцу', 'Оттолкну тарелку', 'Спрячу еду'], 'Рука на сердце и «Шукран» – тёплый способ отказаться.']] },
+    majlis: { t: 'Меджлис', s: 'Как быть хорошим гостем',
+      p: [['Что такое меджлис?', '«Меджлис» значит «место, где сидят». Это комната или шатёр, где встречают гостей, рассказывают новости и вместе решают трудности. Меджлис есть в домах, в деревнях и даже у правителей. Он входит в список наследия ЮНЕСКО.'], ['Как войти', 'Сними обувь у двери. Скажи всем «Ас-саляму алейкум». Потом поздоровайся с каждым, начиная справа или с самого старшего. Если двое подошли к двери вместе, первым проходит тот, кто справа.'], ['Как сидеть', 'Оставь лучшее место старшим и гостям. Не направляй подошвы ног на людей. Слушай и не перебивай. Когда передаёшь что-то по кругу, начни с того, кто сидит справа от тебя.']],
+      q: [['Ты приходишь в меджлис. Что сначала?', ['Сниму обувь и поздороваюсь со всеми', 'Сяду на лучшее место', 'Посмотрю в телефон'], 'Приветствие для всех открывает дверь к каждому сердцу.'], ['У тебя блюдо фиников для всех. Кому его дать первому?', ['Тому, кто справа от меня', 'Тому, кто слева от меня', 'Никому, это моё'], 'Угощение идёт направо, если только сначала не угощают пожилого гостя.'], ['Вошёл пожилой человек, а свободных мест нет.', ['Встану и уступлю своё', 'Закрою глаза', 'Попрошу прийти завтра'], 'Вставать перед старшими – одна из самых ценных привычек.']] },
+    greet: { t: 'Приветствия и беседа', s: 'Поздоровайся, спроси, ответь',
+      p: [['Мир вам', '«Ас-саляму алейкум» значит «Мир вам». Отвечают: «Ва алейкум ас-салям» – «И вам мир». Так можно поздороваться с одним человеком или сразу со всеми в комнате.'], ['Как дела?', 'Мальчику или мужчине говорят «Кейф халяк?», девочке или женщине – «Кейф халик?». Хороший ответ: «Бихейр, аль-хамду лиллях» – «Хорошо, слава Богу». А потом спроси в ответ! Прежде чем говорить о делах, люди любят спросить о здоровье, семье и дороге.'], ['Руки и сердце', 'Друзья пожимают друг другу правую руку. Некоторые мужчины в Омане и странах Залива касаются носами с близкими друзьями. Мужчина ждёт, протянет ли женщина руку. А рука на сердце и улыбка подходят всегда.']],
+      q: [['Тебе говорят: «Ас-саляму алейкум!»', ['Ва алейкум ас-салям!', 'Шукран!', 'Маа ас-саляма!'], 'На мир отвечают миром.'], ['Друг спрашивает: «Кейф халяк?»', ['Бихейр, аль-хамду лиллях. А ты как?', 'Ялла!', 'Ля!'], 'Скажи, что всё хорошо, и спроси в ответ. Так начинается беседа.'], ['Ты встречаешь маму друга. Она прикладывает руку к сердцу.', ['Приложу руку к сердцу и улыбнусь', 'Схвачу её руку и потрясу', 'Отвернусь'], 'Рука на сердце – это её приветствие. Ответь так же.'], ['Какой вопрос подходит для беседы?', ['Как поживает твоя семья?', 'Сколько у тебя денег?', 'Почему у тебя такая старая машина?'], 'Спросить о всей семье – тепло и вежливо.']] },
+    camel: { t: 'Верблюд, уважаемый друг', s: 'Что значит верблюд для арабов',
+      p: [['Корабль пустыни', 'Тысячи лет верблюды возили людей, воду и товары туда, куда не мог добраться никто другой. Они давали молоко, шерсть и были рядом. Без них семьи не смогли бы жить в пустыне. Некоторые называют верблюда «Ата Аллах» – дар Бога.'], ['Слова и песни', 'В арабском языке очень много слов о верблюдах: об их возрасте, цвете и характере. Всадники поют им песни. Это пение, ат-тагруда, входит в список наследия ЮНЕСКО. У многих верблюдов есть имена и родословная.'], ['Как обращаться с верблюдом', 'Верблюды не святые, и им никто не молится, но их глубоко уважают. Подходи спокойно и сбоку, чтобы верблюд тебя видел. Сначала спроси хозяина. Дай верблюду воды, еды, тени и отдыха. Никогда не бей его и не кричи. Ислам учит быть добрым к животным.']],
+      q: [['Тебе хочется погладить верблюда. С чего начать?', ['Спросить хозяина и спокойно подойти сбоку', 'Подбежать сзади', 'Потянуть за хвост'], 'Спокойный верблюд – счастливый верблюд. Никто не любит сюрпризов сзади.'], ['Твой верблюд устал после гонки.', ['Дам ему воды, еды и отдых', 'Сразу поскачу ещё раз', 'Накричу на него'], 'Хороший хозяин сначала заботится о верблюде, а потом о себе.'], ['Что такое верблюд для многих арабских семей?', ['Уважаемое животное и часть их истории', 'Бог', 'Просто машина'], 'Его любят и уважают как старого друга, но ему не поклоняются.']] },
+    family: { t: 'Семья и традиции', s: 'Старшие, Ид и соседи',
+      p: [['Сначала старшие', 'У бабушек и дедушек особое место. Дети здороваются с ними первыми, целуют им руку или лоб и помогают. По пятницам семьи часто обедают вместе – с дядями, тётями и двоюродными братьями и сёстрами.'], ['Праздники', 'На Ид надевают новую одежду, ходят друг к другу в гости и дарят детям немного денег – это «идия». В Омане многие семьи готовят шуву: мясо с пряностями запекают в земле день или два. А в середине Рамадана оманские дети ходят по домам за сладостями: это праздник Каранкашо.'], ['Гости и соседи', 'Гость – это честь. Хозяева предлагают лучшее, что у них есть, а соседи делятся едой. В конце встречи по кругу передают ароматный дым – бахур. Старая поговорка гласит: «После благовоний не засиживаются».']],
+      q: [['Ты в гостях, в комнате вся семья. С кем поздороваться сначала?', ['С бабушкой и дедушкой', 'С кошкой', 'Ни с кем'], 'Сначала самые старшие – это и есть уважение.'], ['Что такое Каранкашо?', ['Вечер, когда дети в Омане собирают сладости', 'Порода верблюдов', 'Очень длинная гонка'], 'Он бывает в середине месяца Рамадан. Дети поют, а соседи дарят сладости и орехи.'], ['После долгого вечера хозяин принёс бахур. Что это может значить?', ['Встреча понемногу подходит к концу', 'Сейчас начнётся ужин', 'В доме пожар'], 'Приятный аромат отправится домой вместе с гостями.']] },
+    dress: { t: 'Одежда рассказывает', s: 'Дишдаша, кумма, ханджар',
+      p: [['Для мужчин и мальчиков', 'Дишдаша – длинная лёгкая рубаха, в ней не жарко. Кисточка у ворота называется фараха, её часто душат. Кумма – шапочка, вышитая вручную, и у каждой свой узор. По особым дням голову повязывают платком – это массар.'], ['Для женщин и девочек', 'Традиционная одежда оманских женщин очень яркая: цветные платки, вышивка и серебро. В каждой области свой стиль, поэтому по одежде можно узнать, откуда человек.'], ['Ханджар', 'Ханджар – изогнутый серебряный кинжал. Его носят на поясе на свадьбах и праздниках. Это украшение и знак гордости, а не оружие для драки. Он изображён на флаге Омана.']],
+      q: [['Что такое кумма?', ['Шапочка, вышитая вручную', 'Сорт кофе', 'Лодка'], 'Крошечные дырочки, которые не дают голове перегреться, вышивают неделями.'], ['Когда оманские мужчины носят ханджар?', ['На свадьбах и праздниках', 'В бассейне', 'На каждом футбольном матче'], 'Это часть праздничного наряда.'], ['Хочется сфотографировать человека в красивой одежде.', ['Сначала спрошу разрешения', 'Сниму тайком', 'Встану на дороге'], 'Всегда спрашивай, прежде чем фотографировать людей, особенно женщин и семьи.']] },
+    fort: { t: 'Жизнь в крепости', s: 'Как крепость защищала всех',
+      p: [['Не только стены', 'Оманская крепость была домом, школой, судом и убежищем для всей деревни. Толстые глиняные стены хранили прохладу летом и тепло зимой.'], ['Хитрая защита', 'Ворота крепкие, а вход с поворотами, чтобы нападающие не могли вбежать напрямик. Над некоторыми дверями есть отверстия: через них лили горячую воду или кипящий финиковый сок. С круглых башен стража видела всё вокруг.'], ['Запас надолго', 'Внутри был колодец и склад, полный фиников, поэтому люди могли продержаться месяцами. Мешки с финиками лежали на бороздках в полу, и сладкий сироп стекал между ними в кувшины.']],
+      q: [['Зачем в крепостях был колодец?', ['Чтобы не выходить наружу за водой', 'Чтобы плавать', 'Чтобы держать рыбок'], 'Вода внутри стен означала жизнь.'], ['Что текло по бороздкам на складе фиников?', ['Сладкий финиковый сироп', 'Оливковое масло', 'Дождь'], 'Он называется дибс. Он вкусный, а кипящий помогал даже защищать ворота.'], ['Почему башни круглые?', ['Стража видит всё вокруг', 'Такая была мода', 'Чтобы могли укатиться'], 'У круглой башни нет слепых углов, и ядра легче соскальзывают.']] }
+  },
+  say: [['Ас-саляму алейкум', 'Мир вам (здравствуйте)'], ['Ва алейкум ас-салям', 'И вам мир (ответ)'], ['Хала!', 'Привет!'], ['Кейф халяк? / Кейф халик?', 'Как дела? (мальчику / девочке)'], ['Бихейр, аль-хамду лиллях', 'Хорошо, слава Богу'], ['Ма исмак? / Ма исмик?', 'Как тебя зовут? (мальчику / девочке)'], ['Исми…', 'Меня зовут…'], ['Мин фадляк / Мин фадлик', 'Пожалуйста, прошу (мальчику / девочке)'], ['Шукран', 'Спасибо'], ['Афуан', 'Не за что'], ['Самихни', 'Прости меня'], ['Тафаддаль / Тафаддали', 'Прошу, возьми, входи (мальчику / девочке)'], ['Наам – Ля', 'Да – Нет'], ['Мабрук!', 'Поздравляю!'], ['Аллах йибарик фик', 'Ответ на «Мабрук»: да благословит тебя Бог'], ['Маа ас-саляма', 'До свидания, иди с миром']],
+  spot: { host: 'Кофе с хозяином', well: 'Набрать воды верблюду', tower: 'Подняться на большую башню', store: 'Заглянуть на склад фиников', guard: 'Поздороваться со стражем', down: 'Спуститься', halwa: 'Продавец халвы', trader: 'Поговорить с торговцем', feed: 'Позаботиться о верблюдах', elder: 'Посидеть со старшими', weaver: 'Спросить об одежде' },
+  msg: { well: 'Верблюд напился. Полная «Ялла!»', store: 'Найдены финики! Больше «Ялла!»', find: 'Найдено: {n}!', all: 'Всё в крепости найдено!', hunt: 'Спрятанные вещи: {a} из {b}', enter: 'Добро пожаловать в крепость! Осмотрись.', look: 'Отсюда стража следила за всей округой.' },
+  find: { dallah: ['кофейник', 'Далла: нет гостя без кофе.'], khanjar: ['серебряный ханджар', 'Ханджар: серебро для праздников и свадеб.'], burner: ['курильница', 'Маджмар: в нём жгут ладан и бахур.'], coin: ['старинная серебряная монета', 'Такие монеты купцы привозили из-за моря.'], key: ['ключ от ворот', 'Таким большим воротам нужен очень большой ключ.'] }
+}
+
 /* Najm Al Sahra – Arabic */
 globalThis.NajmLang ??= {}
 globalThis.NajmLang.ar = {
@@ -5169,6 +5245,44 @@ globalThis.NajmLang.ar = {
   phrases: ['يلا!', 'مبروك!', 'سباق رائع!', 'مرة ثانية؟'],
   roomPhrases: ['هلا!', 'اتبعني!', 'يلا!', 'انتظرني!', 'شوف هنا!', 'مبروك!'],
   teamPhrases: ['هلا!', 'معًا يا فريق!']
+}
+
+/* Najm Al Sahra – Culture Atlas, Arabic. In every question the first answer is the right one; the game mixes them. */
+globalThis.NajmLang.ar.atlas = {
+  title: 'أطلس الثقافة', sub: 'عادات وكلمات وآداب', intro: 'تعلّم كيف يتبادل الناس التحية والضيافة والاحترام في عُمان والعالم العربي. اقرأ ثم تدرّب!', done: '{a} من {b} فصول', stamp: 'تعلّمته', read: 'اقرأ', practise: 'تدرّب', next: 'التالي', prev: 'السابق', start: 'هيا نتدرّب!', right: 'أحسنت!', wrong: 'ليس تمامًا. حاول مرة أخرى!', finish: 'أتممت الفصل!', again: 'تدرّب مرة أخرى', list: 'كل الفصول', words: 'كلمات مفيدة', listen: 'استمع', reward: '+٢٠ نقطة', gentle: 'تختلف العادات بين العائلات والبلدان. إن لم تكن متأكدًا فراقب الآخرين أو اسأل بلطف.',
+  ch: {
+    hands: { t: 'اليد اليمنى واليد اليسرى', s: 'كيف تعطي وتأخذ وتأكل بأدب',
+      p: [['اليد اليمنى', 'في الثقافة العربية نأكل ونشرب ونصافح ونعطي ونأخذ باليد اليمنى. أما اليسرى فتُستخدم للتنظّف، ولذلك قد يبدو إعطاء شيء باليسرى وحدها غير لائق.'], ['كلتا اليدين', 'استخدم يديك معًا عندما يكون الشيء ثقيلًا، أو عندما تقدّم هدية لشخص كبير في السن. كأنك تقول: «هذا مهم، وأنت مهم أيضًا».'], ['عفوًا، أخطأت!', 'هل استخدمت يدك اليسرى سهوًا؟ لا تقلق، فالناس يعرفون أن الزائر ما زال يتعلّم. بدّل يدك وابتسم وقل: «سامحني». ومن يكتب بيده اليسرى يمكنه طبعًا أن يكتب بها.']],
+      q: [['صديقك يقدّم لك تمرة. ماذا تفعل؟', ['آخذها بيدي اليمنى', 'آخذها بيدي اليسرى', 'أفتح فمي وأنتظر'], 'اليد اليمنى للأخذ وللأكل.'], ['أحضرت هدية ثقيلة لجدّة صديقك.', ['أقدّمها بكلتا يديّ', 'أدفعها بقدمي', 'أقدّمها بيدي اليسرى'], 'كلتا اليدين تعنيان احترامًا أكبر، وخاصة لكبار السن.'], ['أعطيت شخصًا قلمًا بيدك اليسرى سهوًا.', ['أبدّل يدي وأبتسم وأعتذر', 'أهرب', 'أقول إن الأمر لا يهمني'], 'كلمة «سامحني» اللطيفة تُصلح كل شيء.']] },
+    kahwa: { t: 'القهوة العُمانية', s: 'كيف تُقدَّم وكيف تُشرَب',
+      p: [['فنجان الترحيب', 'القهوة العُمانية خفيفة وفيها الهيل، وتُقدَّم مع التمر لكل ضيف. تقديم القهوة يعني: «أهلًا بك عندنا». والقهوة العربية مسجّلة في قائمة اليونسكو للتراث رمزًا للكرم.'], ['التقديم', 'يمسك المضيف الدلّة بيده اليسرى ويقدّم الفنجان بيده اليمنى، ويصبّ قليلًا من القهوة فقط. نبدأ بكبار السن والضيوف، ثم يدور الفنجان نحو اليمين.'], ['الشرب', 'كُل تمرة ثم ارتشف القهوة، وأمسك الفنجان بيدك اليمنى. من فنجان إلى ثلاثة أمر لائق. وعندما تكتفي هزّ الفنجان الفارغ بلطف ثم أعده.']],
+      q: [['أنت المضيف. كيف تمسك الأشياء؟', ['الدلّة باليسرى والفنجان باليمنى', 'الفنجان باليسرى والدلّة باليمنى', 'كل شيء باليسرى'], 'الفنجان هو ما نقدّمه، ولذلك يكون في اليد اليمنى.'], ['كم تصبّ من القهوة للضيف؟', ['قليلًا، ثم أزيده إذا أراد', 'حتى حافة الفنجان', 'لا شيء، ليصبّ بنفسه'], 'القليل يبقى ساخنًا ويعني «ابقَ معنا». أما الفنجان الممتلئ فقد يُفهَم «اشرب وامضِ».'], ['اكتفيت من القهوة. كيف تُظهر ذلك؟', ['أهزّ الفنجان الفارغ بلطف', 'أقلبه على السجادة', 'أصرخ: كفى!'], 'هزّة خفيفة للفنجان تخبر المضيف من دون كلام.']] },
+    halwa: { t: 'الحلوى والتمر والأكل معًا', s: 'مشاركة الطعام باحترام',
+      p: [['الحلوى العُمانية', 'الحلوى العُمانية طرية ولامعة، تُصنع من السكر والنشا والسمن والزعفران والهيل وماء الورد والمكسرات. تُحرَّك ساعات في مرجل كبير من النحاس، ولا يكتمل عيد ولا عرس من دونها.'], ['كيف تأكلها', 'تُقدَّم الحلوى قبل القهوة. خذ قطعة صغيرة بأصابع يدك اليمنى أو بالملعقة الصغيرة. حلاوتها ومرارة القهوة صديقتان.'], ['صحن واحد كبير', 'كثيرًا ما تأكل العائلة الأرز واللحم من صحن كبير واحد. اغسل يديك، وقل «بسم الله» أو انتظر حتى يبدأ الآخرون، وكُل بيمينك مما يليك. وفي النهاية يقول الناس «الحمد لله».']],
+      q: [['وصل إليك صحن الحلوى أولًا. ماذا تفعل؟', ['آخذ قطعة صغيرة بيدي اليمنى', 'آخذ أكبر قطعة بكلتا يديّ', 'أقول إن شكلها غريب'], 'القطعة الصغيرة من الأدب، وهناك ما يكفي الجميع.'], ['تأكل الأرز من صحن مشترك. من أين تأخذ؟', ['مما يليني', 'من الوسط، أفضل القطع كلها', 'من جهة جاري'], 'لكل واحد مكانه في الصحن المشترك.'], ['شبعت حقًا، لكن المضيف يقدّم المزيد.', ['أشكره ويدي على قلبي', 'أدفع الصحن بعيدًا', 'أخبّئ الطعام'], 'اليد على القلب مع كلمة «شكرًا» طريقة دافئة للاعتذار.']] },
+    majlis: { t: 'المجلس', s: 'كيف تكون ضيفًا لطيفًا',
+      p: [['ما هو المجلس؟', 'المجلس هو مكان الجلوس: غرفة أو خيمة نستقبل فيها الضيوف، ونتبادل الأخبار، ونحلّ المشكلات معًا. في البيوت والقرى مجالس، وحتى للحكّام. والمجلس مسجّل في قائمة اليونسكو للتراث.'], ['الدخول', 'اخلع حذاءك عند الباب، وقل «السلام عليكم» للجميع. ثم سلّم على الحاضرين واحدًا واحدًا بدءًا من اليمين أو من الأكبر سنًا. وإذا وصل اثنان إلى الباب معًا دخل من على اليمين أولًا.'], ['الجلوس', 'اترك أفضل مكان لكبار السن والضيوف. لا توجّه باطن قدميك نحو أحد. استمع ولا تقاطع. وعندما تمرّر شيئًا فابدأ بمن على يمينك.']],
+      q: [['وصلت إلى مجلس. ما أول شيء تفعله؟', ['أخلع حذائي وأسلّم على الجميع', 'أجلس في أفضل مكان', 'أنظر إلى هاتفي'], 'السلام على الجميع يفتح باب كل قلب.'], ['معك صحن تمر تريد مشاركته. لمن تعطيه أولًا؟', ['لمن على يميني', 'لمن على يساري', 'لا أحد، فهو لي'], 'تدور الأشياء نحو اليمين، إلا إذا قدّمنا ضيفًا كبيرًا في السن.'], ['دخل رجل مسنّ ولا يوجد مكان فارغ.', ['أقف وأعطيه مكاني', 'أغمض عينيّ', 'أطلب منه أن يعود غدًا'], 'القيام لكبار السن من أجمل الآداب.']] },
+    greet: { t: 'التحية والحديث اللطيف', s: 'سلّم واسأل وأجب',
+      p: [['السلام عليكم', '«السلام عليكم» أمنية بالسلام، وجوابها «وعليكم السلام». يمكنك أن تقولها لشخص واحد أو لكل من في الغرفة.'], ['كيف حالك؟', 'قل «كيف حالَك؟» للولد أو الرجل، و«كيف حالِك؟» للبنت أو المرأة. والجواب الجميل: «بخير، الحمد لله». ثم اسأل أنت أيضًا! يحب الناس السؤال عن الصحة والعائلة والطريق قبل أي حديث آخر.'], ['الأيدي والقلوب', 'يتصافح الأصدقاء باليد اليمنى. وفي عُمان والخليج يتلامس بعض الرجال بالأنف مع أصدقائهم المقرّبين. وينتظر الرجل ليرى هل تمدّ المرأة يدها. واليد على القلب مع ابتسامة صحيحة دائمًا.']],
+      q: [['قال لك أحدهم: «السلام عليكم!»', ['وعليكم السلام!', 'شكرًا!', 'مع السلامة!'], 'نردّ السلام بالسلام.'], ['سألك صديقك: «كيف حالك؟»', ['بخير، الحمد لله. وأنت؟', 'يلا!', 'لا!'], 'قل إنك بخير ثم اسأله. هكذا يبدأ الحديث اللطيف.'], ['قابلت أم صديقك فوضعت يدها على قلبها.', ['أضع يدي على قلبي وأبتسم', 'أمسك يدها وأهزّها', 'أنظر بعيدًا'], 'يدها على قلبها هي تحيتها، فأجب بمثلها.'], ['أي سؤال يناسب الحديث اللطيف؟', ['كيف حال العائلة؟', 'كم معك من المال؟', 'لماذا سيارتك قديمة؟'], 'السؤال عن العائلة كلها دافئ ومهذّب.']] },
+    camel: { t: 'الجمل، الصديق المحترم', s: 'ماذا يعني الجمل للعرب',
+      p: [['سفينة الصحراء', 'منذ آلاف السنين حملت الجمال الناس والماء والبضائع إلى حيث لا يصل شيء آخر، وأعطت الحليب والوبر والرفقة. لم تكن العائلات لتعيش في الصحراء من دونها، ولذلك يسمّيها بعض الناس «عطا الله».'], ['كلمات وأناشيد', 'في العربية كلمات كثيرة جدًا للإبل: لأعمارها وألوانها وطباعها. وينشد لها الركّاب «التغرودة» المسجّلة في قائمة اليونسكو للتراث. ولكثير من الجمال أسماء وأنساب معروفة.'], ['كيف تعامل الجمل', 'الجمال ليست مقدّسة ولا يعبدها أحد، لكنها تحظى باحترام كبير. اقترب بهدوء من الجانب ليراك، واستأذن صاحبه أولًا. أعطه الماء والطعام والظل والراحة، ولا تضربه ولا تصرخ في وجهه. فالإسلام يعلّم الرفق بالحيوان.']],
+      q: [['تريد أن تمسح على جمل. ماذا تفعل أولًا؟', ['أستأذن صاحبه ثم أقترب بهدوء من الجانب', 'أركض نحوه من الخلف', 'أشدّ ذيله'], 'الجمل الهادئ جمل سعيد، ولا أحد يحب المفاجأة من الخلف.'], ['جملك متعب بعد السباق.', ['أعطيه الماء والطعام والراحة', 'أسابق به مرة أخرى فورًا', 'أصرخ في وجهه'], 'صاحب الجمل الجيد يهتم بجمله قبل نفسه.'], ['ماذا يعني الجمل لكثير من العائلات العربية؟', ['حيوان محترم وجزء من تاريخهم', 'إله', 'مجرد آلة'], 'نحبه ونحترمه كصديق قديم، لكننا لا نعبده.']] },
+    family: { t: 'العائلة والتقاليد', s: 'الكبار والعيد والجيران',
+      p: [['الكبار أولًا', 'للأجداد مكانة خاصة. يسلّم الأطفال عليهم أولًا، ويقبّلون اليد أو الجبين، ويساعدونهم. وكثيرًا ما تجتمع العائلة على الغداء يوم الجمعة مع الأعمام والأخوال وأولادهم.'], ['أيام الفرح', 'في العيد يلبس الناس ثيابًا جديدة ويتزاورون ويعطون الأطفال «العيدية». وفي عُمان تطبخ عائلات كثيرة «الشواء»: لحم بالبهارات يُدفن في تنّور تحت الأرض يومًا أو يومين. وفي منتصف رمضان يطوف الأطفال على البيوت لجمع الحلويات، وهذا هو «القرنقشوه».'], ['الضيوف والجيران', 'الضيف شرف لأهل البيت، فيقدّمون له أفضل ما عندهم، ويتبادل الجيران الطعام. وفي نهاية الزيارة يُدار البخور، ويقول المثل: «ما بعد العود قعود».']],
+      q: [['زرت صديقك والعائلة كلها في الغرفة. على من تسلّم أولًا؟', ['الجد والجدة', 'القطة', 'لا أحد'], 'الأكبر سنًا أولًا، وهذا هو الاحترام.'], ['ما هو القرنقشوه؟', ['ليلة يجمع فيها أطفال عُمان الحلويات', 'نوع من الجمال', 'سباق طويل جدًا'], 'يكون في منتصف شهر رمضان، فينشد الأطفال ويعطيهم الجيران الحلوى والمكسرات.'], ['أحضر المضيف البخور بعد سهرة طويلة. ماذا قد يعني ذلك؟', ['الزيارة تقترب من نهايتها', 'يبدأ العشاء الآن', 'البيت يحترق'], 'تعود الرائحة الطيبة مع الضيوف إلى بيوتهم.']] },
+    dress: { t: 'ثياب تحكي قصة', s: 'الدشداشة والكمّة والخنجر',
+      p: [['للرجال والأولاد', 'الدشداشة ثوب طويل خفيف يحفظ البرودة. والخيط المتدلّي عند الرقبة اسمه «الفراخة» وكثيرًا ما يُعطَّر. والكمّة قبعة تُخاط باليد، ولكل واحدة نقش مختلف. وفي المناسبات يُلفّ «المصرّ» حول الرأس.'], ['للنساء والبنات', 'ملابس النساء العُمانيات التقليدية مليئة بالألوان، فيها أوشحة زاهية وتطريز وفضة. ولكل منطقة أسلوبها، فتخبرك الثياب من أين جاءت صاحبتها.'], ['الخنجر', 'الخنجر العُماني فضي منحنٍ يُلبس على الحزام في الأعراس والأعياد. هو زينة وعلامة فخر، وليس للقتال. ويمكنك أن تراه على علم عُمان.']],
+      q: [['ما هي الكمّة؟', ['قبعة تُخاط باليد', 'نوع من القهوة', 'قارب'], 'قد تستغرق خياطة ثقوبها الصغيرة التي تبرّد الرأس أسابيع.'], ['متى يلبس الرجال العُمانيون الخنجر؟', ['في الأعراس والأعياد', 'في المسبح', 'في كل مباراة كرة قدم'], 'هو جزء من لباس المناسبات.'], ['تريد تصوير شخص يلبس ثيابًا جميلة.', ['أستأذنه أولًا', 'أصوّره سرًّا', 'أقف في طريقه'], 'استأذن دائمًا قبل تصوير الناس، وخاصة النساء والعائلات.']] },
+    fort: { t: 'الحياة في الحصن', s: 'كيف كان الحصن يحمي الجميع',
+      p: [['أكثر من جدران', 'كان الحصن العُماني بيتًا ومدرسة ومحكمة ومكانًا آمنًا للقرية كلها. وكانت جدرانه الطينية السميكة تُبقي الغرف باردة في الصيف ودافئة في الشتاء.'], ['دفاع ذكي', 'البوابة قوية والمدخل فيه زوايا كي لا يندفع المهاجمون مباشرة إلى الداخل. وفوق بعض الأبواب فتحات لصبّ الماء الحار أو عصير التمر المغلي. ومن الأبراج المستديرة يرى الحرّاس كل الجهات.'], ['مستعدون لوقت طويل', 'بوجود بئر في الداخل ومخزن مليء بالتمر كان الناس يستطيعون البقاء شهورًا. كانت أكياس التمر توضع فوق قنوات في الأرض، فيسيل بينها الدبس إلى الجِرار.']],
+      q: [['لماذا كان في الحصون بئر؟', ['كي لا يضطر أحد إلى الخروج لجلب الماء', 'للسباحة', 'لتربية الأسماك'], 'الماء داخل الأسوار كان يعني الحياة.'], ['ماذا كان يسيل في قنوات مخزن التمر؟', ['الدبس الحلو', 'زيت الزيتون', 'المطر'], 'الدبس لذيذ، وعندما يُغلى كان يساعد حتى في الدفاع عن البوابة.'], ['لماذا الأبراج مستديرة؟', ['ليرى الحرّاس كل الجهات', 'كانت موضة', 'كي تتدحرج بعيدًا'], 'لا زاوية مخفية في البرج المستدير، وتنزلق عنه قذائف المدافع بسهولة أكبر.']] }
+  },
+  say: [['', 'تحية لكل وقت'], ['', 'جواب السلام'], ['', 'تحية ودّية قصيرة'], ['', 'سؤال عن الحال (للولد – للبنت)'], ['', 'جواب جميل'], ['', 'سؤال عن الاسم (للولد – للبنت)'], ['', 'لتعرّف بنفسك'], ['', 'لتطلب بأدب (للولد – للبنت)'], ['', 'لتشكر'], ['', 'جواب الشكر'], ['', 'لتعتذر'], ['', 'لتقدّم شيئًا أو ترحّب (للولد – للبنت)'], ['', 'للموافقة أو الرفض'], ['', 'للتهنئة'], ['', 'جواب التهنئة'], ['', 'للوداع']],
+  spot: { host: 'قهوة مع المضيف', well: 'اسحب الماء لجملك', tower: 'اصعد إلى البرج الكبير', store: 'انظر في مخزن التمر', guard: 'سلّم على الحارس', down: 'انزل', halwa: 'بائع الحلوى', trader: 'تحدّث مع التاجر', feed: 'اعتنِ بالجمال', elder: 'اجلس مع الكبار', weaver: 'اسأل عن الثياب' },
+  msg: { well: 'شرب جملك. «يلا!» ممتلئ!', store: 'وجدت تمرًا! المزيد من «يلا!»', find: 'وجدت: {n}!', all: 'وجدت كل الأشياء في الحصن!', hunt: 'أشياء مخفية {a} من {b}', enter: 'أهلًا بك في الحصن! انظر حولك.', look: 'من هنا كان الحرّاس يراقبون الأرض كلها.' },
+  find: { dallah: ['دلّة قهوة', 'الدلّة: لا ضيف بلا قهوة.'], khanjar: ['خنجرًا فضيًا', 'الخنجر: فضة للأعياد والأعراس.'], burner: ['مِجمرًا', 'المِجمر: نحرق فيه اللبان والبخور.'], coin: ['عملة فضية قديمة', 'أحضر التجار عملات كهذه من وراء البحار.'], key: ['مفتاح البوابة', 'بوابة خشبية بهذا الحجم تحتاج إلى مفتاح كبير جدًا.'] }
 }
 
 /* Najm Al Sahra – Spanish (Español). Neutral Spanish for Spain and Latin America, friendly "tú",
@@ -5427,6 +5541,44 @@ globalThis.NajmLang.es = {
   teamPhrases: ['¡Hala! (¡Hola!)', '¡Vamos, equipo!']
 }
 
+/* Najm Al Sahra – Culture Atlas, Spanish. In every question the first answer is the right one; the game mixes them. */
+globalThis.NajmLang.es.atlas = {
+  title: 'Atlas cultural', sub: 'Costumbres, palabras y modales', intro: 'Descubre cómo se saluda, se comparte y se muestra respeto en Omán y en el mundo árabe. ¡Lee y luego practica!', done: '{a} de {b} capítulos', stamp: 'Aprendido', read: 'Leer', practise: 'Practicar', next: 'Siguiente', prev: 'Atrás', start: '¡A practicar!', right: '¡Muy bien!', wrong: 'Casi. ¡Inténtalo otra vez!', finish: '¡Capítulo aprendido!', again: 'Practicar otra vez', list: 'Todos los capítulos', words: 'Palabras útiles', listen: 'Escuchar', reward: '+20 puntos', gentle: 'Cada familia y cada país es distinto. Si tienes dudas, mira a los demás o pregunta con amabilidad.',
+  ch: {
+    hands: { t: 'Mano derecha, mano izquierda', s: 'Dar, tomar y comer con educación',
+      p: [['La mano derecha', 'En la cultura árabe se come, se bebe, se saluda, se da y se toma con la mano derecha. La izquierda se usa para la higiene, así que dar algo solo con la izquierda puede parecer descortés.'], ['Las dos manos', 'Usa las dos manos si algo pesa, o si das un regalo a una persona mayor. Dos manos dicen: «Esto es importante, y tú también».'], ['¡Uy!', '¿Usaste la mano izquierda sin querer? No te preocupes. La gente sabe que los visitantes están aprendiendo. Cambia de mano, sonríe y di «Samihni» (perdón). Las personas zurdas pueden escribir con la izquierda, claro.']],
+      q: [['Una amiga te ofrece un dátil. ¿Qué haces?', ['Lo tomo con la mano derecha', 'Lo tomo con la mano izquierda', 'Abro la boca y espero'], 'La derecha es para tomar y para comer.'], ['Llevas un regalo pesado para la abuela de un amigo.', ['Lo doy con las dos manos', 'Lo empujo con el pie', 'Lo doy con la mano izquierda'], 'Las dos manos muestran más respeto, sobre todo a los mayores.'], ['Diste un bolígrafo con la izquierda sin querer.', ['Cambio de mano, sonrío y pido perdón', 'Salgo corriendo', 'Digo que me da igual'], 'Un amable «Samihni» lo arregla todo.']] },
+    kahwa: { t: 'La kahwa omaní', s: 'Cómo se sirve y se bebe el café',
+      p: [['Una taza de bienvenida', 'La kahwa es un café suave con cardamomo. Se sirve con dátiles a cada invitado. Ofrecer café quiere decir: «Estás en tu casa». El café árabe, símbolo de generosidad, está en la lista del patrimonio de la UNESCO.'], ['Cómo se sirve', 'El anfitrión sostiene la cafetera, llamada dallah, con la mano izquierda y da la tacita, llamada finyán, con la derecha. Solo se sirve un poco. Primero van los mayores y los invitados; después la taza sigue hacia la derecha.'], ['Cómo se bebe', 'Come un dátil y bebe a sorbitos. Sujeta la taza con la mano derecha. Lo educado es tomar de una a tres tazas. Cuando no quieras más, mueve suavemente la taza vacía de un lado a otro y devuélvela.']],
+      q: [['Tú recibes a los invitados. ¿Cómo sujetas las cosas?', ['La cafetera con la izquierda, la taza con la derecha', 'La taza con la izquierda, la cafetera con la derecha', 'Todo con la izquierda'], 'Lo que das es la taza, por eso va en la mano derecha.'], ['¿Cuánto café le sirves a un invitado?', ['Un poquito, y más cuando quiera', 'Hasta el borde', 'Nada, que se sirva solo'], 'Un poco de café sigue caliente y dice «quédate». Una taza llena puede decir «bebe y vete».'], ['Ya no quieres más café. ¿Cómo lo muestras?', ['Muevo suavemente la taza vacía', 'La vuelco en la alfombra', 'Grito «¡Basta!»'], 'Un pequeño gesto con la taza lo dice sin palabras.']] },
+    halwa: { t: 'Halwa, dátiles y la mesa común', s: 'Compartir la comida con respeto',
+      p: [['La halwa omaní', 'La halwa omaní es un dulce blando y brillante de azúcar, almidón, mantequilla, azafrán, cardamomo, agua de rosas y frutos secos. Se remueve durante horas en una gran olla de cobre. Sin ella no hay fiesta ni boda.'], ['Cómo se come', 'La halwa se ofrece antes del café. Toma un trocito con los dedos de la mano derecha o con la cucharita. Su dulzura y el amargor del café van juntos.'], ['Una gran bandeja', 'Las familias suelen comer arroz con carne de una sola bandeja. Lávate las manos, di «Bismillah» (en el nombre de Dios) o espera a que empiecen los demás, usa la mano derecha y come de la parte que tienes delante. Al final se dice «Al-hamdu lillah» (gracias a Dios).']],
+      q: [['La halwa llega primero a ti. ¿Qué haces?', ['Tomo un trocito con la mano derecha', 'Tomo el trozo más grande con las dos manos', 'Digo «¡Puaj!»'], 'Un trocito es lo educado, y hay para todos.'], ['Comes arroz de una bandeja común. ¿De dónde lo tomas?', ['De la parte que tengo delante', 'Del centro, lo más rico', 'Del lado de mi vecino'], 'En la bandeja común cada persona tiene su lugar.'], ['Ya no tienes hambre, pero te ofrecen más.', ['Doy las gracias con la mano en el corazón', 'Aparto el plato de un empujón', 'Escondo la comida'], 'La mano en el corazón y «Shukran» es una forma cálida de decir que no.']] },
+    majlis: { t: 'El majlis', s: 'Ser un buen invitado',
+      p: [['¿Qué es un majlis?', 'Majlis significa «lugar para sentarse». Es la sala o la tienda donde se recibe a los invitados, se cuentan las noticias y se resuelven los problemas entre todos. Lo hay en las casas, en los pueblos e incluso en los palacios. Está en la lista del patrimonio de la UNESCO.'], ['Al entrar', 'Quítate los zapatos en la puerta. Di «As-salamu alaykum» a todos. Después saluda uno por uno, empezando por la derecha o por la persona mayor. Si dos llegan juntos a la puerta, pasa primero quien está a la derecha.'], ['Al sentarte', 'Deja el mejor sitio a los mayores y a los invitados. No apuntes a nadie con la planta de los pies. Escucha y no interrumpas. Si pasas algo, empieza por quien está a tu derecha.']],
+      q: [['Llegas a un majlis. ¿Qué haces primero?', ['Me quito los zapatos y saludo a todos', 'Me siento en el mejor sitio', 'Miro el móvil'], 'Un saludo para todos abre la puerta de cada corazón.'], ['Tienes un plato de dátiles para compartir. ¿A quién se lo das primero?', ['A quien está a mi derecha', 'A quien está a mi izquierda', 'A nadie, son míos'], 'Las cosas pasan hacia la derecha, salvo que antes se sirva a un invitado mayor.'], ['Entra un señor mayor y no hay sitio libre.', ['Me levanto y le doy el mío', 'Cierro los ojos', 'Le digo que vuelva mañana'], 'Levantarse ante los mayores es uno de los gestos más apreciados.']] },
+    greet: { t: 'Saludos y conversación', s: 'Saluda, pregunta y responde',
+      p: [['La paz sea contigo', '«As-salamu alaykum» significa «La paz sea contigo». Se responde «Wa alaykum as-salam»: «Y contigo la paz». Sirve para una persona o para toda la sala.'], ['¿Cómo estás?', 'A un chico o un hombre se le dice «Kayf halak?», y a una chica o una mujer, «Kayf halik?». Una buena respuesta es «Bikhair, al-hamdu lillah»: «Bien, gracias a Dios». ¡Y luego pregunta tú! A la gente le gusta preguntar por la salud, la familia y el viaje antes de hablar de otra cosa.'], ['Manos y corazones', 'Los amigos se dan la mano derecha. Algunos hombres de Omán y del Golfo se tocan la nariz con sus mejores amigos. Un hombre espera a ver si una mujer le ofrece la mano. La mano en el corazón y una sonrisa siempre quedan bien.']],
+      q: [['Alguien te dice: «As-salamu alaykum!»', ['Wa alaykum as-salam!', 'Shukran!', 'Ma\'a as-salama!'], 'A la paz se responde con paz.'], ['Un amigo te pregunta: «Kayf halak?»', ['Bikhair, al-hamdu lillah. ¿Y tú?', 'Yalla!', 'La!'], 'Di que estás bien y pregunta tú también. Así empieza una conversación.'], ['Conoces a la madre de un amigo. Ella se lleva la mano al corazón.', ['Me llevo la mano al corazón y sonrío', 'Le agarro la mano y la sacudo', 'Miro a otro lado'], 'La mano en el corazón es su saludo. Responde igual.'], ['¿Qué pregunta es buena para conversar?', ['¿Cómo está tu familia?', '¿Cuánto dinero tienes?', '¿Por qué tu coche es tan viejo?'], 'Preguntar por toda la familia es cálido y educado.']] },
+    camel: { t: 'El camello, un amigo respetado', s: 'Qué significa el camello para los árabes',
+      p: [['El barco del desierto', 'Durante miles de años los camellos llevaron personas, agua y mercancías adonde nadie más podía llegar. Daban leche, lana y compañía. Sin ellos, las familias no habrían podido vivir en el desierto. Hay quien llama al camello «Ata Allah»: un regalo de Dios.'], ['Palabras y canciones', 'El árabe tiene muchísimas palabras para los camellos: para su edad, su color y su carácter. Los jinetes les cantan. Ese canto, al-taghrooda, está en la lista del patrimonio de la UNESCO. Muchos camellos tienen nombre y árbol genealógico.'], ['Cómo tratar a un camello', 'Los camellos no son sagrados y nadie les reza, pero se les respeta mucho. Acércate con calma y de lado, para que te vea. Pide permiso a su dueño. Dale agua, comida, sombra y descanso. Nunca le pegues ni le grites. El islam enseña a ser bueno con los animales.']],
+      q: [['Quieres acariciar a un camello. ¿Qué haces primero?', ['Pido permiso y me acerco con calma de lado', 'Corro hacia él por detrás', 'Le tiro de la cola'], 'Un camello tranquilo es un camello feliz. A nadie le gustan las sorpresas por detrás.'], ['Tu camello está cansado después de la carrera.', ['Le doy agua, comida y descanso', 'Corro otra vez enseguida', 'Le grito'], 'Un buen dueño cuida primero de su camello y después de sí mismo.'], ['¿Qué es el camello para muchas familias árabes?', ['Un animal respetado y parte de su historia', 'Un dios', 'Solo una máquina'], 'Se le quiere y se le respeta como a un viejo amigo, pero no se le adora.']] },
+    family: { t: 'Familia y tradiciones', s: 'Los mayores, el Eid y los vecinos',
+      p: [['Primero los mayores', 'Los abuelos tienen un lugar especial. Los niños los saludan primero, les besan la mano o la frente y los ayudan. Los viernes las familias suelen comer juntas, con tíos y primos.'], ['Días de fiesta', 'En el Eid la gente estrena ropa, se visita y da a los niños un poco de dinero, la «eidiya». En Omán muchas familias preparan shuwa: carne con especias que se asa bajo tierra uno o dos días. Y a mitad del Ramadán los niños omaníes van de puerta en puerta por dulces: es el Qaranqasho.'], ['Invitados y vecinos', 'Un invitado es un honor. Se le ofrece lo mejor que hay, y los vecinos comparten la comida. Al final de la visita se pasa un incienso perfumado, el bukhoor. Un viejo dicho afirma: «Después del incienso, ya nadie se sienta».']],
+      q: [['Visitas a un amigo y está toda la familia. ¿A quién saludas primero?', ['A los abuelos', 'Al gato', 'A nadie'], 'Primero los mayores: eso es respeto.'], ['¿Qué es el Qaranqasho?', ['Una noche en que los niños de Omán reúnen dulces', 'Un tipo de camello', 'Una carrera muy larga'], 'Es a mitad del mes de Ramadán. Los niños cantan y los vecinos les dan dulces y frutos secos.'], ['Después de una larga velada traen el bukhoor. ¿Qué puede significar?', ['La visita se va terminando', 'Ahora empieza la cena', 'La casa se quema'], 'El buen olor se va a casa con los invitados.']] },
+    dress: { t: 'Ropa que cuenta historias', s: 'Dishdasha, kumma, khanjar',
+      p: [['Para hombres y niños', 'La dishdasha es una túnica larga y ligera que mantiene fresco. La borlita del cuello se llama farakha y suele perfumarse. La kumma es un gorro bordado a mano, y cada uno tiene su dibujo. En los días especiales se ata a la cabeza una tela llamada massar.'], ['Para mujeres y niñas', 'La ropa tradicional de las mujeres omaníes está llena de color, con pañuelos vivos, bordados y plata. Cada región tiene su estilo, así que la ropa puede decir de dónde viene alguien.'], ['El khanjar', 'El khanjar es una daga curva de plata que se lleva en el cinturón en bodas y fiestas. Es un adorno y un signo de orgullo, no sirve para pelear. Aparece en la bandera de Omán.']],
+      q: [['¿Qué es una kumma?', ['Un gorro bordado a mano', 'Un tipo de café', 'Un barco'], 'Bordar los agujeritos que refrescan la cabeza puede llevar semanas.'], ['¿Cuándo llevan khanjar los hombres omaníes?', ['En bodas y fiestas', 'En la piscina', 'En cada partido de fútbol'], 'Forma parte del traje de fiesta.'], ['Quieres hacer una foto a alguien con ropa preciosa.', ['Primero pido permiso', 'La hago a escondidas', 'Me pongo en su camino'], 'Pide siempre permiso antes de hacer fotos, sobre todo a mujeres y familias.']] },
+    fort: { t: 'La vida en el fuerte', s: 'Cómo protegía a todos',
+      p: [['Más que muros', 'Un fuerte omaní era casa, escuela, tribunal y refugio para todo el pueblo. Sus gruesos muros de barro mantenían las habitaciones frescas en verano y cálidas en invierno.'], ['Una defensa ingeniosa', 'La puerta es fuerte y la entrada tiene esquinas, para que los atacantes no pudieran entrar corriendo. Sobre algunas puertas hay agujeros para echar agua caliente o jugo de dátil hirviendo. Desde las torres redondas los guardias veían en todas las direcciones.'], ['Listos para mucho tiempo', 'Con un pozo dentro y un almacén lleno de dátiles, la gente podía resistir meses. Los sacos de dátiles se ponían sobre canales en el suelo, y un jarabe dulce corría entre ellos hasta las jarras.']],
+      q: [['¿Por qué había un pozo dentro de los fuertes?', ['Para no tener que salir a buscar agua', 'Para nadar', 'Para tener peces'], 'El agua dentro de los muros era la vida.'], ['¿Qué corría por los canales del almacén de dátiles?', ['Jarabe dulce de dátil', 'Aceite de oliva', 'Lluvia'], 'Se llama dibs. Está riquísimo y, hirviendo, ayudaba incluso a defender la puerta.'], ['¿Por qué son redondas las torres?', ['Los guardias ven en todas las direcciones', 'Era la moda', 'Para que puedan rodar'], 'Una torre redonda no tiene rincones ciegos, y las balas de cañón resbalan mejor.']] }
+  },
+  say: [['As-salamu alaykum', 'La paz sea contigo (hola)'], ['Wa alaykum as-salam', 'Y contigo la paz (la respuesta)'], ['Hala!', '¡Hola!'], ['Kayf halak? / Kayf halik?', '¿Cómo estás? (a un chico / a una chica)'], ['Bikhair, al-hamdu lillah', 'Bien, gracias a Dios'], ['Ma ismak? / Ma ismik?', '¿Cómo te llamas? (a un chico / a una chica)'], ['Ismi…', 'Me llamo…'], ['Min fadlak / Min fadlik', 'Por favor (a un chico / a una chica)'], ['Shukran', 'Gracias'], ['Afwan', 'De nada'], ['Samihni', 'Perdóname'], ['Tafaddal / Tafaddali', 'Toma, adelante (a un chico / a una chica)'], ['Na\'am – La', 'Sí – No'], ['Mabrook!', '¡Felicidades!'], ['Allah yibarik feek', 'La respuesta a «Mabrook»: que Dios te bendiga'], ['Ma\'a as-salama', 'Adiós, ve en paz']],
+  spot: { host: 'Café con el anfitrión', well: 'Sacar agua para tu camello', tower: 'Subir a la gran torre', store: 'Mirar el almacén de dátiles', guard: 'Saludar al guardia', down: 'Bajar', halwa: 'Vendedor de halwa', trader: 'Hablar con el comerciante', feed: 'Cuidar los camellos', elder: 'Sentarte con los mayores', weaver: 'Preguntar por la ropa' },
+  msg: { well: 'Tu camello bebe. ¡Yalla! lleno', store: '¡Encontraste dátiles! Más ¡Yalla!', find: 'Encontraste: {n}', all: '¡Encontraste todo en el fuerte!', hunt: 'Cosas escondidas: {a} de {b}', enter: '¡Te damos la bienvenida al fuerte! Mira a tu alrededor.', look: 'Desde aquí los guardias vigilaban toda la tierra.' },
+  find: { dallah: ['una cafetera', 'Una dallah: no hay invitado sin café.'], khanjar: ['un khanjar de plata', 'Un khanjar: plata para fiestas y bodas.'], burner: ['un quemador de incienso', 'Un majmar: en él arden el incienso y el bukhoor.'], coin: ['una antigua moneda de plata', 'Los comerciantes traían monedas así desde el otro lado del mar.'], key: ['la llave de la puerta', 'Una puerta de madera tan grande necesitaba una llave muy grande.'] }
+}
+
 {
 const $=i=>document.getElementById(i);
 const cv=$('cv'),g=cv.getContext('2d'),mm=$('mm'),mg=mm.getContext('2d');
@@ -5460,6 +5612,15 @@ function fill(d,k,v){let s=d[L_()]?.[k]??d.en[k]??k;if(typeof s==='object'){cons
 const FORT={h:240,t:76};
 // Real photos for the fact cards (photos/<id>.jpg): who took them and the licence. Full credits are in PHOTOS.md.
 const PHOTO={track:["Alex Sergeev","CC BY-SA 3.0"],oasis:["محمد حمدان الحجري","CC BY-SA 4.0"],falaj:["Altaf Habib","CC BY-SA 4.0"],fort:["Flickr user 96701339@N04","CC BY 2.0"],souq:["Paul IJpelaar","CC BY 3.0"],majlis:["Flickr user lawrenceyeah","CC BY-SA 2.0"],falcon:["Denise Chan","CC BY-SA 2.0"],farm:["dronepicr","CC BY 2.0"],dunes:["Francesco Bini","CC BY-SA 4.0"],dhow:["StellarD","CC BY-SA 4.0"],turtles:["F igy","CC BY 3.0"],frank:["Mauro Raffaelli","CC BY-SA 3.0"],camp:["dronepicr","CC BY 2.0"],roses:["Saudi Press Agency (SPA)","CC BY-SA 4.0"],pottery:["Muzn alabri","CC BY 4.0"],wadi:["Ian Sewell","CC BY 2.5"],silver:["Francesco Bini","CC BY-SA 4.0"],kahwa:["Abdulla Al Muhairi","CC BY 2.0"]};
+/* Inside the fort the player can ride around: FX,FY is its middle. The great tower stands in the north-west corner of the yard. */
+const FX=2200,FY=700,KEEP={x:FX-105,y:FY-105,r:100};
+// People to talk to and things to do in the explore world. ch: a chapter of the Culture Atlas (atlas.js); act: something happens.
+const SPOTS=[{id:'guard',x:FX-66,y:FY+300,r:62,ch:'fort'},{id:'host',x:FX+112,y:FY+6,r:66,ch:'kahwa'},{id:'store',x:FX+112,y:FY-140,r:66,act:'store'},{id:'well',x:FX-128,y:FY+138,r:70,act:'well'},{id:'tower',x:KEEP.x+20,y:KEEP.y+124,r:58,act:'tower'},
+  {id:'halwa',x:2315,y:1282,r:66,ch:'halwa'},{id:'trader',x:2455,y:1282,r:66,ch:'greet'},{id:'elder',x:1700,y:1758,r:70,ch:'majlis'},{id:'elder',x:1520,y:2690,r:80,ch:'family'},{id:'feed',x:650,y:830,r:90,ch:'camel',act:'feed'},{id:'weaver',x:3150,y:1562,r:80,ch:'dress'}];
+// People who stand or sit at these spots: x, y, where they look, clothes, sitting?
+const WHO=[[FX-66,FY+292,Math.PI/2,'#e3d3b4',0],[FX+186,FY-12,Math.PI,'#fdfaf2',1],[2315,1266,-Math.PI/2,'#f0e2c6',0],[2455,1266,-Math.PI/2,'#dfe9ec',0],[704,800,Math.PI/2,'#fdfaf2',0]];
+// Five lost things hidden in the fort
+const FINDS=[{id:'dallah',x:FX+40,y:FY-196},{id:'khanjar',x:FX+150,y:FY+128},{id:'burner',x:FX-204,y:FY+20},{id:'coin',x:FX-122,y:FY+190},{id:'key',x:FX+44,y:FY-64}];
 const PLACES=[{id:'track',x:2700,y:2050,r:210},{id:'oasis',x:1300,y:1060,r:230},{id:'falaj',x:1560,y:640,r:170},{id:'fort',x:2200,y:700,r:400,h:380},{id:'souq',x:2300,y:1420,r:220},{id:'majlis',x:1700,y:1650,r:190},{id:'falcon',x:900,y:1650,r:170},{id:'farm',x:650,y:720,r:240},{id:'dunes',x:600,y:2030,r:230},{id:'dhow',x:3540,y:900,r:220},{id:'turtles',x:3540,y:2400,r:230},{id:'frank',x:330,y:1260,r:220},{id:'camp',x:1520,y:2620,r:240},{id:'roses',x:830,y:400,r:200},{id:'pottery',x:1850,y:1200,r:170},{id:'wadi',x:2860,y:690,r:190},{id:'silver',x:3150,y:1500,r:180}];
 const UPS=['speed','start','stamina','recovery','turning','sand','draft','yalla'];
 const POINTS=[100,75,50,25,10,10,10,10],POINTS3=[150,110,75,40,15,15,15,15];
@@ -5472,7 +5633,7 @@ const TEAMPTS=[10,8,6,5,4,3,2,1],TEAMBONUS=50,TEAMGRID=[0,1,0,1,1,0,1,0],TEAMC=[
 const TCOL=[['#d4202c','#ff7a1a','#e5508a','#f2a516'],['#0e7f86','#2b5fd9','#6a3fb5','#1f8a3b']];
 
 /* ---------- save ---------- */
-const DEF={lang:null,dob:null,ageSet:null,points:0,up:{},cards:[],diff:'normal',laps:2,sunset:false,track:'oval',view:'2d',team:0,rev:0};
+const DEF={lang:null,dob:null,ageSet:null,points:0,up:{},cards:[],atlas:[],finds:[],diff:'normal',laps:2,sunset:false,track:'oval',view:'2d',team:0,rev:0};
 let S;
 /* Progress: IU Arena storage when the game runs on Arena (key progress.v1),
    otherwise the original browser save (localStorage key najm-v1), then memory. */
@@ -5488,7 +5649,7 @@ function setLang(c){choice=c==='auto'||isCode(c)?c:'auto';lng=choice==='auto'?au
 let saveWait=[],lastRev=null;
 if(iu&&typeof iu.on==='function')iu.on('saved',e=>{lastRev=e&&e.rev;const w=saveWait;saveWait=[];w.forEach(f=>f('saved:'+lastRev))});
 const isInt=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b;
-function fresh(){const c=Object.assign({},DEF,{up:{},cards:[]});UPS.forEach(k=>c.up[k]=0);return c}
+function fresh(){const c=Object.assign({},DEF,{up:{},cards:[],atlas:[],finds:[]});UPS.forEach(k=>c.up[k]=0);return c}
 function sanitize(o){const c=fresh();if(!o||typeof o!=='object'||Array.isArray(o))return c;
   if(o.v!==undefined&&o.v!==1)return c;
   if(isCode(o.lang))c.lang=o.lang; // older saves kept the language here; now it has its own entry (LKEY)
@@ -5497,6 +5658,7 @@ function sanitize(o){const c=fresh();if(!o||typeof o!=='object'||Array.isArray(o
   if(isInt(o.points,0,1e7))c.points=o.points;
   if(o.up&&typeof o.up==='object')UPS.forEach(k=>{if(isInt(o.up[k],0,10))c.up[k]=o.up[k]});
   if(Array.isArray(o.cards))c.cards=[...new Set(o.cards.filter(id=>typeof id==='string'&&PLACES.some(p=>p.id===id)))];
+  for(const[k,ok]of[['atlas',id=>!!LANGS.en.atlas.ch[id]],['finds',id=>FINDS.some(f=>f.id===id)]])if(Array.isArray(o[k]))c[k]=[...new Set(o[k].filter(id=>typeof id==='string'&&ok(id)))];
   if(['easy','normal','pro'].includes(o.diff))c.diff=o.diff;
   if(isInt(o.laps,1,3))c.laps=o.laps;
   c.sunset=o.sunset===true;if(TRACK_IDS.includes(o.track))c.track=o.track;if(o.view==='3d')c.view='3d';if(isInt(o.team,0,1))c.team=o.team;if(isInt(o.rev,0,1e9))c.rev=o.rev;return c}
@@ -5513,7 +5675,8 @@ function merged(st){const m=copyState(st),b=base||fresh();
   const added=S.cards.filter(c=>!b.cards.includes(c)),removed=b.cards.filter(c=>!S.cards.includes(c));
   const twice=added.filter(c=>st.cards.includes(c)).length; // a card collected in both windows pays only once
   m.cards=[...new Set([...st.cards,...added])].filter(c=>!removed.includes(c));
-  m.points=clamp(st.points+(S.points-b.points)-20*twice,0,1e7);
+  let again=20*twice;for(const[k,pay]of[['atlas',20],['finds',10]]){const add=S[k].filter(c=>!b[k].includes(c)),gone=b[k].filter(c=>!S[k].includes(c));again+=pay*add.filter(c=>st[k].includes(c)).length;m[k]=[...new Set([...st[k],...add])].filter(c=>!gone.includes(c))}
+  m.points=clamp(st.points+(S.points-b.points)-again,0,1e7);
   UPS.forEach(k=>m.up[k]=clamp(st.up[k]+(S.up[k]-b.up[k]),0,10));return m}
 function save(){if(REC)return Promise.resolve('recording');const st=readStored();
   if(st&&base&&st.rev>base.rev){const m=merged(st);for(const k of Object.keys(S))delete S[k];Object.assign(S,m)}
@@ -5592,15 +5755,16 @@ const WADI=[[2950,300],[2820,560],[2900,820],[2700,1080],[2780,1320],[2600,1560]
 const FALAJ=[[1700,300],[1650,480],[1560,640],[1480,820],[1380,960]];
 const EPALMS=[];for(let i=0;i<12;i++){const a=i/12*TAU;EPALMS.push([1300+Math.cos(a)*190,1060+Math.sin(a)*130,.8+rnd()*.35])}
 for(let r=0;r<3;r++)for(let c=0;c<4;c++)EPALMS.push([900+c*80,960+r*90,.75]);
-EPALMS.push([2500,1900,1],[2900,1900,.9],[400,1500,.9],[1100,1400,.8],[2000,1100,.85],[1900,2100,1]);
+EPALMS.push([FX+112,FY+176,.6],[2500,1900,1],[2900,1900,.9],[400,1500,.9],[1100,1400,.8],[2000,1100,.85],[1900,2100,1]);
 const DUNES=[];for(let i=0;i<9;i++)DUNES.push([250+rnd()*800,1820+rnd()*500,70+rnd()*80,rnd()*.6-.3]);
-const OBST=[{x:1300,y:1060,r:125},{x:1700,y:1640,r:95},{x:900,y:1650,r:30},{x:1420,y:2560,r:70},{x:1620,y:2640,r:60},{x:1905,y:1165,r:32},
+const OBST=[{x:1300,y:1060,r:125},{x:KEEP.x,y:KEEP.y,r:KEEP.r},{x:FX-128,y:FY+138,r:22},{x:1700,y:1640,r:95},{x:900,y:1650,r:30},{x:1420,y:2560,r:70},{x:1620,y:2640,r:60},{x:1905,y:1165,r:32},
   // solid buildings (the same in 2D and 3D): fort towers, walls, stalls, workshop, farm fence, gate posts
   ...[-1,1].flatMap(a=>[-1,1].map(b=>({x:2200+a*FORT.h,y:700+b*FORT.h,r:FORT.t}))),{x:2620,y:1990,r:12},{x:2780,y:1990,r:12}];
-const WALLS=[[2200-FORT.h,700-FORT.h,2*FORT.h,2*FORT.h],[2200-90,700+FORT.h,180,34],[2145,1305,340,275],[1760,1150,180,110],[3080,1440,140,96],[476,586,348,8],[476,586,8,268],[816,586,8,268]];
+const WALLS=[[FX-FORT.h-17,FY-FORT.h-17,2*FORT.h+34,34],[FX-FORT.h-17,FY-FORT.h,34,2*FORT.h],[FX+FORT.h-17,FY-FORT.h,34,2*FORT.h],[FX-FORT.h,FY+FORT.h-17,FORT.h-46,34],[FX+46,FY+FORT.h-17,FORT.h-46,34],[FX-90,FY+FORT.h-36,44,70],[FX+46,FY+FORT.h-36,44,70],[FX+138,FY-FORT.h,102,300],[FX+84,FY+196,124,30],[2145,1305,340,275],[1760,1150,180,110],[3080,1440,140,96],[476,586,348,8],[476,586,8,268],[816,586,8,268]];
 const RED=[];for(let i=0;i<14;i++)RED.push([1000+rnd()*1300,2480+rnd()*480,70+rnd()*90,rnd()*.6-.3]);
 const FRANK=[[230,1180,1],[380,1150,.8],[300,1320,.9],[450,1290,1.1],[180,1350,.85],[420,1420,.9]];
 // tree trunks are solid too, but only push the camel aside
+for(const[x,y,,,sit]of WHO)if(!sit)OBST.push({x,y,r:10,soft:true});
 for(const[x,y]of EPALMS)OBST.push({x,y,r:9,soft:true});for(const[x,y]of FRANK)OBST.push({x,y,r:12,soft:true});
 const BABY=[0,1,2,3,4].map(i=>({y:2330+i*35,o:i*.21}));
 
@@ -5813,8 +5977,20 @@ function drawDust(){for(const p of parts){g.fillStyle=`rgba(214,168,104,${((1-p.
 function drawDates(){const now=clock()/1000;for(const d of DATES){if(!d.on)continue;const k=1+Math.sin(now*4+d.x)*.08;g.save();g.translate(d.x,d.y);g.scale(k,k);
   g.fillStyle='rgba(90,50,20,.25)';g.beginPath();g.ellipse(4,6,18,9,0,0,TAU);g.fill();g.fillStyle='#3fa34a';g.beginPath();g.ellipse(0,0,20,8,.5,0,TAU);g.fill();
   for(const[x,y]of[[-6,-2],[4,-5],[2,5]]){g.fillStyle='#6b2f14';g.beginPath();g.ellipse(x,y,6,8.5,.3,0,TAU);g.fill();g.fillStyle='rgba(255,220,180,.6)';g.beginPath();g.ellipse(x-2,y-3,1.8,3,.3,0,TAU);g.fill()}g.restore()}}
-let nearPlace=null;
+let nearPlace=null,nearSpot=null,lookout=false,inFort=false,spotT=0;
+const ATL=dict('atlas'),spotName=()=>nearSpot?ATL[L_()].spot[nearSpot.id]:PT[L_()][nearPlace.id][0];
+const fillTxt=(s,v)=>{for(const k in v)s=s.replace('{'+k+'}',()=>v[k]);return s};
+const huntText=()=>fillTxt(ATL[L_()].msg.hunt,{a:num(S.finds.length),b:num(FINDS.length)});
+function showPrompt(){const on=lookout||nearSpot||nearPlace;$('prompt').hidden=!on||!!cur;if(on)$('bPrompt').textContent=t('promptFmt',{p:lookout?ATL[L_()].spot.down:spotName()})}
+function useSpot(s){
+  if(s.act==='tower'){lookout=true;player.v=0;gfx.v3?.reset?.();com(()=>ATL[L_()].msg.look);return showPrompt()}
+  if(s.act==='well'||s.act==='feed'){player.stam=player.st.smax;player.v=0;beep(520,.2)}
+  if(s.act==='well')return com(()=>ATL[L_()].msg.well);
+  if(s.act==='store'){if(spotT>0)return;spotT=8;player.stam=Math.min(player.st.smax,player.stam+player.st.smax*.5);beep(990,.15);bubble(player,()=>t('dates'));return com(()=>ATL[L_()].msg.store)}
+  globalThis.NajmAtlas?.open(s.ch)}
+function act(){if(lookout){lookout=false;gfx.v3?.reset?.();showPrompt()}else if(nearSpot)useSpot(nearSpot);else if(nearPlace)openCard(nearPlace)}
 function updExplore(dt,inp){
+  spotT-=dt;if(lookout){if(inp.steer||joy.m>.15)gfx.v3?.look?.((inp.steer||joy.x)*dt*1.3,0);if(inp.act||inp.jump)act();return}
   step(player,inp,dt,false);
   player.x=clamp(player.x,60,SEA-70);player.y=clamp(player.y,330,EH-60);
   for(const o of OBST){const dx=player.x-o.x,dy=player.y-o.y,d=Math.hypot(dx,dy);if(d<o.r+18){const k=(o.r+18)/(d||1);player.x=o.x+dx*k;player.y=o.y+dy*k;if(!o.soft)player.v*=.9}}
@@ -5824,8 +6000,11 @@ function updExplore(dt,inp){
   if(!keysTold&&player.v>60){keysTold=true;com(()=>t('keysTip'))}
   for(const f of farm){f.ph+=dt*.4}
   let best=null,bd=1e9;for(const p of PLACES){const d=Math.hypot(player.x-p.x,player.y-p.y);if(d<p.r&&d<bd){bd=d;best=p}}
-  if(best!==nearPlace){nearPlace=best;const pr=$('prompt');pr.hidden=!best;if(best)$('bPrompt').textContent=t('promptFmt',{p:PT[L_()][best.id][0]})}
-  if(inp.act&&nearPlace)openCard(nearPlace);
+  let spot=null,sd=1e9;for(const p of SPOTS){const d=Math.hypot(player.x-p.x,player.y-p.y);if(d<p.r&&d<sd){sd=d;spot=p}}
+  if(best!==nearPlace||spot!==nearSpot){nearPlace=best;nearSpot=spot;showPrompt()}
+  const inside=Math.abs(player.x-FX)<FORT.h-10&&Math.abs(player.y-FY)<FORT.h-10;if(inside&&!inFort)com(()=>ATL[L_()].msg.enter);inFort=inside;
+  for(const f of FINDS)if(!S.finds.includes(f.id)&&Math.hypot(player.x-f.x,player.y-f.y)<38){S.finds.push(f.id);S.points+=10;save();beep(880,.18);const all=S.finds.length===FINDS.length;com(()=>all?ATL[L_()].msg.all:fillTxt(ATL[L_()].msg.find,{n:ATL[L_()].find[f.id][0]})+' '+ATL[L_()].find[f.id][1]);toast(()=>'+'+num(10))}
+  if(inp.act)act();
 }
 
 /* ---------- drawing ---------- */
@@ -5852,20 +6031,29 @@ function rock(x,y,sc,r){g.save();g.translate(x,y);g.rotate(r);g.scale(sc,sc);g.f
 function dune(x,y,sc,r){g.save();g.translate(x,y);g.rotate(r);g.scale(sc,sc);g.fillStyle='#e2a95a';g.beginPath();g.ellipse(0,0,150,95,0,0,TAU);g.fill();g.fillStyle='#f6d28e';g.beginPath();g.ellipse(-36,-22,118,68,0,0,TAU);g.fill();g.restore()}
 function chevron(o){g.save();g.translate(o.x,o.y);g.rotate(o.a);g.fillStyle='rgba(60,30,10,.3)';g.fillRect(-15,-5,34,14);g.fillStyle='#d4202c';g.fillRect(-18,-8,36,14);
   g.strokeStyle='#fff';g.lineWidth=3;g.lineJoin='round';for(const dx of[-8,4]){g.beginPath();g.moveTo(dx,-6);g.lineTo(dx+6,-1);g.lineTo(dx,4);g.stroke()}g.restore()}
-function drawFort(x,y){const H=FORT.h,R=FORT.t;g.save();g.translate(x,y);
+function drawFort(x,y,open=false){const H=FORT.h,R=FORT.t;g.save();g.translate(x,y);
   const disc=(x,y,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,TAU);g.fill()},teeth=(x,y,r,n,w,c)=>{g.fillStyle=c;for(let k=0;k<n;k++){g.save();g.translate(x,y);g.rotate(k/n*TAU);g.fillRect(r-8,-w/2,11,w);g.restore()}};
   g.fillStyle='rgba(90,50,20,.26)';g.fillRect(-H+10,-H+14,2*H+44,2*H+44);for(const a of[-1,1])for(const b of[-1,1]){g.beginPath();g.arc(a*H+24,b*H+28,R,0,TAU);g.fill()}
   g.fillStyle='#b98a5b';g.fillRect(-H-17,-H-17,2*H+34,2*H+34);g.fillStyle='#d6ab7c';g.fillRect(-H-7,-H-7,2*H+14,2*H+14);g.fillStyle='#a67a4e';g.fillRect(-H+17,-H+17,2*H-34,2*H-34);g.fillStyle='#ead0a6';g.fillRect(-H+24,-H+26,2*H-41,2*H-43);
   g.fillStyle='#a67a4e';for(let i=-H+12;i<H;i+=27){g.fillRect(i,-H-17,15,11);g.fillRect(i,H+6,15,11);g.fillRect(-H-17,i,11,15);g.fillRect(H+6,i,11,15)}
-  // rooms along the walls, a well and palms in the yard
-  g.fillStyle='rgba(90,50,20,.22)';g.fillRect(84,-176,132,210);g.fillStyle='#c99c6c';g.fillRect(74,-190,132,210);g.fillStyle='#deb98c';g.fillRect(84,-180,112,190);g.fillStyle='#b98a5b';for(let k=0;k<4;k++)g.fillRect(84,-136+k*46,112,4);
-  disc(-150,150,20,'#a67a4e');disc(-150,150,13,'#2f8fae');
+  // open rooms along the east wall (majlis and date store), the well
+  const kx=KEEP.x-FX,ky=KEEP.y-FY;g.fillStyle='rgba(90,50,20,.22)';g.fillRect(130,-214,96,278);g.fillStyle='#b98a5b';g.fillRect(142,-222,84,284);g.fillStyle='#deb98c';g.fillRect(150,-216,70,130);g.fillStyle='#b4232c';g.fillRect(150,-76,70,130);g.fillStyle='#0e7f86';g.fillRect(200,-72,18,122);g.fillStyle='#f2a516';for(let k=0;k<4;k++)g.fillRect(203,-66+k*30,12,20);
+  for(let k=0;k<6;k++){disc(164+(k%3)*22,-196+(k>>1)*30,9,'#8a5426');disc(164+(k%3)*22,-196+(k>>1)*30,5,'#3a1a0c')}disc(182,-12,9,'#d9a441');
+  disc(-128,138,24,'#8a6a48');disc(-128,138,15,'#2f8fae');g.strokeStyle='#5a3420';g.lineWidth=4;g.beginPath();g.moveTo(-154,138);g.lineTo(-102,138);g.stroke();
+  for(let k=0;k<8;k++){g.fillStyle=k%2?'#c99c6c':'#b98a5b';g.fillRect(84+k*15.5,196,15.5,30)}
   // the great round tower
-  disc(-32,-22,124,'rgba(90,50,20,.28)');disc(-50,-42,122,'#b08052');disc(-50,-42,108,'#d9b083');teeth(-50,-42,110,22,16,'#b08052');disc(-50,-42,84,'#c99c6c');disc(-50,-42,78,'#e2c094');g.fillStyle='#5a3420';g.beginPath();g.roundRect(-66,-6,32,22,5);g.fill();
+  disc(kx+16,ky+18,KEEP.r+4,'rgba(90,50,20,.28)');disc(kx,ky,KEEP.r,'#b08052');disc(kx,ky,KEEP.r-12,'#d9b083');teeth(kx,ky,KEEP.r-10,20,15,'#b08052');disc(kx,ky,KEEP.r-32,'#c99c6c');disc(kx,ky,KEEP.r-38,'#e2c094');g.fillStyle='#5a3420';g.beginPath();g.roundRect(kx+4,ky+KEEP.r-12,32,18,5);g.fill();
   for(const a of[-1,1])for(const b of[-1,1]){disc(a*H,b*H,R,'#a67a4e');disc(a*H,b*H,R-10,'#d9b083');teeth(a*H,b*H,R-9,14,14,'#a67a4e');disc(a*H,b*H,R-32,'#c99c6c')}
-  // the gatehouse
-  g.fillStyle='#a67a4e';g.fillRect(-90,H-36,180,70);g.fillStyle='#d6ab7c';g.fillRect(-80,H-26,160,48);g.fillStyle='#a67a4e';for(let i=-80;i<80;i+=27)g.fillRect(i,H-36,15,11);g.fillStyle='#5a3420';g.beginPath();g.roundRect(-46,H+20,92,20,6);g.fill();g.fillStyle='#d9a441';for(const k of[-30,-10,10,30])g.fillRect(k-2,H+22,4,16);
-  flag(-50,-150,1.9);g.restore();}
+  // the gatehouse; in the explore world its gate stands open
+  g.fillStyle='#a67a4e';g.fillRect(-90,H-36,180,70);g.fillStyle='#d6ab7c';g.fillRect(-80,H-26,160,48);g.fillStyle='#a67a4e';for(let i=-80;i<80;i+=27)g.fillRect(i,H-36,15,11);
+  if(open){g.fillStyle='#ead0a6';g.fillRect(-46,H-40,92,78);g.fillStyle='rgba(60,30,10,.35)';g.fillRect(-46,H-30,92,56);g.fillStyle='#5a3420';g.fillRect(-52,H-66,8,44);g.fillRect(44,H-66,8,44)}
+  else{g.fillStyle='#5a3420';g.beginPath();g.roundRect(-46,H+20,92,20,6);g.fill();g.fillStyle='#d9a441';for(const k of[-30,-10,10,30])g.fillRect(k-2,H+22,4,16)}
+  flag(kx,ky-90,1.9);g.restore();}
+function drawFinds(){const now=clock()/1000;for(const f of FINDS){if(S.finds.includes(f.id))continue;const k=1+Math.sin(now*3+f.x)*.1;g.save();g.translate(f.x,f.y);g.scale(k,k);g.fillStyle='rgba(255,235,150,.55)';g.beginPath();g.arc(0,0,20,0,TAU);g.fill();g.fillStyle=f.id==='key'?'#8a8f94':f.id==='khanjar'||f.id==='coin'?'#dfe3e7':'#d9a441';g.strokeStyle='#5a3420';g.lineWidth=2;
+  g.beginPath();if(f.id==='coin')g.arc(0,0,9,0,TAU);else if(f.id==='dallah'){g.moveTo(-7,10);g.lineTo(7,10);g.lineTo(4,-2);g.lineTo(6,-8);g.lineTo(-6,-8);g.lineTo(-4,-2);g.closePath();g.moveTo(5,0);g.lineTo(13,-6)}else if(f.id==='khanjar'){g.moveTo(-4,-11);g.lineTo(4,-11);g.lineTo(3,2);g.quadraticCurveTo(4,9,12,8);g.lineTo(10,12);g.quadraticCurveTo(-3,13,-3,2);g.closePath()}else if(f.id==='burner'){g.rect(-8,0,16,10);g.moveTo(-10,0);g.lineTo(10,0);g.lineTo(6,-8);g.lineTo(-6,-8);g.closePath()}else{g.arc(-7,0,5,0,TAU);g.moveTo(-2,0);g.lineTo(12,0);g.lineTo(12,5);g.moveTo(8,0);g.lineTo(8,4)}g.fill();g.stroke();g.restore()}
+  // people to talk to
+  for(const[x,y,a,robe]of WHO){g.save();g.translate(x,y);g.rotate(a);g.scale(1.6,1.6);sprite('person',robe,0);g.restore()}
+  for(const p of SPOTS){const d=Math.hypot(player.x-p.x,player.y-p.y);if(d>420||p===nearSpot)continue;const y=p.y-26-Math.abs(Math.sin(now*2.4+p.x))*5;g.fillStyle='#fff';g.beginPath();g.roundRect(p.x-13,y-12,26,22,9);g.fill();g.fillStyle='#d4202c';g.font="800 17px 'Baloo Bhaijaan 2',system-ui,sans-serif";g.textAlign='center';g.textBaseline='middle';g.fillText(p.ch?'\u2026':'!',p.x,y-1)}}
 function drawTrack(vb){
   const th=T.theme;
   g.fillStyle=th==='wadi'?'#e6bd80':th==='dunes'?'#f0b866':'#efc172';g.fillRect(vb.x0,vb.y0,vb.x1-vb.x0,vb.y1-vb.y0);
@@ -5908,7 +6096,7 @@ function drawExplore(vb){
   // oasis
   g.fillStyle='#8cc764';g.beginPath();g.ellipse(1300,1060,170,120,0,0,TAU);g.fill();
   const og=g.createRadialGradient(1280,1040,10,1300,1060,130);og.addColorStop(0,'#5fd0e6');og.addColorStop(1,'#1d84aa');g.fillStyle=og;g.beginPath();g.ellipse(1300,1060,125,85,0,0,TAU);g.fill();
-  drawFort(2200,700);
+  drawFort(FX,FY,true);
   // souq
   const aw=[['#d4202c','#fff'],['#0e7f86','#fff'],['#f2a516','#fff']];
   for(let r=0;r<3;r++)for(let c=0;c<3;c++){const x=2150+c*120,y=1310+r*95;g.fillStyle='rgba(90,50,20,.22)';g.fillRect(x+6,y+6,90,62);
@@ -6010,10 +6198,11 @@ function draw(){
   if(!REC&&cv.width!==Math.round(cv.clientWidth*dpr))resize();
   g.setTransform(dpr,0,0,dpr,0,0);
   if(in3d()){g.clearRect(0,0,VW,VH);if(gfx.v3.draw(frameDt)){drawMini();return}failed3d=true;applyView();toast(()=>t('no3d'))}
-  const base=clamp(Math.min(VW,VH)/720,.55,1.35);const z=base*(mode==='attract'?.8:mode==='explore'?.95:1)*(mode==='race'&&player?1-.14*clamp(player.v/420,0,1):1);
+  const base=clamp(Math.min(VW,VH)/720,.55,1.35);let z=base*(mode==='attract'?.8:mode==='explore'?.95:1)*(mode==='race'&&player?1-.14*clamp(player.v/420,0,1):1);
+  if(lookout)z=Math.max(VW/EW,VH/EH)*1.05;
   const vb={x0:cam.x-VW/2/z,x1:cam.x+VW/2/z,y0:cam.y-VH/2/z,y1:cam.y+VH/2/z};
   g.save();g.translate(VW/2,VH/2);g.scale(z,z);g.translate(-cam.x,-cam.y);
-  if(mode==='explore'){drawExplore(vb);for(const f of farm)drawCamel(f)}else{drawTrack(vb);drawDates()}
+  if(mode==='explore'){drawExplore(vb);drawFinds();for(const f of farm)drawCamel(f)}else{drawTrack(vb);drawDates()}
   drawDust();
   [...camels,...net.others].sort((a,b)=>a.y-b.y).forEach(drawCamel);
   g.restore();
@@ -6041,7 +6230,7 @@ function updHud(){
   $('hTeam').hidden=!(mode==='race'&&race.team);
   if(mode==='race'){const ord=standings();const p=ord.indexOf(player);$('hPos').textContent=t('posFmt',{p:ORD[L_()][p],n:num(8)});$('hLap').textContent=t('lapFmt',{a:num(clamp(Math.floor(player.prog/P)+1,1,LAPS)),b:num(LAPS)});
     if(race.team){const s=teamScore(ord);$('hTeam').innerHTML=[0,1].map(i=>`<span class="tm${i}">${TEAMMARK[i]} ${num(s[i])}</span>`).join('')}}
-  else if(mode==='explore'){$('hPos').textContent=t('exploreHud');$('hLap').textContent=t('cardsHud',{a:num(S.cards.length),b:num(PLACES.length)})}
+  else if(mode==='explore'){$('hPos').textContent=t('exploreHud');$('hLap').textContent=inFort?huntText():t('cardsHud',{a:num(S.cards.length),b:num(PLACES.length)})}
   if(player){$('spd').textContent=t('kmh',{n:num(Math.round(player.v*40/300))});const f=$('mFill');f.style.width=(player.stam/player.st.smax*100)+'%';f.classList.toggle('boost',player.boostT>0)}
 }
 function standings(){return race.order?race.order.map(i=>camels[i]):[...camels].sort((a,b)=>(a.fin!=null&&b.fin!=null)?a.fin-b.fin:(a.fin!=null?-1:b.fin!=null?1:b.prog-a.prog))}
@@ -6061,6 +6250,7 @@ function tick(dt,inp){const online=mode==='race'&&race.net;
     dust(dt);
     let tx,ty;
     if(mode==='attract'){const lead=camels.reduce((a,b)=>b.prog>a.prog?b:a);tx=lead.x;ty=lead.y}
+    else if(lookout){tx=EW/2;ty=EH/2}
     else{tx=player.x+Math.cos(player.a)*player.v*.35;ty=player.y+Math.sin(player.a)*player.v*.35}
     const k=Math.min(1,dt*4);cam.x+=(tx-cam.x)*k;cam.y+=(ty-cam.y)*k;
     updHud()}}
@@ -6075,7 +6265,7 @@ function show(name){cur=name||'';screens.forEach(s=>$('s-'+s).classList.toggle('
   $('shade').classList.toggle('off',!name||(playing&&!name));
   $('hud').hidden=!playing||['menu','shop','set','confirm','res'].includes(name);
   $('touch').hidden=!(playing&&!name&&isTouch);$('tAct').style.display=mode==='explore'?'':'none';
-  if(name!=='')$('prompt').hidden=true;else if(mode==='explore'&&nearPlace)$('prompt').hidden=false;
+  if(mode==='explore')showPrompt();else $('prompt').hidden=true;if($('bAtlasHud'))$('bAtlasHud').hidden=mode!=='explore'||!!name;
   if(name==='menu')renderMenu();if(name==='setup')renderSetup();if(name==='team')renderTeam();if(name==='shop')renderShop();if(name==='set')renderSet();
   document.querySelectorAll('[data-iu-start]').forEach(e=>e.removeAttribute('data-iu-start'));
   const sc=name&&START[name]&&$('s-'+name).querySelector(START[name]);if(sc)sc.setAttribute('data-iu-start','');
@@ -6088,7 +6278,7 @@ function applyLang(){const l=L_();document.documentElement.lang=l;document.docum
   if(cur==='menu')renderMenu();if(cur==='shop')renderShop();if(cur==='set')renderSet();if(cur==='setup')renderSetup();if(cur==='card')openCard(cardPlace);if(drawResults)drawResults();
   if(player&&mode!=='attract')updHud();if(race.goTxt)$('cd').textContent=t('go');else if(race.state==='cd'&&race.cd>.6&&$('cd').textContent)$('cd').textContent=race.lastCd=num(Math.ceil(race.cd-.6));
   $('com').textContent=say1(comM);$('toast').textContent=say1(toastM);
-  if(nearPlace)$('bPrompt').textContent=t('promptFmt',{p:PT[l][nearPlace.id][0]});if(net.onLang)net.onLang()}
+  if(mode==='explore')showPrompt();if(net.onLang)net.onLang()}
 function buildAge(){const v=$('dA').value;$('dA').innerHTML='<option value="">\u2014</option>'+Array.from({length:99},(_,i)=>`<option value="${i+1}"${v===String(i+1)?' selected':''}>${num(i+1)}</option>`).join('')}
 function renderMenu(){$('cPts').innerHTML='';const b=document.createElement('b');b.textContent=t('ptsFmt',{n:num(S.points),count:S.points});$('cPts').append(b);$('cCards').textContent=t('cardsFmt',{a:num(S.cards.length),b:num(PLACES.length)})}
 function renderShop(){$('shopPts').textContent=t('ptsFmt',{n:num(S.points),count:S.points});
@@ -6102,13 +6292,13 @@ function drawPreview(id){const cv2=$('trkPrev'),c2=cv2.getContext('2d'),t2=build
   const p=ptAt(t2.S0,0,t2);c2.fillStyle='#d4202c';c2.beginPath();c2.arc(p.x,p.y,90,0,TAU);c2.fill()}
 function renderTeam(){document.querySelectorAll('[data-team]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.team===S.team))}
 function renderSetup(){$('setupT').textContent=t(teamRace?'team':'setupTitle');$('trkSeg').innerHTML=TRACK_IDS.map(id=>`<button class="btn" data-track="${id}" aria-pressed="${id===S.track}">${t('tr_'+id)}</button>`).join('');$('trkDesc').textContent=t('td_'+S.track);drawPreview(S.track);$('lapPts').textContent=t('lapPtsFmt',{n:num(S.laps===3?POINTS3[0]:POINTS[0]),count:S.laps===3?POINTS3[0]:POINTS[0]})+(S.laps===3?(L_()==='ar'?' – ':' · ')+t('lapBonus'):'');document.querySelectorAll('[data-laps]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.laps===S.laps));document.querySelectorAll('[data-sun]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.sun==='1')===!!S.sunset))}
-function backBtn(){if(cur==='setup')show(teamRace?'team':'menu');else if(cur==='team')show('menu');else if(cur==='shop'||cur==='set')show(prevScreen==='res'?'res':'menu');else if(cur==='confirm')show('set');else if(cur==='card')closeCard();else if(cur==='online')show('menu')}
+function backBtn(){if(cur==='setup')show(teamRace?'team':'menu');else if(cur==='team')show('menu');else if(cur==='shop'||cur==='set')show(prevScreen==='res'?'res':'menu');else if(cur==='confirm')show('set');else if(cur==='card')closeCard();else if(cur==='online')show('menu');else if(cur==='atlas'||cur==='chapter')globalThis.NajmAtlas.back()}
 
 function startRace(){LAPS=clamp(S.laps|0,1,3);$('com').classList.remove('on');mode='race';setupRace(false,teamRace?{}:null);paused=false;$('cd').textContent='';earlyPress=false;show('');cam.x=player.x;cam.y=player.y;beep(1,.01)}
 // an online team race (team.js): the room gives the track, laps, time of day and both teams
 function startNetRace(o){LAPS=clamp(o.laps|0,1,3);$('com').classList.remove('on');mode='race';setupRace(false,o);paused=false;$('cd').textContent='';earlyPress=false;show('');cam.x=player.x;cam.y=player.y;beep(1,.01)}
-function backdrop(name){$('com').classList.remove('on');mode='attract';setupRace(true);paused=false;$('cd').textContent='';nearPlace=null;$('prompt').hidden=true;show(name)}
-function startExplore(){mode='explore';setupExplore();paused=false;nearPlace=null;show('');cam.x=player.x;cam.y=player.y}
+function backdrop(name){$('com').classList.remove('on');mode='attract';setupRace(true);paused=false;$('cd').textContent='';nearPlace=nearSpot=null;lookout=inFort=false;$('prompt').hidden=true;show(name)}
+function startExplore(){mode='explore';setupExplore();paused=false;nearPlace=nearSpot=null;lookout=inFort=false;show('');cam.x=player.x;cam.y=player.y}
 function toMenu(){if(net.onMenu)net.onMenu();backdrop('menu')}
 function pauseGame(){paused=true;show('pause')}
 function resumeGame(){paused=false;show('')}
@@ -6131,7 +6321,8 @@ function chatMsg(who,txt,mine){chatLines.push([who,txt,mine]);chatLine(who,txt,m
 function chatLine(who,txt,mine){const d=document.createElement('div');if(mine)d.className='mine';const b=document.createElement('b');b.textContent=say1(who)+': ';d.append(b,document.createTextNode(say1(txt)));$('chatLog').append(d);$('chatLog').scrollTop=1e6}
 function cpuReply(){const others=camels.filter(c=>!c.isP);const c=others[Math.floor(Math.random()*others.length)];const i=Math.floor(Math.random()*PHRASES.en.length);setTimeout(()=>chatMsg(()=>cname(c),()=>PHRASES[L_()][i],false),800)}
 let cardPlace=null;
-function openCard(p){cardPlace=p;paused=true;const[n,f]=PT[L_()][p.id];$('cardName').textContent=n;$('cardFact').textContent=f;document.querySelectorAll('#cardPic img').forEach(i=>{i.hidden=i.id!=='ph-'+p.id;if(!i.hidden)i.alt=n});{const c=PHOTO[p.id];$('cardPic').hidden=!c;if(c)$('cardBy').textContent=WHERE[L_()][p.id]+' \u00b7 '+t('photoBy',{by:'\u2068'+c[0]+'\u2069',lic:'\u2068'+c[1]+'\u2069'})}const got=S.cards.includes(p.id);const b=$('bCollect');b.textContent=got?t('collected'):t('collectFmt');b.disabled=got;$('bRaceNow').style.display=p.id==='track'?'':'none';show('card')}
+const credit=id=>WHERE[L_()][id]+' \u00b7 '+t('photoBy',{by:'\u2068'+PHOTO[id][0]+'\u2069',lic:'\u2068'+PHOTO[id][1]+'\u2069'});
+function openCard(p){cardPlace=p;paused=true;const[n,f]=PT[L_()][p.id];$('cardName').textContent=n;$('cardFact').textContent=f;document.querySelectorAll('#cardPic img').forEach(i=>{i.hidden=i.id!=='ph-'+p.id;if(!i.hidden)i.alt=n});$('cardBy').textContent=credit(p.id);const got=S.cards.includes(p.id);const b=$('bCollect');b.textContent=got?t('collected'):t('collectFmt');b.disabled=got;$('bRaceNow').style.display=p.id==='track'?'':'none';show('card')}
 function closeCard(){paused=false;show('')}
 
 // the same five buttons on the first screen, age, menu, pause and settings; each language is written in itself
@@ -6154,13 +6345,13 @@ $('bShop').onclick=()=>{prevScreen='menu';show('shop')};$('bSet').onclick=()=>{p
 $('bShop2').onclick=()=>{prevScreen='res';show('shop')};
 $('shopGrid').onclick=e=>{const b=e.target.closest('[data-up]');if(!b)return;const k=b.dataset.up,c=upCost(S.up[k]);if(S.points>=c&&S.up[k]<10){S.points-=c;S.up[k]++;save();renderShop();beep(660,.12);const nb=document.querySelector(`[data-up="${k}"]`);if(nb&&!nb.disabled&&!isTouch)nb.focus()}};
 $('bReset').onclick=()=>show('confirm');$('bResetNo').onclick=()=>show('set');
-$('bResetYes').onclick=()=>{S.points=0;S.cards=[];UPS.forEach(k=>S.up[k]=0);save();show('set')};
+$('bResetYes').onclick=()=>{S.points=0;S.cards=[];S.atlas=[];S.finds=[];UPS.forEach(k=>S.up[k]=0);save();show('set')};
 $('bAgain').onclick=()=>race.net&&net.again?net.again():startRace();$('bMenu2').onclick=toMenu;
 $('bPause').onclick=pauseGame;$('bResume').onclick=resumeGame;$('bQuit').onclick=toMenu;
 $('phr').onclick=e=>{const b=e.target.closest('[data-ph]');if(!b)return;if(race.net){if(!net.say||!net.say(+b.dataset.ph))return}else cpuReply();const ph=+b.dataset.ph;chatMsg(()=>t('you'),()=>PHRASES[L_()][ph],true)};
 const sendFree=()=>{const v=$('freeIn').value.trim();if(!v||age()<10)return;chatMsg(()=>t('you'),v,true);$('freeIn').value='';cpuReply()};
 $('bSend').onclick=sendFree;$('freeIn').addEventListener('keydown',e=>{if(e.key==='Enter')sendFree()});
-$('bPrompt').onclick=()=>{if(nearPlace)openCard(nearPlace)};
+$('bPrompt').onclick=act;
 $('bCollect').onclick=()=>{if(cardPlace&&!S.cards.includes(cardPlace.id)){S.cards.push(cardPlace.id);S.points+=20;save();beep(880,.15);toast(()=>'+'+num(20));openCard(cardPlace)}};
 $('bCardClose').onclick=closeCard;$('bRaceNow').onclick=()=>{teamRace=false;startRace()};
 
@@ -6168,7 +6359,7 @@ function route(){applyLang();if(!chosen)return show('lang');if(!S.dob&&!S.ageSet
 
 let bootDone;const bootP=new Promise(r=>bootDone=r);
 async function boot(d){await load(d);window.claude?.hot?.snapshot?.(()=>({save:S}));resize();setupRace(true);const l=camels[0];cam.x=l.x;cam.y=l.y;route();bootDone();if(REC)return;requestAnimationFrame(t=>{last=t;loop(t)})}
-globalThis.NajmGame={REC,clock,net,t,L_,fill,dict,num,age,toast,show,screens,startExplore,toMenu,makeCamel,COLORS,beep,isTouch,bootP,get player(){return player},get mode(){return mode},get cur(){return cur},
+globalThis.NajmGame={REC,clock,save,credit,SPOTS,FINDS,WHO,KEEP,FX,FY,pause(v){paused=v},get lookout(){return lookout},net,t,L_,fill,dict,num,age,toast,show,screens,startExplore,toMenu,makeCamel,COLORS,beep,isTouch,bootP,get player(){return player},get mode(){return mode},get cur(){return cur},
   // for view3d.js: read-only access to what the game draws
   air,jump,langRow,startNetRace,backdrop,chatMsg,renderSetup,tag,sunNow,near,TRACK_IDS,PHRASES,TEAMGRID,TEAMC,TEAMMARK,bubble,short,
   FORT,gfx,cname,ptAt,calm,pill,g,PLACES,PT,W,EW,EH,SEA,WADI,FALAJ,EPALMS,DUNES,RED,FRANK,BABY,TPALMS,CROWD,OBST,WALLS,buildTrack,
@@ -6197,7 +6388,7 @@ globalThis.IUArenaTest={
     await frame();await Promise.race([document.fonts?.ready,new Promise(r=>setTimeout(r,1500))]);await frame();await frame();return document.documentElement.lang},
   async state(){await bootP;let s='screen:'+(cur||'play')+';mode:'+mode;if(in3d())s+=';view:3d';if(mode==='race')s+=';race:'+race.state+';track:'+T.id+(race.team?';team':'');if(cur==='age'&&$('ageErr').textContent)s+=';ageError';return s},
   async save(){await bootP;return await save()},
-  async progress(){await bootP;return JSON.stringify({age:S.ageSet?S.ageSet.a:null,points:S.points,up:UPS.map(k=>S.up[k]).join('.'),cards:S.cards.slice().sort().join('.'),diff:S.diff,laps:S.laps,sunset:S.sunset,track:S.track,view:S.view,team:S.team})}
+  async progress(){await bootP;return JSON.stringify({age:S.ageSet?S.ageSet.a:null,points:S.points,up:UPS.map(k=>S.up[k]).join('.'),cards:S.cards.slice().sort().join('.'),atlas:S.atlas.slice().sort().join('.'),finds:S.finds.slice().sort().join('.'),diff:S.diff,laps:S.laps,sunset:S.sunset,track:S.track,view:S.view,team:S.team})}
 };
 const H=window.claude?.hot;H&&H.ready?H.ready(boot):boot(window.claude?.hot?.data??{});
 }
@@ -6695,7 +6886,7 @@ function flag(m, x, y, z, s = 1, h = 95) {            // Omani flag colours, as 
 let folk = []
 function person(m, x, y, z, ry, robe = '#fdfaf2', sit = false, cap = '#ffffff', band = '#d4202c') { folk.push([x, y, z, ry, robe, sit, band]) }
 function people(g) { for (const [x, y, z, ry, robe, sit, band] of folk) { const q = new X.Mesh(A.geo(sit ? 'sitter' : 'person'), A.material(robe, band)); q.position.set(x, y, z); q.rotation.y = ry; q.scale.setScalar(.86); q.castShadow = q.receiveShadow = true; g.add(q) } folk = [] }
-function fort(m, x, z) {                             // after the great forts of Nizwa and Bahla: sloping mud-brick walls, round towers, one huge tower inside
+function fort(m, x, z, open = false) {                             // after the great forts of Nizwa and Bahla: sloping mud-brick walls, round towers, one huge tower inside
   const H = G.FORT.h, R = G.FORT.t, MUD = '#cfa274', DARK = '#b98a5b', LIGHT = '#dcb588', WOOD = '#5a3420', GOLDEN = '#d9a441'
   // a stepped battlement tooth
   const tooth = (x, y, z, w, a = 0) => { m.box(x, y + 9, z, w, 18, w, LIGHT, a); m.box(x, y + 22, z, w * .55, 9, w * .55, LIGHT, a) }
@@ -6713,19 +6904,49 @@ function fort(m, x, z) {                             // after the great forts of
     for (let i = -H + 92; i <= H - 92; i += 32) for (const [px, pz] of [[i, -H], [i, H], [-H, i], [H, i]]) if (pz !== H || Math.abs(px) > 96) tooth(px + (pz ? 0 : Math.sign(px) * 9), 150, pz + (Math.abs(pz) === H && Math.abs(px) < H ? Math.sign(pz) * 9 : 0), 17)
     for (let i = -H + 110; i <= H - 110; i += 65) for (const s of [-1, 1]) { m.box(s * (H + 18), 92, i, 4, 26, 7, WOOD); m.box(i, 92, -H - 18, 7, 26, 4, WOOD); m.box(s * (H + 24), 120, i + 30, 22, 4, 4, WOOD) }
     for (const s of [-1, 1]) m.box(s * 132, 92, H + 18, 7, 26, 4, WOOD)
-    // gatehouse with a carved door
-    m.box(0, 100, H, 180, 200, 68, MUD); m.box(0, 20, H, 192, 40, 78, DARK); m.box(0, 166, H + 1, 186, 7, 72, LIGHT); for (let i = -78; i <= 78; i += 26) { tooth(i, 200, H + 26, 16); tooth(i, 200, H - 26, 16) }
-    m.box(0, 58, H + 36, 104, 116, 6, LIGHT); m.cyl(0, 116, H + 36, 52, 52, 6, LIGHT, Math.PI / 2, 0, 24); m.box(0, 54, H + 41, 84, 108, 5, WOOD); m.cyl(0, 108, H + 41, 42, 42, 5, WOOD, Math.PI / 2, 0, 24)
-    for (const k of [-28, 0, 28]) m.box(k, 58, H + 45, 3, 112, 3, '#8a5a2e'); for (const k of [16, 40, 64, 88]) for (const q of [-35, -21, -7, 7, 21, 35]) m.ell(q, k, H + 45, 2.6, 2.6, 2.2, GOLDEN); for (const s of [-1, 1]) { m.box(s * 72, 96, H + 35, 8, 34, 4, WOOD); m.box(s * 30, 178, H + 36, 10, 16, 4, WOOD) }; m.box(0, 178, H + 36, 10, 16, 4, WOOD)
+    // gatehouse. In the explore world the gate stands open and you can ride in; beside the track it is shut
+    if (open) {
+      const arch = x => 112 + Math.sqrt(Math.max(0, 46 * 46 - x * x))
+      for (const s of [-1, 1]) { m.box(s * 68, 100, H, 44, 200, 68, MUD); m.box(s * 71, 20, H, 50, 40, 78, DARK); m.box(s * 49, 74, H - 54, 5, 148, 46, WOOD); for (const y of [20, 52, 84, 116]) { m.box(s * 46, y, H - 54, 3, 5, 46, '#8a5a2e'); for (const q of [-16, -5, 6, 17]) m.ell(s * 45, y + 15, H - 54 + q, 2.2, 2.6, 2.6, GOLDEN) } }
+      for (let i = 0; i < 23; i++) { const q = -44 + i * 4, y = arch(q); m.box(q, (y + 200) / 2, H, 4.1, 200 - y, 68, MUD); m.box(q, y + 4, H + 35, 4.1, 8, 4, LIGHT) }
+      m.box(0, .9, H, 92, 1.8, 84, '#d9b88c'); for (const k of [-24, 0, 24]) m.box(k, 176, H + 36, 9, 13, 4, WOOD)
+    } else {
+      m.box(0, 100, H, 180, 200, 68, MUD); m.box(0, 20, H, 192, 40, 78, DARK)
+      m.box(0, 58, H + 36, 104, 116, 6, LIGHT); m.cyl(0, 116, H + 36, 52, 52, 6, LIGHT, Math.PI / 2, 0, 24); m.box(0, 54, H + 41, 84, 108, 5, WOOD); m.cyl(0, 108, H + 41, 42, 42, 5, WOOD, Math.PI / 2, 0, 24)
+      for (const k of [-28, 0, 28]) m.box(k, 58, H + 45, 3, 112, 3, '#8a5a2e'); for (const k of [16, 40, 64, 88]) for (const q of [-35, -21, -7, 7, 21, 35]) m.ell(q, k, H + 45, 2.6, 2.6, 2.2, GOLDEN); for (const s of [-1, 1]) { m.box(s * 72, 96, H + 35, 8, 34, 4, WOOD); m.box(s * 30, 178, H + 36, 10, 16, 4, WOOD) }; m.box(0, 178, H + 36, 10, 16, 4, WOOD)
+    }
+    m.box(0, 184, H + 1, 186, 7, 72, LIGHT); for (let i = -78; i <= 78; i += 26) { tooth(i, 200, H + 26, 16); tooth(i, 200, H - 26, 16) }
     // corner towers
     for (const a of [-1, 1]) for (const b of [-1, 1]) { round(a * H, b * H, 58, R, 216, 14); slits(a * H, 168, b * H, 61, 10, 24, .2); slits(a * H, 92, b * H, 68, 8, 20) }
-    // the great tower and the rooms beside it
-    round(-50, -42, 104, 122, 310, 24); slits(-50, 262, -42, 106, 14, 30, .1); slits(-50, 180, -42, 111, 12, 24, .3); m.cyl(-50, 330, -42, 92, 92, 4, DARK, 0, 0, 24)
-    m.box(140, 95, -85, 132, 190, 210, LIGHT); m.box(140, 193, -85, 140, 8, 218, MUD); for (let i = -178; i <= 8; i += 31) { tooth(78, 196, i, 14); tooth(202, 196, i, 14); m.box(140 + 67, 150, i, 4, 28, 12, WOOD) } for (const i of [92, 124, 156, 188]) { m.box(i, 148, 21, 14, 30, 4, WOOD); m.box(i, 84, 21, 12, 24, 4, WOOD) }
-    flag(m, -50, 330, -42, 2.4, 150)
+    // the great tower in the yard, with its door
+    const kx = G.KEEP.x - G.FX, kz = G.KEEP.y - G.FY
+    round(kx, kz, 84, 100, 310, 20); slits(kx, 262, kz, 86, 12, 30, .1); slits(kx, 180, kz, 91, 10, 24, .3); m.cyl(kx, 318, kz, 76, 76, 4, DARK, 0, 0, 24)
+    m.box(kx + 20, 36, kz + 95, 42, 74, 12, LIGHT); m.box(kx + 20, 32, kz + 98, 30, 64, 10, WOOD); for (const y of [16, 34, 52]) for (const q of [-9, 0, 9]) m.ell(kx + 20 + q, y, kz + 103.5, 1.9, 1.9, 1.6, GOLDEN); m.box(kx + 20, 3, kz + 112, 50, 6, 18, DARK)
+    // open rooms along the east wall: the date store and a majlis
+    for (const q of [-218, -81, 60]) m.box(184, 54, q, 84, 108, 9, MUD); m.box(182, 112, -79, 92, 9, 292, LIGHT); for (let i = -214; i <= 56; i += 27) tooth(138, 116, i, 12)
+    for (const [a, b] of [[-214, -85], [-77, 56]]) { const c = (a + b) / 2, w = (b - a) / 2 - 6; for (const q of [a + 3, b - 3, c]) m.box(143, 50, q, 11, 100, 9, LIGHT); for (const o of [-1, 1]) for (let i = 0; i < 9; i++) { const t = (i + .5) / 9 * 2 - 1, y = 72 + Math.sqrt(1 - t * t) * 28; m.box(143, (y + 108) / 2, c + o * w / 2 + t * w / 2, 11, 108 - y, w / 9 + .3, LIGHT) } }
+    // dates: sacks on ridges, big jars for the syrup
+    for (let i = 0; i < 9; i++) m.box(186, 2.2, -206 + i * 14, 76, 3, 7, '#c79a68')
+    for (let i = 0; i < 9; i++) { const X = 168 + (i % 3) * 21, Z = -192 + Math.floor(i / 3) * 21; m.ell(X, 13, Z, 11, 12, 11, i % 2 ? '#b98f5c' : '#a67c4b'); m.cyl(X, 25, Z, 4, 6, 5, '#8a6238'); if (i % 3 === 0) m.ell(X, 24, Z, 7, 4, 7, '#6b3012') }
+    for (const [X, Z, r] of [[164, -106, 13], [192, -104, 15], [212, -124, 11]]) { m.ell(X, r, Z, r, r * 1.2, r, '#b5653a'); m.cyl(X, r * 2.15, Z, r * .6, r * .45, r * .5, '#c97a4c'); m.cyl(X, r * 2.42, Z, r * .5, r * .5, 1, '#3a1408') }
+    // majlis: carpet, cushions along the walls, coffee and dates, lanterns
+    m.box(184, 1.6, -10, 74, 2, 124, '#8e1b24'); m.box(184, 2.2, -10, 62, 2, 110, '#c9393f'); for (let i = 0; i < 5; i++) m.box(178, 2.8, -52 + i * 21, 20, 2, 12, i % 2 ? '#f2a516' : '#1c1412', Math.PI / 4)
+    for (let i = 0; i < 5; i++) { m.box(212, 9, -62 + i * 26, 20, 13, 24, '#0e7f86'); m.box(220, 24, -62 + i * 26, 8, 20, 23, i % 2 ? '#d4202c' : '#f2a516') }
+    m.cyl(166, 6, -12, 14, 14, 3, '#d9a441', 0, 0, 20); dallah(m, 166, 8, -16); m.ell(171, 9, -6, 6, 3, 6, '#6b3012'); for (const q of [-7, -2]) m.cyl(160 + q * .5, 9.5, -6 + q, 2.3, 1.5, 3.6, '#ffffff')
+    for (const q of [-44, 24]) { m.cyl(176, 100, q, .5, .5, 14, '#5a3420'); m.cyl(176, 88, q, 4, 5.5, 11, '#ffcf6a'); m.cyl(176, 95.5, q, 1, 6, 5, '#b8862e') }
+    // the well, and stairs to the walls
+    m.cyl(-128, 11, 138, 23, 25, 22, DARK, 0, 0, 20, true); m.cyl(-128, 21, 138, 25, 25, 5, LIGHT, 0, 0, 20, true); m.cyl(-128, 21, 138, 17, 17, 5, MUD, 0, 0, 20, true); m.disc(-128, 23.6, 138, 24, 24, LIGHT); m.disc(-128, 24, 138, 17, 17, '#1d5f74')
+    for (const q of [-1, 1]) m.box(-128 + q * 27, 38, 138, 6, 76, 6, WOOD); m.bar([-158, 74, 138], [-98, 74, 138], 3.2, 3.2, WOOD); m.cyl(-128, 74, 138, 7, 7, 12, '#8a5a2e', 0, Math.PI / 2, 12); m.cyl(-122, 52, 138, .7, .7, 44, '#d9c199'); m.cyl(-122, 32, 138, 6, 5, 11, '#6b4a2c')
+    for (let k = 0; k < 8; k++) m.box(92 + k * 15.5, (k + 1) * 9, 211, 15.6, (k + 1) * 18, 30, k % 2 ? LIGHT : MUD)
+    // jars and a rug in the yard
+    for (const [X, Z, r] of [[-212, 92, 11], [-206, 66, 8], [118, 78, 9]]) { m.ell(X, r, Z, r, r * 1.15, r, '#b5653a'); m.cyl(X, r * 2.1, Z, r * .6, r * .45, r * .5, '#c97a4c') }
+    flag(m, kx, 318, kz - 62, 2.4, 150)
   })
 }
-const fortSolid = (x, z) => { const e = G.FORT.h + 30, r = G.FORT.t + 6, L = [{ x, z, a: 0, x0: -e, x1: e, z0: -e, z1: e + 20, h: 205 }]; for (const a of [-1, 1]) for (const b of [-1, 1]) L.push({ x: x + a * G.FORT.h, z: z + b * G.FORT.h, r, h: 255 }); return L }
+const fortSolid = (x, z) => {   // where the camera may not go: walls, towers, gatehouse, rooms; the yard itself is free
+  const H = G.FORT.h, r = G.FORT.t + 6, b = (x0, x1, z0, z1, h, lo = 0) => ({ x, z, a: 0, x0, x1, z0, z1, h, lo }), L = [b(-H - 17, H + 17, -H - 17, -H + 17, 180), b(-H - 17, -H + 17, -H, H, 180), b(H - 17, H + 17, -H, H, 180), b(-H, -52, H - 17, H + 17, 180), b(52, H, H - 17, H + 17, 180), b(-90, -52, H - 36, H + 36, 228), b(52, 90, H - 36, H + 36, 228), b(-60, 60, H - 36, H + 36, 228, 128), b(140, H, -H, 64, 130), b(-56, -40, H - 84, H - 28, 156), b(40, 56, H - 84, H - 28, 156)]
+  for (const p of [-1, 1]) for (const q of [-1, 1]) L.push({ x: x + p * H, z: z + q * H, r, h: 255 }); L.push({ x: x + G.KEEP.x - G.FX, z: z + G.KEEP.y - G.FY, r: 104, h: 350 }); return L
+}
 function rockAt(m, x, z, s, r, tone = ['#a58d79', '#97806c']) {
   for (const [ox, oz, k, h] of [[0, 0, 1, 1], [26, 14, .55, .7], [-24, 18, .5, .6]]) { const g = SPHLOW.clone(), P = g.attributes.position; for (let i = 0; i < P.count; i++) { const a = P.getX(i), b = P.getY(i), c = P.getZ(i), j = 1 + .2 * Math.sin(a * 7 + b * 5 + r) * Math.cos(c * 6 + r); P.setXYZ(i, a * j, b * j, c * j) } m.geo(g, tone[k === 1 ? 0 : 1], x + ox * s, 6 * s * h, z + oz * s, 40 * s * k, 38 * s * h, 32 * s * k, 0, r + ox, 0) }
 }
@@ -6854,7 +7075,13 @@ function buildExplore() {
   const rk = new Mold(); for (let i = 0; i < 60; i++) { const k = i / 60 * (G.WADI.length - 1), a = G.WADI[Math.floor(k)], b = G.WADI[Math.min(G.WADI.length - 1, Math.floor(k) + 1)], f = k % 1, x = a[0] + (b[0] - a[0]) * f + Math.sin(i * 7) * 34, z = a[1] + (b[1] - a[1]) * f + Math.cos(i * 5) * 16, r = 4 + (i % 4) * 2; rk.geo(SPHLOW, i % 3 ? '#a99a8a' : '#94867a', x, h(x, z) + r * .3, z, r * 1.3, r * .8, r, 0, i, 0) }
   for (const [x, z, k] of [[2720, 420, .8], [3010, 520, .7], [2560, 1180, .6], [3020, 980, .6]]) rockAt(rk, x, z, k, x)
   const wm = fw.mesh(M.sea, false); g.add(wm)
-  fort(m, 2200, 700); solids.push(...fortSolid(2200, 700))
+  fort(m, G.FX, G.FY, true); solids.push(...fortSolid(G.FX, G.FY)); for (const [x, y, a, robe, sit] of G.WHO) person(m, x, sit ? 4 : h(x, y), y, -a, robe, !!sit)
+  // the halwa seller's copper pot and the trader's table
+  m.cyl(2346, 12, 1272, 20, 13, 20, '#b87333', 0, 0, 20); m.cyl(2346, 22.5, 1272, 18, 18, 1.5, '#a3300f', 0, 0, 20); for (let k = 0; k < 7; k++) m.ell(2346 + Math.cos(k * 2.2) * 11, 23.6, 1272 + Math.sin(k * 2.2) * 11, 2, 1, 1.3, '#f6e2b8'); m.bar([2346, 23, 1272], [2358, 52, 1266], 1.4, 1.4, '#cfd3d6', 6)
+  m.box(2490, 12, 1272, 44, 24, 22, '#8a5a2e'); m.box(2490, 25, 1272, 48, 2, 26, '#0e7f86'); dallah(m, 2478, 26, 1272); m.cyl(2496, 30, 1272, 5, 6, 8, '#cfd5da'); m.cyl(2506, 29, 1268, 3, 4, 6, '#d9a441')
+  // the lost things
+  const lost3 = { dallah: q => dallah(q, 0, -8, 0), khanjar: q => khanjar(q, 0, 0, 0, 1), coin: q => { q.cyl(0, 0, 0, 8, 8, 2, '#e2e6ea', Math.PI / 2, 0, 20); q.cyl(0, 0, 0, 5.5, 5.5, 2.6, '#b9c0c6', Math.PI / 2, 0, 20) }, burner: q => { q.box(0, -6, 0, 13, 4, 13, '#8a5a2e'); q.box(0, 0, 0, 9, 9, 9, '#d9a441'); q.cyl(0, 7, 0, 9, 6, 5, '#b98449', 0, 0, 4); q.ell(0, 9.5, 0, 4, 2, 4, '#ff8a1f') }, key: q => { q.cyl(-9, 0, 0, 6, 6, 2.4, '#7c8288', Math.PI / 2, 0, 16); q.cyl(-9, 0, 0, 3, 3, 3, '#3a3f44', Math.PI / 2, 0, 12); q.box(5, 0, 0, 20, 2.6, 2.6, '#7c8288'); q.box(13, -4, 0, 2.6, 7, 2.6, '#7c8288'); q.box(8, -3, 0, 2.6, 5, 2.6, '#7c8288') } }
+  const finds = G.FINDS.map(f => { const q = new Mold(); lost3[f.id](q); const o = new X.Mesh(q.geometry(), M.solid); o.castShadow = true; o.position.set(f.x, 20, f.y); o.scale.setScalar(1.35); const r = new Mold(); r.disc(0, 0, 0, 20, 20, '#ffe08a'); const d = new X.Mesh(r.geometry(), M.glow); d.position.set(f.x, 1.8, f.y); g.add(o, d); return [f.id, o, d] })
   // souq
   const aw = [['#d4202c', '#ffffff'], ['#0e7f86', '#ffffff'], ['#f2a516', '#ffffff']], goods = ['#e0a030', '#8a5a2e', '#c0c0c0']
   for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) { const x = 2150 + c * 120, z = 1310 + r * 95, [c1, c2] = aw[(r + c) % 3]; awning(m, x, z, 90, 62, 66, c1, c2); m.box(x + 45, 11, z + 52, 84, 22, 20, '#9b6a3a'); m.box(x + 45, 22.8, z + 52, 88, 2, 24, '#c48a52'); m.box(x + 45, 30, z + 4, 88, 60, 3, '#e9d2ab'); for (let k = 0; k < 6; k++) { const gx = x + 10 + k * 14, hx = goods[(r * 3 + c + (k >> 1)) % 3]; if (k % 2) m.cyl(gx, 29, z + 52, 4, 5.4, 11, hx); else m.ell(gx, 27, z + 52, 6.4, 5, 6.4, hx) } person(m, x + 30 + c * 12, 0, z + 28, -Math.PI / 2, ['#fdfaf2', '#d9e6ea', '#f0e2c6'][(r + c) % 3]) }
@@ -6898,6 +7125,7 @@ function buildExplore() {
   people(g); g.add(palms(G.EPALMS, h), s.mesh(M.sand, false), m.mesh(M.leaf), rk.mesh(M.rock), horizon(1700, 1500, 5200, ['#e6ba7a', '#c79c80'], true))
   g.userData.solids = solids; g.userData.hAt = h; g.userData.wet = [seaM, wm]
   g.userData.tick = now => {
+    for (const [id, o, d] of finds) { o.visible = d.visible = !G.S.finds.includes(id); o.rotation.y = now * 1.3; o.position.y = 20 + Math.sin(now * 2 + o.position.x) * 2.5 }
     F.waterU.uT.value = now % 2000; ships.forEach((q, i) => { q.position.y = -6 + Math.sin(now * 1.4 + i * 2) * 2.2; q.rotation.x = Math.sin(now * 1.1 + i) * .03 })
     G.BABY.forEach((b, i) => { const f = (now * .08 + b.o) % 1, x = 3480 + f * 300, z = b.y + Math.sin(now * 4 + b.o * 9) * 3; baby[i].position.set(x, Math.max(h(x, z), -9), z); baby[i].rotation.y = Math.sin(now * 9 + i) * .16 })
     w1.rotation.x = -.25 + Math.sin(now * 3.4) * .35; w2.rotation.x = -w1.rotation.x; fire.scale.set(1, 1 + Math.sin(now * 13) * .16 + Math.sin(now * 7.3) * .1, 1); fire.rotation.y = now * 2; wheel.rotation.y = now * 3
@@ -6972,7 +7200,7 @@ addEventListener('pointermove', e => {
 for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => { if (drag && drag.id === e.pointerId) drag = null })
 document.addEventListener('pointerlockchange', () => { if (document.pointerLockElement === cv && !told) { told = true; G.toast(G.t('look3d')) } })
 function unlock() { if (document.pointerLockElement === cv) document.exitPointerLock() }
-function inside(s, x, z, y) { if (y > s.h) return false; const dx = x - s.x, dz = z - s.z; if (s.r) return dx * dx + dz * dz < s.r * s.r; const c = Math.cos(s.a), n = Math.sin(s.a), u = dx * c + dz * n, v = -dx * n + dz * c; return u > s.x0 - 8 && u < s.x1 + 8 && v > s.z0 - 8 && v < s.z1 + 8 }
+function inside(s, x, z, y) { if (y > s.h || y < (s.lo || 0)) return false; const dx = x - s.x, dz = z - s.z; if (s.r) return dx * dx + dz * dz < s.r * s.r; const c = Math.cos(s.a), n = Math.sin(s.a), u = dx * c + dz * n, v = -dx * n + dz * c; return u > s.x0 - 8 && u < s.x1 + 8 && v > s.z0 - 8 && v < s.z1 + 8 }
 function moveCamera(dt, now) {
   const p = G.player, hAt = world.userData.hAt, portrait = cam.aspect < 1; let tx, tz, ty, h, pitch, D
   if (G.mode === 'attract' || !p) {                       // menu: circle around the leader
@@ -6991,6 +7219,7 @@ function moveCamera(dt, now) {
   view.d = far < view.d ? far : view.d + (far - view.d) * Math.min(1, dt * 3)
   const [x, y, z] = at(view.d); cam.position.set(x, Math.max(y, hAt(x, z) + 16), z); cam.lookAt(tx + ca * 46, ty + 58, tz + sa * 46)
   const fov = G.mode === 'attract' ? 52 : view.fov, vf = portrait ? clamp(2 * Math.atan(Math.tan(fov / 2 * Math.PI / 180) * .62 / cam.aspect) * 180 / Math.PI, fov, 84) : fov; if (Math.abs(cam.fov - vf) > .05) { cam.fov = vf; cam.updateProjectionMatrix() }
+  if (G.lookout && G.mode === 'explore') { const e = .1 + view.oy * .8, k = G.KEEP; cam.position.set(k.x + ca * 58, 382, k.y + sa * 58); cam.lookAt(k.x + ca * 358, 382 - Math.tan(e) * 300, k.y + sa * 358); tx = k.x + ca * 250; tz = k.y + sa * 250 }   // on top of the great tower
   api.yaw = view.yaw + view.ox
   if (api.cine) { const q = api.cine(hAt); cam.position.set(...q.from); cam.lookAt(...q.at); tx = q.at[0]; tz = q.at[2]; if (Math.abs(cam.fov - q.fov) > .01) { cam.fov = q.fov; cam.updateProjectionMatrix() } }   // demo.js: a film camera
   sun.target.position.set(tx + ca * 230, ty, tz + sa * 230); sun.position.copy(sun.target.position).addScaledVector(sunDir, 1200); F.skyMesh.position.copy(cam.position)
@@ -7031,6 +7260,7 @@ function labels() {
   const L = all.filter(c => !c.isP).map(c => [c, project(c.x, (actors.get(c)?.y ?? 0) + (c.h || 0) + 116, c.y)]).filter(q => q[1]).sort((a, b) => a[1][2] - b[1][2])
   for (const [c, [x, y, d]] of L) { if (d < (G.mode === 'race' ? 900 : 2600) && free(x, y)) { const [tx, bg] = G.mode === 'race' ? G.tag(c) : [c.name, c.color]; G.pill(x, y, G.short(tx), bg, '#fff', 13) }; if (c.bub && d < 1200) G.pill(x, y - 28, c.bub.txt, '#fff', '#d4202c', 17) }
   const p = G.player; if (p && p.bub) { const q = project(p.x, (actors.get(p)?.y ?? 0) + (p.h || 0) + 122, p.y); if (q) G.pill(q[0], q[1], p.bub.txt, '#fff', '#d4202c', 19) }
+  if (G.mode === 'explore' && !G.lookout) for (const o of G.SPOTS) { const q = project(o.x, hAt(o.x, o.y) + 100, o.y); if (q && q[2] < 520 && Math.hypot(p.x - o.x, p.y - o.y) > o.r && free(q[0], q[1])) G.pill(q[0], q[1], o.ch ? '\u2026' : '!', '#fff', '#d4202c', 17) }
   if (G.mode === 'explore') { const PL = G.PLACES.map(o => [o, project(o.x, hAt(o.x, o.y) + (o.h || 150), o.y)]).filter(q => q[1] && q[1][2] < 1900).sort((a, b) => a[1][2] - b[1][2]); for (const [o, [x, y, d]] of PL) { if (!free(x, y)) continue; const got = G.S.cards.includes(o.id); g.globalAlpha = clamp((1900 - d) / 500, .15, 1); G.pill(x, y, (got ? '\u2605 ' : '') + G.PT[G.L_()][o.id][0], got ? 'rgba(14,127,134,.92)' : 'rgba(58,20,16,.85)', '#fff', 15); g.globalAlpha = 1 } }
 }
 function draw(dt) {
@@ -7039,14 +7269,14 @@ function draw(dt) {
   if (view.w !== VW || view.h !== VH) { view.w = VW; view.h = VH; R.setPixelRatio(Math.min(dpr, Q.steps[Q.lvl])); R.setSize(VW, VH, false); cam.aspect = VW / Math.max(1, VH); cam.updateProjectionMatrix() }
   if (G.cur) unlock()
   useWorld(); if (G.player !== view.who) { view.who = G.player; view.fresh = true }
-  const still = G.cur === 'pause' || G.cur === 'card', step = still ? 0 : dt
+  const still = ['pause', 'card', 'atlas', 'chapter'].includes(G.cur), step = still ? 0 : dt
   drawCamels(step, now); moveCamera(step, now)
   const u = world.userData; if (u.tick) u.tick(G.calm ? 0 : now)
   if (u.cars) { G.cars.forEach((c, i) => { const p = G.ptAt(c.s, W / 2 + 50 + (c.k % 2) * 30); u.cars[i].position.set(p.x, .8, p.y); u.cars[i].rotation.y = -p.a }); G.DATES.forEach((d, i) => { const k = u.dates[i]; if (!k) return; k.visible = d.on; k.position.set(d.x, 12 + Math.sin(now * 3 + d.x) * 2.5, d.y); k.rotation.y = now * 1.6 }); u.crowd.position.y = G.calm ? 0 : Math.abs(Math.sin(now * (G.race.won ? 9 : 3))) * (G.race.won ? 5 : 1.2) }
   cam.updateMatrixWorld(); R.info.reset(); F.particles(G.parts, u.hAt, cam, G.calm ? 0 : now, R.domElement.height, F.LEVEL[Q.lvl].some)
   F.render(R, { scene, cam, sun, lvl: Q.lvl, sky, dt: step, calm: G.calm, waterY: mirrored(), hide: [...(u.wet || []), F.puffs, F.grains, F.air] }); labels(); return true
 }
-const api = { start, draw, stop: unlock, yaw: 0, cine: null, reset() { F.cut(); Object.assign(view, { yaw: 0, ox: 0, oy: 0, idle: 9, d: 1, fresh: true, fov: 60, spin: 0 }); for (const [c, a] of actors) { scene.remove(a.root); actors.delete(c) } }, get info() { return { calls: R?.info.render.calls, triangles: R?.info.render.triangles, quality: Q.lvl, camels: actors.size, ox: view.ox, oy: view.oy, camera: cam && cam.position.toArray(), locked: document.pointerLockElement === cv } } }
+const api = { start, draw, look, stop: unlock, yaw: 0, cine: null, reset() { F.cut(); Object.assign(view, { yaw: 0, ox: 0, oy: 0, idle: 9, d: 1, fresh: true, fov: 60, spin: 0 }); for (const [c, a] of actors) { scene.remove(a.root); actors.delete(c) } }, get info() { return { calls: R?.info.render.calls, triangles: R?.info.render.triangles, quality: Q.lvl, camels: actors.size, ox: view.ox, oy: view.oy, camera: cam && cam.position.toArray(), locked: document.pointerLockElement === cv } } }
 G.gfx.register(api)
 }
 }
@@ -7755,6 +7985,93 @@ chain('onFrame', dt => {
 })
 
 G.net.team = { get lob() { return lob }, get slot() { return slot }, get leading() { return leading() }, get known() { return known }, get heard() { return heardPhrases }, get others() { return others.size }, get code() { return code } }   // for tests: read only
+G.bootP.then(texts)
+}
+}
+
+/* Najm Al Sahra – the Culture Atlas: short lessons about Omani and Arab customs, situations to practise, and useful Arabic words.
+   All words are in lang/<code>-atlas.js. In every question the first answer is the right one; they are mixed here. Chapters open from the
+   menu, from the Atlas button while exploring, and from people met in the world (SPOTS in game.js). */
+{
+const G = globalThis.NajmGame
+if (G) {
+const $ = i => document.getElementById(i), D = G.dict('atlas'), A = () => D[G.L_()], IDS = ['hands', 'kahwa', 'halwa', 'majlis', 'greet', 'camel', 'family', 'dress', 'fort']
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e }
+const fmt = (s, v) => { for (const k in v) s = s.replace('{' + k + '}', () => v[k]); return s }
+// the same phrases in Arabic letters for every language
+const AR = ['السَّلامُ عَلَيْكُم', 'وَعَلَيْكُمُ السَّلام', 'هَلا!', 'كَيْفَ حالَك؟ / كَيْفَ حالِك؟', 'بِخَيْر، الحَمْدُ لِلّه', 'ما اسْمُك؟ / ما اسْمِك؟', 'اِسْمي…', 'مِنْ فَضْلَك / مِنْ فَضْلِك', 'شُكْرًا', 'عَفْوًا', 'سامِحْني', 'تَفَضَّل / تَفَضَّلي', 'نَعَم – لا', 'مَبْروك!', 'اللهُ يُبارِكُ فيك', 'مَعَ السَّلامَة']
+
+/* ---------- pictures: real photos where there is one, otherwise a drawing ---------- */
+const SKIN = '#a9703f', WHITE = '#fdfaf2', man = (x, s = 1, kumma = '#fff', robe = WHITE, smile = 1) => `<g transform="translate(${x} 90) scale(${s})"><path d="M-17 0C-18-26-12-36 0-36S18-26 17 0Z" fill="${robe}"/><path d="M0-35v13" stroke="#d4202c" stroke-width="1.6"/><circle cy="-45" r="10.5" fill="${SKIN}"/><path d="M-10-48q0-11 10-11t10 11z" fill="${kumma}"/><path d="M-10-49h20" stroke="#d4202c" stroke-width="1.6"/><circle cx="-3.600" cy="-44" r="1.200"/><circle cx="3.600" cy="-44" r="1.200"/><path d="M-4-39q4 ${smile ? 4 : -3} 8 0" stroke="#4a2413" fill="none" stroke-width="1.300" stroke-linecap="round"/></g>`
+const lady = (x, s = 1, c = '#8e2f6b') => `<g transform="translate(${x} 90) scale(${s})"><path d="M-18 0C-19-26-13-37 0-37S19-26 18 0Z" fill="${c}"/><path d="M-13-43c0-19 26-19 26 0 0 9-5 14-13 14s-13-5-13-14z" fill="#f2a516"/><circle cy="-44" r="8.500" fill="${SKIN}"/><circle cx="-3" cy="-44" r="1.100"/><circle cx="3" cy="-44" r="1.100"/><path d="M-3.500-40q3.500 3.500 7 0" stroke="#4a2413" fill="none" stroke-width="1.200" stroke-linecap="round"/></g>`
+const wrap = s => `<svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" role="img" aria-hidden="true"><rect width="160" height="90" fill="#f4d9a6"/><circle cx="132" cy="18" r="10" fill="#ffd25a"/><path d="M0 62Q40 44 80 60T160 54V90H0Z" fill="#e6b468"/>${s}</svg>`
+const ART = {
+  hands: wrap(`<g fill="${SKIN}"><path d="M0 50c18-4 34-3 47 3l16 3c5 1 5 7 0 7H47c-12 6-30 7-47 4z"/><path d="M160 34c-16-2-32 0-44 6l-17 5c-5 2-3 8 2 7l16-2c14 4 29 4 43 1z"/></g><path d="M0 46h14v24H0z" fill="${WHITE}"/><path d="M146 30h14v25h-14z" fill="${WHITE}"/><ellipse cx="80" cy="47" rx="9" ry="6" fill="#7a3416"/><ellipse cx="77" cy="45" rx="3" ry="1.500" fill="#c98050"/><path d="M62 24l6 6 11-13" stroke="#1f8a3b" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`),
+  halwa: wrap(`<ellipse cx="80" cy="76" rx="50" ry="9" fill="rgba(90,50,20,.25)"/><path d="M34 50h92c-2 20-20 26-46 26S36 70 34 50z" fill="#b87333"/><ellipse cx="80" cy="50" rx="46" ry="11" fill="#8f5522"/><ellipse cx="80" cy="49" rx="40" ry="8.500" fill="#a3300f"/><path d="M52 47q12-6 26-2t30-1" stroke="#e0743a" stroke-width="2.500" fill="none"/><g fill="#f6e2b8"><ellipse cx="64" cy="50" rx="4" ry="2"/><ellipse cx="82" cy="46" rx="4" ry="2"/><ellipse cx="97" cy="51" rx="4" ry="2"/><ellipse cx="78" cy="53" rx="4" ry="2"/></g><path d="M118 20l-22 28" stroke="#cfd3d6" stroke-width="4" stroke-linecap="round"/>`),
+  greet: wrap(man(48) + man(112, 1, '#fff', '#dfe9ec') + '<path d="M60 22h34a8 8 0 0 1 8 8v5a8 8 0 0 1-8 8H78l-8 7v-7H60a8 8 0 0 1-8-8v-5a8 8 0 0 1 8-8z" fill="#fff"/><text x="77" y="37" text-anchor="middle" font-size="12" font-weight="800" fill="#0e7f86" font-family="\'Baloo Bhaijaan 2\',sans-serif">سلام</text>'),
+  family: wrap(man(38, 1.06, '#fff', '#e3edf0') + lady(74, 1) + man(104, .7) + lady(130, .66, '#0e7f86'))
+}
+const PHOTOS = { kahwa: 'kahwa', majlis: 'majlis', camel: 'farm', dress: 'silver', fort: 'fort' }
+function picture(id) { const box = el('div', 'apic'), ph = PHOTOS[id] && $('ph-' + PHOTOS[id]); if (ph) { const i = ph.cloneNode(); i.removeAttribute('id'); i.hidden = false; i.alt = ''; box.append(i); box.append(el('small', '', G.credit(PHOTOS[id]))) } else box.innerHTML = ART[id]; return box }
+
+/* ---------- screens ---------- */
+const st = el('style'); st.textContent = `
+#s-atlas .panel,#s-chapter .panel{width:min(980px,100%)}
+#aGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin:12px 0}
+.acard{display:flex;flex-direction:column;text-align:start;background:#fff;color:var(--deep);border:3px solid #f0d6a8;border-radius:18px;padding:0 0 10px;overflow:hidden;cursor:pointer;font:inherit;position:relative}
+.acard b{font-size:19px;line-height:1.15;padding:8px 12px 0}.acard span{font-size:14px;color:#6b3b2c;padding:2px 12px 0;line-height:1.3}
+.acard em{position:absolute;top:8px;inset-inline-end:8px;font:800 13px 'Baloo Bhaijaan 2',system-ui,sans-serif;background:#1f8a3b;color:#fff;border-radius:999px;padding:3px 10px}.acard.ok{border-color:#1f8a3b}
+.apic{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;background:#f4d9a6}.apic img,.apic svg{width:100%;height:100%;object-fit:cover;display:block}.apic small{display:none}
+#aBody .apic{border-radius:18px;max-height:38vh}#aBody .apic small{display:block;position:absolute;inset-inline:0;bottom:0;padding:12px 10px 4px;font-size:11px;line-height:1.2;color:#fff;background:linear-gradient(transparent,rgba(30,10,5,.75))}
+#aBody h3{font-size:24px;color:var(--teal);margin:12px 0 4px}#aBody p{font-size:19px}#aBody .row{flex-wrap:wrap}#aBody .row .btn{flex:1 1 auto;min-width:min(100%,max-content)}
+.dots{display:flex;gap:6px;justify-content:center;margin:12px 0}.dots i{width:11px;height:11px;border-radius:50%;background:#e0c08f}.dots i.on{background:var(--red)}
+.ask{display:flex;gap:14px;align-items:flex-end;margin-bottom:12px}.ask svg{width:118px;height:118px;flex:none}.ask p{background:#fff;border:3px solid #f0d6a8;border-radius:18px;padding:12px 16px;font-weight:700;color:var(--deep);flex:1}
+.ans{display:grid;gap:10px}.ans .btn{text-align:start;background:#fff;color:var(--deep);box-shadow:0 5px 0 #d8b88a;min-height:56px;font-size:19px}.ans .btn.good{background:#1f8a3b;color:#fff;box-shadow:0 5px 0 #125a26}.ans .btn.bad{background:#f3ded2;color:#a5523a;box-shadow:none}
+#aSay{min-height:3.2em;font-weight:700;margin-top:12px}#aSay b{color:#1f8a3b}#aSay.no b{color:var(--red)}
+#aWords{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px;margin-top:10px}.word{background:#fff;border-radius:14px;border:3px solid #f0d6a8;padding:8px 12px;display:grid;grid-template-columns:1fr auto;align-items:center}
+.word strong{font-size:24px;line-height:1.5;color:var(--deep);direction:rtl;unicode-bidi:isolate;text-align:start}.word i{font-style:normal;font-weight:800;color:var(--red);grid-column:1}.word span{font-size:15px;color:#6b3b2c;grid-column:1}.word button{grid-column:2;grid-row:1/4;width:44px;height:44px;border-radius:50%;border:0;background:var(--teal);color:#fff;font-size:19px;cursor:pointer}
+#bAtlasHud{position:absolute;top:calc(max(12px,env(safe-area-inset-top)) + 164px);inset-inline-end:14px;min-height:44px;border-radius:14px;border:3px solid var(--gold);background:#f2a516;color:var(--deep);font-weight:800;font-size:16px;padding:3px 14px;pointer-events:auto;cursor:pointer}#bAtlasHud[hidden]{display:none}#bAtlasHud kbd{font:inherit;background:#fff;border-radius:6px;padding:1px 7px;margin-inline-end:7px}.has-touch #bAtlasHud kbd{display:none}
+@media(max-width:560px){#bAtlasHud{top:calc(max(12px,env(safe-area-inset-top)) + 146px);inset-inline-end:auto;inset-inline-start:14px;min-height:48px;padding:3px 11px;font-size:15px}.has-touch #prompt{bottom:calc(max(16px,env(safe-area-inset-bottom)) + 216px)}#aGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.acard b{font-size:16px}.acard span{font-size:13px}#aBody p{font-size:17px}.ask svg{width:84px;height:84px}}`
+document.head.append(st)
+const mk = (id, html) => { const s = el('section', 'screen'); s.id = 's-' + id; s.innerHTML = html; $('app').append(s); G.screens.push(id); return s }
+mk('atlas', `<div class="panel"><div class="hdr"><h2 id="aTitle" data-iu-i18n></h2><span class="pts" id="aDone"></span><button class="btn ghost" id="aBack"></button></div><p id="aIntro" data-iu-i18n></p><div id="aGrid"></div><h3 id="aWordsT" style="font-size:24px;color:var(--deep)"></h3><div id="aWords"></div><p class="ctl" id="aGentle" style="margin-top:12px"></p></div>`)
+mk('chapter', `<div class="panel"><div class="hdr"><h2 id="aName"></h2><button class="btn ghost" id="aList"></button></div><div id="aBody"></div></div>`)
+const hudB = el('button'); hudB.id = 'bAtlasHud'; $('hud').append(hudB)
+
+let chap = null, step = 0, asking = false, mix = [], tries = 0, said = null, earned = false
+const inGame = () => G.mode === 'explore'
+function voice() { try { return speechSynthesis.getVoices().find(v => /^ar/i.test(v.lang) && v.localService) } catch (e) { return null } }      // only a voice on the device itself, nothing goes over the network
+function list() {
+  const a = A(), got = G.S.atlas; $('aTitle').textContent = a.title; $('aIntro').textContent = a.intro; $('aBack').textContent = inGame() ? G.t('resume') : G.t('back'); $('aDone').textContent = fmt(a.done, { a: G.num(got.length), b: G.num(IDS.length) }); $('aWordsT').textContent = a.words; $('aGentle').textContent = a.gentle
+  const g = $('aGrid'); g.textContent = ''; for (const id of IDS) { const b = el('button', 'acard' + (got.includes(id) ? ' ok' : '')); b.dataset.ch = id; b.append(picture(id), el('b', '', a.ch[id].t), el('span', '', a.ch[id].s)); if (got.includes(id)) b.append(el('em', '', '✓ ' + a.stamp)); b.onclick = () => open(id); g.append(b) }
+  const w = $('aWords'), v = voice(); w.textContent = ''; AR.forEach((ar, i) => { const d = el('div', 'word'), s = el('strong', '', ar); s.lang = 'ar'; d.append(s); if (a.say[i][0]) d.append(el('i', '', a.say[i][0])); d.append(el('span', '', a.say[i][1])); if (v) { const b = el('button', '', '♪'); b.setAttribute('aria-label', a.listen + ': ' + ar); b.onclick = () => { const u = new SpeechSynthesisUtterance(ar.replace(' / ', '، ').replace(' – ', '، ')); u.voice = v; u.lang = v.lang; u.rate = .8; speechSynthesis.cancel(); speechSynthesis.speak(u) }; d.append(b) } w.append(d) })
+}
+const person = (id, ok) => `<svg viewBox="-29 -14 58 60" aria-hidden="true"><circle cx="0" cy="17" r="28" fill="#f4d9a6"/><g transform="translate(0 -44)">${['dress', 'family', 'halwa'].includes(id) ? lady(0, 1) : man(0, 1, '#fff', WHITE, ok)}</g></svg>`
+function draw() {
+  if (!chap) return; const a = A(), c = a.ch[chap], b = $('aBody'); $('aName').textContent = c.t; $('aList').textContent = a.list; b.textContent = ''
+  const dots = (n, k) => { const d = el('div', 'dots'); for (let i = 0; i < n; i++) d.append(el('i', i === k ? 'on' : '')); return d }, row = (...x) => { const r = el('div', 'row'); r.style.marginTop = '14px'; r.append(...x); return r }, btn = (t, cls, f, id) => { const q = el('button', 'btn ' + cls, t); q.onclick = f; if (id) q.id = id; return q }
+  if (!asking) {
+    const [h, p] = c.p[step]; b.append(picture(chap), el('h3', '', h), el('p', '', p), dots(c.p.length, step)); const last = step === c.p.length - 1
+    b.append(row(btn(a.prev, 'ghost', () => { if (step) { step--; draw() } else back() }), last ? btn(a.start, '', practise, 'aGo') : btn(a.next, 'alt', () => { step++; draw() }, 'aNext'))); return
+  }
+  if (step >= c.q.length) { const h = el('h3', '', a.finish); h.style.fontSize = '34px'; b.append(picture(chap), h); if (earned) b.append(el('p', 'earn', a.reward)); const nx = IDS[(IDS.indexOf(chap) + 1) % IDS.length]; b.append(row(btn(a.again, 'ghost', practise), btn(a.ch[nx].t + ' →', 'alt', () => open(nx)), btn(inGame() ? G.t('resume') : a.list, '', inGame() ? close : () => show('atlas'), 'aEnd'))); return }
+  const [q, opt, why] = c.q[step], ask = el('div', 'ask'); ask.innerHTML = person(chap, said !== false); ask.append(el('p', '', q)); b.append(ask)
+  const an = el('div', 'ans'); mix.forEach(i => { const x = btn(opt[i], said === true && i === 0 ? 'good' : tries & 1 << i ? 'bad' : '', () => answer(i)); x.dataset.a = i; x.disabled = said === true && i !== 0; an.append(x) }); b.append(an)
+  const s = el('p'); s.id = 'aSay'; s.setAttribute('role', 'status'); if (said !== null) { s.className = said ? '' : 'no'; s.append(el('b', '', said ? a.right + ' ' : a.wrong)); if (said) s.append(document.createTextNode(why)) } b.append(s, dots(c.q.length, step)); if (said === true) b.append(row(btn(a.next, 'alt', () => { step++; ask1(); finish(); draw() }, 'aNext')))
+}
+function ask1() { said = null; tries = 0; mix = [...Array(3).keys()].map(i => [Math.random(), i]).sort((a, b) => a[0] - b[0]).map(x => x[1]) }
+function practise() { asking = true; step = 0; earned = false; ask1(); draw() }
+function answer(i) { if (said === true) return; if (i === 0) { said = true; G.beep(740, .12) } else { said = false; tries |= 1 << i; G.beep(220, .12) } draw(); const n = $('aNext'); if (said && n && !G.isTouch) n.focus() }
+function finish() { if (step < A().ch[chap].q.length) return; if (!G.S.atlas.includes(chap)) { G.S.atlas.push(chap); G.S.points += 20; G.save(); earned = true; G.beep(880, .2) } }
+function show(name) { if (inGame()) G.pause(true); G.show(name); if (name === 'atlas') list(); else draw(); $('s-' + name).scrollTop = 0 }
+function open(id) { chap = id; step = 0; asking = false; show('chapter') }
+function close() { if (inGame()) { G.pause(false); G.show('') } else G.show('menu') }
+const back = () => G.cur === 'chapter' ? show('atlas') : close()
+$('aBack').onclick = close; $('aList').onclick = () => show('atlas'); $('bAtlas').onclick = hudB.onclick = () => { show('atlas'); hudB.blur() }
+addEventListener('keydown', e => { if (e.code === 'KeyC' && !e.repeat && e.target.tagName !== 'INPUT' && inGame() && !G.cur && !G.lookout) show('atlas') })
+function texts() { const a = A(); $('bAtlas').querySelector('span').textContent = a.title; $('bAtlas').querySelector('small').textContent = a.sub; hudB.textContent = ''; hudB.append(el('kbd', '', 'C'), a.title); if (G.cur === 'atlas') list(); if (G.cur === 'chapter') draw() }
+{ const was = G.net.onLang; G.net.onLang = (...x) => { was?.(...x); texts() } }
+globalThis.NajmAtlas = { IDS, AR, open, back, get state() { return { chap, step, asking, mix, said } } }
 G.bootP.then(texts)
 }
 }
